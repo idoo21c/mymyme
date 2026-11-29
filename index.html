@@ -8982,7 +8982,7 @@ var CHALLENGE = [[{"d":"N","kind":"series","q":[20,26,32,38,44],"o":[50,51,49,52
 if (typeof module !== 'undefined') module.exports = CHALLENGE;
 </script>
 <script>
-var MM_PACKS = {"en": "lang-en.535721a8.js", "ja": "lang-ja.71f0ba05.js", "zh-CN": "lang-zh-CN.7a71af1c.js", "zh-TW": "lang-zh-TW.214da8ea.js"};
+var MM_PACKS = {"en": "lang-en.33e560c6.js", "ja": "lang-ja.3ce94ec4.js", "zh-CN": "lang-zh-CN.e8ca1f6f.js", "zh-TW": "lang-zh-TW.c604b094.js"};
 var MM_LANGS = ['ko'].concat(Object.keys(MM_PACKS));
 var MM_LANG = (function () {
   var q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
@@ -9088,7 +9088,7 @@ if (DEMO) { try { Storage.prototype.setItem = function () {}; Storage.prototype.
 var PUBLIC = true;
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbx2G0QG_yhq32sInKS2ScJDQsfuMxgpo4yIwiy5BEvhhK5LCy239wUOnT-Dz-FZsfGE/exec";
 var SITE_URL = "https://mymyme.app/";
-var BUILD = "1795828891";
+var BUILD = "1795915426";
 var SID = (function () { try { var v = localStorage.getItem('mymyme_sid'); if (!v) { v = Math.random().toString(36).slice(2, 12); localStorage.setItem('mymyme_sid', v); } return v; } catch (e) { return 'anon'; } })();
 function post(body) { if (!ENDPOINT || DEMO) return Promise.resolve(null); body.sid = SID; if (body.kind === 'hello' || body.kind === 'secret') body.lang = LANG; return fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
 function track(type, data) { post({ kind: 'event', type: type, data: data || {} }); if (REF_FINISH.indexOf(type) >= 0) refDone(); }
@@ -9263,7 +9263,7 @@ V.homeLegacy = function () {
 
 /* ---------- 새 홈 (한국어): 30초 맛보기 입구 · 짧은 순 테스트 · 재방문 홈(오늘의 카드·탐구 지도) · 하단 메뉴 ----------
    다른 언어는 기존 홈(homeLegacy)을 그대로 쓴다. 맛보기 생년월일은 저장 고지 후 이벤트(taste)로 서버에 기록한다. */
-function homeNew() { return LANG === 'ko'; }
+function homeNew() { return true; }  /* 3일 차부터 외국어도 새 홈 */
 V.home = function () { return homeNew() ? (S.result ? homeBack() : homeFirst()) : V.homeLegacy(); };
 var NAV_ICON = {
   home: '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 10l8-6 8 6v8H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
@@ -9528,8 +9528,10 @@ function dayOne(dateStr) {
   var dm = SJ.dayMasters[st];
   return { stem: st, gz: sj.pillars[2].gz, el: dm.element, word: info[0], act: info[1][doy % 3], image: dm.image, date: d[1] + '월 ' + d[2] + '일', iso: iso, reflection: reflections && reflections.cardOn(iso) };
 }
+/* 오늘의 쉼(글귀·질문)은 아직 한국어만: 4일 차에 영어, 5일 차에 일본어·중국어를 여기에 더한다 */
+function reflOn() { return LANG === 'ko'; }
 function dayOneTile() {
-  if (!homeNew()) return ''; var o = dayOne(); if (!o) return '';
+  if (!homeNew() || !reflOn()) return ''; var o = dayOne(); if (!o) return '';
   return '<button class="ttile wide" data-go="today1" style="background:#FBF6EA;border:1.5px solid #EFE6CF"><span aria-hidden="true" style="width:40px;height:56px;border-radius:8px;background:#FBF6EA;border:1px solid #EFE6CF;position:relative;overflow:hidden;flex:none"><i style="position:absolute;right:-12px;top:-12px;width:34px;height:34px;border-radius:50%;background:' + EL_HEX[o.el] + '"></i><i style="position:absolute;left:7px;right:7px;top:24px;height:3px;border-radius:2px;background:#1E2140;box-shadow:0 6px 0 #1E2140,0 12px 0 #C9C5BA"></i></span>' +
     T('<span class="col" style="gap:3px;flex:1;align-items:flex-start"><b>오늘의 쉼</b><span class="tsub" style="word-break:keep-all">') + esc(o.reflection ? o.reflection.quote : o.act) + T('</span></span><b style="color:var(--acc-d);font-size:13px;flex:none">열기</b></button>');
 }
@@ -9545,7 +9547,7 @@ function reflectionCard(card, inRest, o) {
 }
 /* 절 화면(쉼 지역) 위 한 줄 띠: 오늘의 쉼으로 연결 */
 function restReflectionCard() {
-  if (!homeNew() || typeof DailyReflections === 'undefined') return '';
+  if (!homeNew() || !reflOn() || typeof DailyReflections === 'undefined') return '';
   var card = DailyReflections.cardOn(DailyReflections.date()); if (!card) return '';
   return '<button data-go="today1" style="display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:#FBF6EA;border:1px solid #EFE6CF;border-radius:14px;padding:11px 13px;font:inherit;color:inherit;cursor:pointer">' +
     T('<span class="small" style="flex:1;min-width:0;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🌿 오늘의 글귀 · ') + esc(card.quote) + T('</span><b class="small" style="color:var(--acc-d);white-space:nowrap">오늘의 쉼 ›</b></button>');
@@ -9874,15 +9876,15 @@ function meMap() {
 /* 메인 상단 소크: 시간대 인사 + 오늘의 쉼 한 줄. 소크를 누르면 동작과 한마디가 바뀐다(하루 5번째엔 특별한 말) */
 function sokTopLine() {
   if (typeof sokSvg !== 'function' || !homeNew()) return '';
-  var h = new Date().getHours(), o = dayOne(), q = o && o.reflection ? o.reflection.quote : '';
+  var h = new Date().getHours(), o = reflOn() ? dayOne() : null, q = o && o.reflection ? o.reflection.quote : '';
   var t = h >= 5 && h < 11 ? ['hello', T('좋은 아침이야')] : h >= 11 && h < 17 ? ['ask', T('오늘 하루 어때')] : h >= 17 && h < 23 ? ['tea', T('좋은 저녁이야')] : ['night', T('늦었네, 오늘은 푹 쉬어')];
   var nm = S.result ? typeName(S.result.saju.dayStem, S.result.per.code) : '';
   return '<div class="row" style="gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:18px;padding:6px 12px 6px 4px">' +
     T('<button data-act="sokTap" id="sokTop" aria-label="소크" style="background:none;border:0;padding:0;cursor:pointer;flex:none">') + sokSvg(t[0], 54) + '</button>' +
-    '<button data-go="today1" style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer">' +
+    '<button ' + (reflOn() ? 'data-go="today1"' : 'data-act="sokTap"') + ' style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer">' +
       '<span id="sokSay" aria-live="polite" class="col" style="gap:2px;flex:1;min-width:0"><span class="small" style="line-height:1.45">' + esc(t[1]) + (nm ? ', <b style="color:var(--acc-d)">' + esc(nm) + '</b>' : '') + '!' + (q ? T(' 오늘 소크가 고른 한 줄이야.') : '') + '</span>' +
       (q ? '<span class="xs muted" style="line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">“' + esc(q) + '”</span>' : '') + '</span>' +
-      T('<b class="small" style="color:var(--acc-d);white-space:nowrap;flex:none">오늘의 쉼 ›</b></button></div>');
+      (reflOn() ? T('<b class="small" style="color:var(--acc-d);white-space:nowrap;flex:none">오늘의 쉼 ›</b>') : '') + '</button></div>';
 }
 var SOK_TAP = [['think', T('흠… 너 생각보다 재밌는 사람이야')], ['shrug', T('나도 날 다 몰라. 그래서 묻는 거지')], ['love', T('오늘도 와 줘서 고마워')], ['wink', T('쉿, 오늘 너 좀 괜찮아 보여')], ['fight', T('할 수 있어. 나는 알아')],
   ['bulb', T('알았다! 너는 생각보다 단단해')], ['breath', T('숨 한 번 크게. 같이 쉬자')], ['thumb', T('이만하면 멋져')], ['comfort', T('오늘 많이 애썼어')], ['book', T('너라는 책, 아직 읽는 중이야')]];
