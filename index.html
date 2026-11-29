@@ -9088,7 +9088,7 @@ if (DEMO) { try { Storage.prototype.setItem = function () {}; Storage.prototype.
 var PUBLIC = true;
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbx2G0QG_yhq32sInKS2ScJDQsfuMxgpo4yIwiy5BEvhhK5LCy239wUOnT-Dz-FZsfGE/exec";
 var SITE_URL = "https://mymyme.app/";
-var BUILD = "1795952682";
+var BUILD = "1795955385";
 var SID = (function () { try { var v = localStorage.getItem('mymyme_sid'); if (!v) { v = Math.random().toString(36).slice(2, 12); localStorage.setItem('mymyme_sid', v); } return v; } catch (e) { return 'anon'; } })();
 function post(body) { if (!ENDPOINT || DEMO) return Promise.resolve(null); body.sid = SID; if (body.kind === 'hello' || body.kind === 'secret') body.lang = LANG; return fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
 function track(type, data) { post({ kind: 'event', type: type, data: data || {} }); if (REF_FINISH.indexOf(type) >= 0) refDone(); }
@@ -13413,7 +13413,7 @@ var FUN = (function () {
     /* 위쪽 도구 줄: 읽어줘 · 말로 대답 */
     tools: function (svc) {
       return '<div class="row" style="gap:6px;justify-content:flex-end">' +
-        (F.ttsOk() ? '<button class="fun-tog" data-fun="tts" data-svc="' + svc + '" aria-pressed="' + F.ttsOn() + '" aria-label="소크가 읽어줘">🔊 읽어줘</button>' : '') +
+        (F.ttsOk() ? '<button class="fun-tog" data-fun="tts" data-svc="' + svc + '" aria-pressed="' + F.ttsOn() + '" aria-label="음성 모드">🔊 음성</button>' : '') +
         (F.micOk() ? '<button class="fun-tog" data-fun="mic" data-svc="' + svc + '" id="funMic" aria-label="말로 대답하기">🎤 말로</button>' : '') + '</div>';
     },
     /* 장면 카드: art(이모지 장면) · tag · 질문 */
@@ -13480,26 +13480,88 @@ var FUN = (function () {
       }
       var out = [], seen = 0;
       root.querySelectorAll('h1, h2, h3, p, li, .fun-say, .hero b, .hero span, .card > b, .card > span').forEach(function (e) {
-        if (seen > 2400 || e.closest('button') || e.closest('nav') || e.offsetParent === null) return;
+        if (seen > 2400 || e.closest('button') || e.closest('#funNudge') || e.closest('nav') || e.offsetParent === null) return;
         var x = (e.innerText || e.textContent || '').replace(/\s+/g, ' ').trim(); if (!x || out.indexOf(x) >= 0 || out.some(function (y) { return y.indexOf(x) >= 0; })) return;
         out.push(x); seen += x.length;
       });
       return out.map(function (x) { return /[.?!]$/.test(x) ? x : x + '.'; }).join(' ');
     },
-    /* 그린 뒤마다: 읽어주기 모드면 새 화면일 때 자동으로 읽는다 */
-    after: function () {
+    /* 친절한 음성 모드
+       - 꺼져 있을 때: 글이 많은 화면(문항·긴 결과)에 처음 들어오면 "읽기 힘들면 음성 모드를 켜 보세요" 안내 카드를 한 번 보여 준다
+       - 오른쪽 아래 글자 달린 단추(🔊 읽어 줄까?) → 누르면 소크가 무엇을 하는지 설명하고 빠르기를 고른 뒤 켠다
+       - 켜져 있을 때: 화면이 바뀌면 읽고, 단추를 누르면 다시 듣기 · 빠르기 · 끄기 */
+    RATES: [['천천히', 0.85], ['보통', 1.05], ['빠르게', 1.25]],
+    wordy: function () {
+      var root = document.getElementById('root'); if (!root) return false;
+      if (root.querySelector('.opt, .fun-st, .fun-dc')) return 'q';
+      return (root.innerText || '').length > 450 ? 'long' : false;
+    },
+    nudgeCard: function (w) {
+      return '<div class="fun-nudge" id="funNudge" role="note">' + sok('book', 46) +
+        '<div class="col" style="gap:6px;flex:1;min-width:0"><b style="font-size:15px;line-height:1.45">글이 길어 읽기 힘들다면, 소크가 읽어 줄게요</b>' +
+        '<span class="xs" style="color:#4A4D63;line-height:1.5">' + (w === 'q' ? '음성 모드를 켜면 질문과 답을 차례로 소리 내어 읽어 드려요.' : '음성 모드를 켜면 이 화면의 글을 소리 내어 읽어 드려요.') + '</span>' +
+        '<div class="row" style="gap:6px;margin-top:2px"><button class="fun-tog on" data-fun="setup">🔊 음성 모드 켜기</button><button class="fun-tog" data-fun="nonudge">괜찮아요</button></div></div></div>';
+    },
+    sheet: function () {
+      var on = F.ttsOn(), r = st.rate || 1.05;
+      openModal('<div class="col" style="gap:12px;align-items:center;text-align:center">' + sok(on ? 'book' : 'guide', 88) +
+        '<h2 style="margin:0">' + (on ? '음성 모드가 켜져 있어요' : '소크가 읽어 줄게요') + '</h2>' +
+        '<p class="small" style="margin:0;line-height:1.7;color:#4A4D63">' + (on ? '화면이 바뀔 때마다 질문과 답, 결과를 읽어 드려요.' : '글 읽기가 힘들거나 눈이 피곤할 때 켜 보세요.<br>화면이 바뀔 때마다 질문과 답을 번호와 함께 읽어 드려요.<br>폰에 들어 있는 목소리를 써서 데이터도 거의 안 써요.') + '</p>' +
+        '<div class="col" style="gap:6px;width:100%"><b class="small" style="text-align:left">읽는 빠르기</b><div class="row" style="gap:6px">' +
+          F.RATES.map(function (x) { return '<button class="fun-tog' + (Math.abs(r - x[1]) < .01 ? ' on' : '') + '" style="flex:1" data-fun="rate" data-r="' + x[1] + '">' + x[0] + '</button>'; }).join('') + '</div></div>' +
+        (on ? '<button class="btn btn-pri" data-fun="again">🔁 이 화면 다시 듣기</button><button class="btn btn-ghost" data-fun="off">음성 모드 끄기</button>'
+            : '<button class="btn btn-pri" data-fun="on">🔊 음성 모드 켜기</button><button class="btn btn-ghost" data-act="closeModal">다음에 할게요</button>') + '</div>');
+    },
+    pill: function () {
       var b = document.getElementById('funRead');
-      if (!F.ttsOk()) { if (b) b.remove(); return; }
-      if (!b) { b = document.createElement('button'); b.id = 'funRead'; b.className = 'fun-read'; b.setAttribute('data-fun', 'read'); document.body.appendChild(b); }
-      b.setAttribute('aria-pressed', F.ttsOn()); b.setAttribute('aria-label', F.ttsOn() ? '읽어주기 끄기' : '화면 읽어주기 켜기'); b.textContent = F.ttsOn() ? '🔊' : '🔈';
-      b.style.display = document.body.classList.contains('mopen') ? 'none' : '';
-      if (!F.ttsOn()) return;
+      if (!F.ttsOk()) { if (b) b.remove(); return null; }
+      if (!b) { b = document.createElement('button'); b.id = 'funRead'; b.className = 'fun-read'; b.setAttribute('data-fun', 'sheet'); document.body.appendChild(b); }
+      var on = F.ttsOn(); b.setAttribute('aria-pressed', on); b.innerHTML = on ? '🔊 <span>음성 모드</span>' : '🔈 <span>읽어 줄까?</span>';
+      b.setAttribute('aria-label', on ? '음성 모드 켜짐 · 설정 열기' : '음성 모드 안내 열기');
+      var q = F.wordy() === 'q'; b.style.display = q ? 'none' : ''; document.body.classList.toggle('fun-has-pill', !q);
+      return b;
+    },
+    chip: function () {   // 문항 화면: 떠 있는 단추 대신 화면 안 한 줄(답 단추를 가리지 않게)
+      if (document.getElementById('funChip') || document.getElementById('funNudge')) return;
+      var scr = document.querySelector('#root .screen'), col = scr && (scr.querySelector(':scope > .col:not(.card)') || scr), head = col && col.querySelector(':scope > .row'); if (!col) return;
+      var on = F.ttsOn(), c = document.createElement('button'); c.id = 'funChip'; c.className = 'fun-chip' + (on ? ' on' : ''); c.setAttribute('data-fun', 'sheet');
+      c.innerHTML = on ? '🔊 음성 모드 켜짐 · 다시 듣기·빠르기' : '🔈 글 읽기가 힘들면 소크가 읽어 줄게요 ›';
+      if (head) head.insertAdjacentElement('afterend', c); else col.insertBefore(c, col.firstChild);
+    },
+    after: function () {
+      var w = F.wordy(), pb = F.pill(); if (!pb) return;
+
+      if (!F.ttsOn()) {   // 안내 카드: 글 많은 화면에 처음 들어올 때 한 번(같은 화면 종류는 다시 안 띄움), '괜찮아요'면 2주 쉼
+        var off = st.nudgeOff && Date.now() - st.nudgeOff < 14 * 864e5, fam = typeof S !== 'undefined' ? S.view : '';
+        F._seen = F._seen || {};
+        var cur = fam + '|' + ((document.querySelector('#root h1, #root h2, #root .fun-say') || {}).textContent || '');
+        if (w && !off && fam !== 'home' && (!F._seen[fam] || F._seen[fam] === cur) && !document.getElementById('funNudge')) {   // 첫 화면은 깔끔하게(단추만)
+          var scr = document.querySelector('#root .screen'), box = document.createElement('div'); box.innerHTML = F.nudgeCard(w);
+          var col = scr && (scr.querySelector(':scope > .col:not(.card)') || scr), head = col && col.querySelector(':scope > .row');
+          if (col) { if (head) head.insertAdjacentElement('afterend', box.firstChild); else col.insertBefore(box.firstChild, col.firstChild); F._seen[fam] = cur; }
+        }
+        if (w === 'q') F.chip();
+        return;
+      }
+      if (w === 'q') F.chip();
       var t = F.screenText(), key = (typeof S !== 'undefined' ? S.view : '') + '|' + t.slice(0, 80);
       if (key === F._last) return; F._last = key;
       setTimeout(function () { F.say(t); }, 250);
     },
+    turnOn: function (svc) {
+      if (!F.ttsOn()) F.toggleTts(svc || 'sheet'); F._last = ''; ['funNudge', 'funChip'].forEach(function (id) { var n = document.getElementById(id); if (n) n.remove(); });
+      F.pill(); F.say('음성 모드를 켰어요. 화면이 바뀔 때마다 소크가 읽어 줄게요.', true);
+      setTimeout(function () { F.after(); }, 2600);
+    },
     click: function (el, d) {
       if (!d.fun) return false;
+      if (d.fun === 'sheet') { F.sheet(); return true; }
+      if (d.fun === 'setup') { F.sheet(); return true; }
+      if (d.fun === 'on') { closeModal(); F.turnOn(); return true; }
+      if (d.fun === 'off') { closeModal(); if (F.ttsOn()) F.toggleTts('sheet'); var ch = document.getElementById('funChip'); if (ch) ch.remove(); F.after(); toast('음성 모드를 껐어요. 오른쪽 아래 단추로 언제든 다시 켤 수 있어요'); return true; }
+      if (d.fun === 'again') { closeModal(); F._last = ''; setTimeout(function () { F.after(); }, 300); return true; }
+      if (d.fun === 'rate') { st.rate = +d.r; save(); document.querySelectorAll('[data-fun=rate]').forEach(function (x) { x.classList.toggle('on', x === el); }); F.say('이 빠르기로 읽어 드릴게요.', true); return true; }
+      if (d.fun === 'nonudge') { st.nudgeOff = Date.now(); save(); var nn = document.getElementById('funNudge'); if (nn) nn.remove(); toast('알겠어요. 필요하면 오른쪽 아래 단추를 눌러 주세요'); return true; }
       if (d.fun === 'read') { var on2 = F.toggleTts('float'); F._last = ''; if (on2) { toast('읽어주기를 켰어요. 화면이 바뀔 때마다 소크가 읽어 줘요'); F.after(); } else toast('읽어주기를 껐어요'); var rb = document.getElementById('funRead'); if (rb) { rb.setAttribute('aria-pressed', on2); rb.textContent = on2 ? '🔊' : '🔈'; } return true; }
       if (d.fun === 'tts') { var on = F.toggleTts(d.svc); el.setAttribute('aria-pressed', on); if (on) { var s = document.querySelector('.fun-say'); F.say(s ? s.textContent : '소크가 읽어 줄게!'); } return true; }
       if (d.fun === 'mic') { if (F.onMic) F.onMic(); return true; }
@@ -13526,7 +13588,9 @@ var FUN = (function () {
       '.fun-flip{perspective:900px}.fun-fc{position:relative;height:340px;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.8,.2,1)}.fun-flip.open .fun-fc{transform:rotateY(180deg)}' +
       '.fun-face{position:absolute;inset:0;border-radius:24px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;color:#fff}' +
       '.fun-front{background:repeating-linear-gradient(45deg,#2A2650 0 14px,#232046 14px 28px);cursor:pointer;border:0;font:inherit;width:100%}.fun-back{background:linear-gradient(160deg,#1F2F5C,#1E2140);transform:rotateY(180deg)}' +
-      '.fun-read{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom) + 86px);z-index:60;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:#fff;box-shadow:0 4px 14px rgba(30,33,64,.18);font-size:22px;cursor:pointer;opacity:.92}.fun-read[aria-pressed=true]{background:#4B3FC7;border-color:#4B3FC7}' +
+      '.fun-read{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 86px);z-index:60;height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:#1E2140;box-shadow:0 4px 14px rgba(30,33,64,.16);font:inherit;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px}.fun-read[aria-pressed=true]{background:#4B3FC7;border-color:#4B3FC7;color:#fff}' +
+      'body.mopen .fun-read{display:none!important}body.fun-has-pill #root .screen{padding-bottom:64px}.fun-chip{align-self:flex-start;border:1px dashed #E5CFA6;background:#FFF8EC;color:#6B4A12;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;min-height:36px}.fun-chip.on{border:1px solid #4B3FC7;background:#EEEBFF;color:#3A2FA8}' +
+      '.fun-nudge{display:flex;gap:10px;align-items:flex-start;background:#FFF8EC;border:1.5px solid #F3D9AE;border-radius:18px;padding:12px;animation:funPop .35s ease}' +
       '.fun-conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:99}.fun-conf i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:funFall 1.8s linear forwards}' +
       '@keyframes funPop{from{transform:translateY(12px) scale(.97);opacity:0}to{transform:none;opacity:1}}@keyframes funBounce{40%{transform:scale(1.12)}100%{transform:scale(1)}}@keyframes funFall{to{transform:translateY(105vh) rotate(540deg)}}' +
       '@media(prefers-reduced-motion:reduce){.fun-scene,.fun-st,.fun-dc,.fun-fc,.fun-conf i{animation:none!important;transition:none!important}}';
