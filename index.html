@@ -9088,7 +9088,7 @@ if (DEMO) { try { Storage.prototype.setItem = function () {}; Storage.prototype.
 var PUBLIC = true;
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbx2G0QG_yhq32sInKS2ScJDQsfuMxgpo4yIwiy5BEvhhK5LCy239wUOnT-Dz-FZsfGE/exec";
 var SITE_URL = "https://mymyme.app/";
-var BUILD = "1796010259";
+var BUILD = "1796011030";
 var SID = (function () { try { var v = localStorage.getItem('mymyme_sid'); if (!v) { v = Math.random().toString(36).slice(2, 12); localStorage.setItem('mymyme_sid', v); } return v; } catch (e) { return 'anon'; } })();
 function post(body) { if (!ENDPOINT || DEMO) return Promise.resolve(null); body.sid = SID; if (body.kind === 'hello' || body.kind === 'secret') body.lang = LANG; return fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
 function track(type, data) { post({ kind: 'event', type: type, data: data || {} }); if (REF_FINISH.indexOf(type) >= 0) refDone(); }
@@ -13410,13 +13410,16 @@ var FUN = (function () {
         speechSynthesis.cancel();
         var clean = String(text).replace(/<[^>]+>/g, ' ').replace(/[^\p{L}\p{N}\s?!.,'~%·。、！？，]/gu, ' ').replace(/·/g, ', ').replace(/\s+/g, ' ').trim(); if (!clean) return;
         var parts = clean.match(/[^.?!。！？]+[.?!。！？]*/g) || [clean], v = F.voice();
-        parts.forEach(function (t) { t = t.replace(/^[\s,.]+/, '').trim(); if (!/[\p{L}\p{N}]/u.test(t)) return; var u = new SpeechSynthesisUtterance(t); u.lang = F.vlang(); u.rate = st.rate || 1.05; u.pitch = 1.1; if (v) u.voice = v; speechSynthesis.speak(u); });
+        parts.forEach(function (t) { t = t.replace(/^[\s,.]+/, '').trim(); if (!/[\p{L}\p{N}]/u.test(t)) return; var u = new SpeechSynthesisUtterance(t); u.lang = F.vlang(); u.rate = F.rate(); u.pitch = F.PITCH; if (v) u.voice = v; speechSynthesis.speak(u); });
       } catch (e) {}
     },
     vlang: function () { var L = typeof LANG !== 'undefined' ? LANG : 'ko'; return { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP', 'zh-CN': 'zh-CN', 'zh-TW': 'zh-TW' }[L] || 'ko-KR'; },
-    voice: function () {   // 화면 언어에 맞는 목소리(지역까지 맞으면 우선)
+    voice: function () {   // 화면 언어에 맞는 목소리 중, 이름으로 남자 목소리로 보이는 것을 먼저(할아버지 톤에 어울리게). 없으면 그 언어 아무 목소리
       var want = F.vlang(), vs = speechSynthesis.getVoices() || [], base = want.split('-')[0];
-      return vs.filter(function (x) { return x.lang.replace('_', '-').toLowerCase() === want.toLowerCase(); })[0] || vs.filter(function (x) { return x.lang.toLowerCase().indexOf(base) === 0; })[0] || null;
+      var same = vs.filter(function (x) { return x.lang.replace('_', '-').toLowerCase() === want.toLowerCase(); });
+      if (!same.length) same = vs.filter(function (x) { return x.lang.toLowerCase().indexOf(base) === 0; });
+      var male = /male|남성|남자|minsu|injoon|jinho|hyunsu|bongjin|gookmin|ko-kr-x-ko[cd]|daniel|aaron|fred|ralph|otoya|hattori|ichiro|keita|kangkang|yunyang|yunxi|liang|zhiwei/i;
+      return same.filter(function (x) { return male.test(x.name) && !/female|여성/i.test(x.name); })[0] || same[0] || null;
     },
     speaking: function () { try { return speechSynthesis.speaking; } catch (e) { return false; } },
     stop: function () { try { speechSynthesis.cancel(); } catch (e) {} try { rec && rec.abort(); } catch (e) {} rec = null; },
@@ -13509,7 +13512,10 @@ var FUN = (function () {
        - 꺼져 있을 때: 글이 많은 화면(문항·긴 결과)에 처음 들어오면 "읽기 힘들면 음성 모드를 켜 보세요" 안내 카드를 한 번 보여 준다
        - 오른쪽 아래 글자 달린 단추(🔊 읽어 줄까?) → 누르면 소크가 무엇을 하는지 설명하고 빠르기를 고른 뒤 켠다
        - 켜져 있을 때: 화면이 바뀌면 읽고, 단추를 누르면 다시 듣기 · 빠르기 · 끄기 */
-    RATES: [[T('천천히'), 0.85], [T('보통'), 1.05], [T('빠르게'), 1.25]],
+    /* 소크 목소리: '다정한 할아버지' 톤(샘이 고름, 11/30) — 낮은 음, 천천히. 빠르기는 이 톤 기준 세 단계 */
+    PITCH: 0.62,
+    RATES: [[T('천천히'), 0.72], [T('보통'), 0.82], [T('빠르게'), 0.98]],
+    rate: function () { var r = +st.rate; return F.RATES.some(function (x) { return Math.abs(x[1] - r) < .01; }) ? r : 0.82; },
     wordy: function () {
       var root = document.getElementById('root'); if (!root) return false;
       if (root.querySelector('.opt, .fun-st, .fun-dc')) return 'q';
@@ -13522,7 +13528,7 @@ var FUN = (function () {
         T('<div class="row" style="gap:6px;margin-top:2px"><button class="fun-tog on" data-fun="setup">🔊 음성 모드 켜기</button><button class="fun-tog" data-fun="nonudge">괜찮아요</button></div></div></div>');
     },
     sheet: function () {
-      var on = F.ttsOn(), r = st.rate || 1.05;
+      var on = F.ttsOn(), r = F.rate();
       openModal('<div class="col" style="gap:12px;align-items:center;text-align:center">' + sok(on ? 'book' : 'guide', 88) +
         '<h2 style="margin:0">' + (on ? T('음성 모드가 켜져 있어요') : T('소크가 읽어 줄게요')) + '</h2>' +
         '<p class="small" style="margin:0;line-height:1.7;color:#4A4D63">' + (on ? T('화면이 바뀔 때마다 질문과 답, 결과를 읽어 드려요.') : T('글 읽기가 힘들거나 눈이 피곤할 때 켜 보세요.<br>화면이 바뀔 때마다 질문과 답을 번호와 함께 읽어 드려요.<br>폰에 들어 있는 목소리를 써서 데이터도 거의 안 써요.')) + '</p>' +
