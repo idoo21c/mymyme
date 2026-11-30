@@ -8982,7 +8982,7 @@ var CHALLENGE = [[{"d":"N","kind":"series","q":[20,26,32,38,44],"o":[50,51,49,52
 if (typeof module !== 'undefined') module.exports = CHALLENGE;
 </script>
 <script>
-var MM_PACKS = {"en": "lang-en.40c01fe2.js", "ja": "lang-ja.44c0b539.js", "zh-CN": "lang-zh-CN.2e5b6cf3.js", "zh-TW": "lang-zh-TW.5149e839.js"};
+var MM_PACKS = {"en": "lang-en.9ddd3519.js", "ja": "lang-ja.3f612e13.js", "zh-CN": "lang-zh-CN.456eb046.js", "zh-TW": "lang-zh-TW.f12a3e87.js"};
 var MM_LANGS = ['ko'].concat(Object.keys(MM_PACKS));
 var MM_LANG = (function () {
   var q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
@@ -9088,7 +9088,7 @@ if (DEMO) { try { Storage.prototype.setItem = function () {}; Storage.prototype.
 var PUBLIC = true;
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbx2G0QG_yhq32sInKS2ScJDQsfuMxgpo4yIwiy5BEvhhK5LCy239wUOnT-Dz-FZsfGE/exec";
 var SITE_URL = "https://mymyme.app/";
-var BUILD = "1795955385";
+var BUILD = "1796010259";
 var SID = (function () { try { var v = localStorage.getItem('mymyme_sid'); if (!v) { v = Math.random().toString(36).slice(2, 12); localStorage.setItem('mymyme_sid', v); } return v; } catch (e) { return 'anon'; } })();
 function post(body) { if (!ENDPOINT || DEMO) return Promise.resolve(null); body.sid = SID; if (body.kind === 'hello' || body.kind === 'secret') body.lang = LANG; return fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
 function track(type, data) { post({ kind: 'event', type: type, data: data || {} }); if (REF_FINISH.indexOf(type) >= 0) refDone(); }
@@ -9112,12 +9112,15 @@ var Q = CONTENT.questions, TY = CONTENT.types, SJ = CONTENT.saju, EX = CONTENT.e
 var TODAY = (function () { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
 var THIS_YEAR = new Date().getFullYear();
 function roman(n) { if (n === 0) return '0'; var r = '', v = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; v.forEach(function (x) { while (n >= x[0]) { r += x[1]; n -= x[0]; } }); return r; }
+/* 타로 카드: 1909 웨이트-스미스 원판(퍼블릭 도메인, app/tarot/SOURCE.txt) 그림. 못 불러오면 예전처럼 그린 카드 */
 function tarotCard(n, label, small) {
-  var c = EX.tarot.cards[n], w = small ? 96 : 120, h = small ? 150 : 188;
-  return '<div class="col" style="align-items:center;gap:6px"><div style="width:' + w + 'px;height:' + h + 'px;border-radius:12px;background:var(--ink);border:3px solid #C9A86A;box-shadow:inset 0 0 0 4px var(--ink),inset 0 0 0 5px #C9A86A;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12px 6px;color:#F3E6C8">' +
+  var c = EX.tarot.cards[n], w = small ? 96 : 120, h = Math.round(w * 411 / 240), num = ('0' + c.n).slice(-2);
+  var drawn = '<div class="tc-fb" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;color:#C9A86A;background:var(--ink)">' +
     '<span class="serif" style="font-size:' + (small ? 13 : 15) + 'px;font-weight:700">' + roman(c.n) + '</span>' +
-    '<svg width="' + (small ? 36 : 46) + '" height="' + (small ? 36 : 46) + '" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17" fill="none" stroke="#C9A86A" stroke-width="1.5"/><path d="M24 9l3.6 10.4L38 24l-10.4 3.6L24 39l-3.6-11.4L10 24l10.4-4.6z" fill="#C9A86A"/></svg>' +
-    '<span class="serif" style="font-size:' + (small ? 12 : 14) + 'px;font-weight:700;text-align:center;line-height:1.3">' + esc(c.ko) + '<br><span style="font-size:10px;font-weight:600;opacity:.8">' + esc(c.en) + '</span></span></div>' +
+    '<span class="serif" style="font-size:' + (small ? 12 : 14) + 'px;font-weight:700;text-align:center;line-height:1.3">' + esc(c.ko) + '</span></div>';
+  return '<div class="col" style="align-items:center;gap:6px"><div style="position:relative;width:' + w + 'px;height:' + h + 'px;border-radius:10px;overflow:hidden;border:3px solid #C9A86A;box-shadow:0 6px 16px rgba(0,0,0,.28);background:#F4ECD8;flex:none">' + drawn +
+    '<img src="./tarot/' + num + '.jpg" alt="' + esc(c.ko + ' (' + c.en + ')') + '" width="' + w + '" height="' + h + '" loading="lazy" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()"></div>' +
+    '<span class="serif" style="font-size:' + (small ? 12 : 13) + 'px;font-weight:700;text-align:center;line-height:1.3">' + esc(c.ko) + ' <span style="font-size:10px;font-weight:600;opacity:.75">' + esc(c.en) + '</span></span>' +
     (label ? '<span class="xs" style="font-weight:700;color:var(--sub)">' + label + '</span>' : '') + '</div>';
 }
 var E = MMEngine(window);
@@ -9506,17 +9509,18 @@ V.taste = function () {
     '<button class="btn btn-pri" data-act="tasteFull">이어서 정밀 분석 · 생일은 이미 입력됨</button><span class="xs muted" style="text-align:center">82문항 약 13분 · 중간 결과를 조금씩 보여 드려요 · 나가도 이어서 할 수 있어요</span></div></div>';
 };
 /* ---------- 오늘의 한 장: 매일 바뀌는 9:16 스토리 카드. 오늘의 일진(날짜의 천간)으로 고르며 생년월일을 쓰지 않는다 ---------- */
+/* 일간별 오늘의 낱말·행동 (외국어는 T로 번역) */
 var D1 = {
-  '甲': ['시작', ['미뤄 둔 일 하나, 첫 줄만 쓰기', '아침에 창문 열고 3분 스트레칭', '새로 가 보는 길로 퇴근하기']],
-  '乙': ['연결', ['오랜만인 친구에게 안부 한 줄', '화분이나 나무에 눈길 한 번', '고마운 사람에게 이모티콘 하나']],
-  '丙': ['드러내기', ['오늘 한 일 하나 자랑하기', '밝은색 옷이나 소품 하나 걸치기', '햇볕 아래 10분 걷기']],
-  '丁': ['집중', ['딱 25분, 알림 끄고 한 가지만', '좋아하는 노래 한 곡 끝까지 듣기', '자기 전 오늘 좋았던 것 하나 적기']],
-  '戊': ['정리', ['책상 위 한 칸만 비우기', '이번 주 할 일 3개만 고르기', '안 쓰는 앱 하나 지우기']],
-  '己': ['돌봄', ['따뜻한 밥 한 끼 천천히 먹기', '내 몸에 물 한 컵 더 주기', '고생한 나에게 작은 간식 하나']],
-  '庚': ['결단', ['고민만 하던 것 하나 정하기', '거절할 건 오늘 정중하게 거절', '버릴 물건 하나 골라 버리기']],
-  '辛': ['다듬기', ['보낸 메시지 맞춤법 한 번 더 보기', '신발이나 가방 한 번 닦기', '오늘 사진 중 한 장만 골라 남기기']],
-  '壬': ['흐름', ['계획 없이 20분 산책하기', '평소와 다른 카페·메뉴 고르기', '머릿속 생각 노트에 쏟아 내기']],
-  '癸': ['쉼', ['오늘은 30분 일찍 눕기', '물소리나 빗소리 틀어 두기', '할 일 목록에서 하나 지우고 쉬기']]
+  '甲': [T('시작'), [T('미뤄 둔 일 하나, 첫 줄만 쓰기'), T('아침에 창문 열고 3분 스트레칭'), T('새로 가 보는 길로 퇴근하기')]],
+  '乙': [T('연결'), [T('오랜만인 친구에게 안부 한 줄'), T('화분이나 나무에 눈길 한 번'), T('고마운 사람에게 이모티콘 하나')]],
+  '丙': [T('드러내기'), [T('오늘 한 일 하나 자랑하기'), T('밝은색 옷이나 소품 하나 걸치기'), T('햇볕 아래 10분 걷기')]],
+  '丁': [T('집중'), [T('딱 25분, 알림 끄고 한 가지만'), T('좋아하는 노래 한 곡 끝까지 듣기'), T('자기 전 오늘 좋았던 것 하나 적기')]],
+  '戊': [T('정리'), [T('책상 위 한 칸만 비우기'), T('이번 주 할 일 3개만 고르기'), T('안 쓰는 앱 하나 지우기')]],
+  '己': [T('돌봄'), [T('따뜻한 밥 한 끼 천천히 먹기'), T('내 몸에 물 한 컵 더 주기'), T('고생한 나에게 작은 간식 하나')]],
+  '庚': [T('결단'), [T('고민만 하던 것 하나 정하기'), T('거절할 건 오늘 정중하게 거절'), T('버릴 물건 하나 골라 버리기')]],
+  '辛': [T('다듬기'), [T('보낸 메시지 맞춤법 한 번 더 보기'), T('신발이나 가방 한 번 닦기'), T('오늘 사진 중 한 장만 골라 남기기')]],
+  '壬': [T('흐름'), [T('계획 없이 20분 산책하기'), T('평소와 다른 카페·메뉴 고르기'), T('머릿속 생각 노트에 쏟아 내기')]],
+  '癸': [T('쉼'), [T('오늘은 30분 일찍 눕기'), T('물소리나 빗소리 틀어 두기'), T('할 일 목록에서 하나 지우고 쉬기')]]
 };
 var EL_HEX = { wood: '#8BC34A', fire: '#F0643C', earth: '#F2C94C', metal: '#B39DDB', water: '#5BB8F0' };
 function dayOne(dateStr) {
@@ -9527,10 +9531,20 @@ function dayOne(dateStr) {
   var st = sj.dayStem, info = D1[st]; if (!info) return null;
   var doy = Math.floor((Date.UTC(d[0], d[1] - 1, d[2]) - Date.UTC(d[0], 0, 0)) / 864e5);
   var dm = SJ.dayMasters[st];
-  return { stem: st, gz: sj.pillars[2].gz, el: dm.element, word: info[0], act: info[1][doy % 3], image: dm.image, date: d[1] + '월 ' + d[2] + '일', iso: iso, reflection: reflections && reflections.cardOn(iso) };
+  return { stem: st, gz: sj.pillars[2].gz, el: dm.element, word: info[0], act: info[1][doy % 3], image: dm.image, date: LANG === 'ko' ? d[1] + '월 ' + d[2] + '일' : new Date(Date.UTC(d[0], d[1] - 1, d[2])).toLocaleDateString(LANG, { month: 'long', day: 'numeric', timeZone: 'UTC' }), iso: iso, reflection: reflections && reflCard(iso) };
 }
-/* 오늘의 쉼(글귀·질문)은 아직 한국어만: 4일 차에 영어, 5일 차에 일본어·중국어를 여기에 더한다 */
-function reflOn() { return LANG === 'ko'; }
+/* 오늘의 쉼 글귀·질문: 한국어는 daily-reflections.js(원본, Codex 관리) 그대로,
+   외국어는 언어팩의 CONTENT.refl(content/<언어>/reflections.json, 같은 순서)에서 같은 날 것을 꺼낸다. 번역이 없는 날·언어는 쉼을 숨긴다 */
+var REFL_START = null;
+function reflCard(iso) {
+  if (typeof DailyReflections === 'undefined' || !iso) return null;
+  var c = DailyReflections.cardOn(iso); if (!c || LANG === 'ko') return c;
+  var L = CONTENT && CONTENT.refl; if (!L) return null;
+  if (!REFL_START) { try { REFL_START = DailyReflections.schedule()[0].date; } catch (e) { return null; } }
+  var e = L[Math.round((Date.parse(iso) - Date.parse(REFL_START)) / 864e5)];
+  return e ? { quote: e[0], question: e[1], source: e[2] || '' } : null;
+}
+function reflOn() { return LANG === 'ko' || !!(CONTENT && CONTENT.refl && CONTENT.refl.length); }
 function dayOneTile() {
   if (!homeNew() || !reflOn()) return ''; var o = dayOne(); if (!o) return '';
   return '<button class="ttile wide" data-go="today1" style="background:#FBF6EA;border:1.5px solid #EFE6CF"><span aria-hidden="true" style="width:40px;height:56px;border-radius:8px;background:#FBF6EA;border:1px solid #EFE6CF;position:relative;overflow:hidden;flex:none"><i style="position:absolute;right:-12px;top:-12px;width:34px;height:34px;border-radius:50%;background:' + EL_HEX[o.el] + '"></i><i style="position:absolute;left:7px;right:7px;top:24px;height:3px;border-radius:2px;background:#1E2140;box-shadow:0 6px 0 #1E2140,0 12px 0 #C9C5BA"></i></span>' +
@@ -9542,14 +9556,14 @@ function reflectionCard(card, inRest, o) {
   o = o || dayOne();
   return '<section class="col" aria-labelledby="daily-reflection-title" style="gap:10px;background:#FBF6EA;border:1px solid #EFE6CF;border-radius:22px;padding:24px 20px 20px;position:relative;overflow:hidden">' +
     (o ? '<i aria-hidden="true" style="position:absolute;right:-50px;top:-50px;width:150px;height:150px;border-radius:50%;background:' + EL_HEX[o.el] + ';opacity:.28"></i>' : '') +
-    '<span id="daily-reflection-title" class="xs" style="color:var(--sub);font-weight:500;position:relative">' + (o ? esc(o.date) + ' · ' : '') + '오늘의 글귀</span>' +
+    '<span id="daily-reflection-title" class="xs" style="color:var(--sub);font-weight:500;position:relative">' + (o ? esc(o.date) + ' · ' : '') + T('오늘의 글귀</span>') +
     '<p class="serif" style="margin:0;font-size:21px;line-height:1.6;font-weight:700;word-break:keep-all;position:relative">' + esc(card.quote) + '</p>' +
-    (card.source ? '<p class="xs" style="margin:0;line-height:1.6;color:#7A7C8E;position:relative">영감을 준 글 · ' + esc(card.source) + '</p>' : '') + '</section>';
+    (card.source ? T('<p class="xs" style="margin:0;line-height:1.6;color:#7A7C8E;position:relative">영감을 준 글 · ') + esc(card.source) + '</p>' : '') + '</section>';
 }
 /* 절 화면(쉼 지역) 위 한 줄 띠: 오늘의 쉼으로 연결 */
 function restReflectionCard() {
   if (!homeNew() || !reflOn() || typeof DailyReflections === 'undefined') return '';
-  var card = DailyReflections.cardOn(DailyReflections.date()); if (!card) return '';
+  var card = reflCard(DailyReflections.date()); if (!card) return '';
   return '<button data-go="today1" style="display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:#FBF6EA;border:1px solid #EFE6CF;border-radius:14px;padding:11px 13px;font:inherit;color:inherit;cursor:pointer">' +
     T('<span class="small" style="flex:1;min-width:0;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🌿 오늘의 글귀 · ') + esc(card.quote) + T('</span><b class="small" style="color:var(--acc-d);white-space:nowrap">오늘의 쉼 ›</b></button>');
 }
@@ -9573,14 +9587,14 @@ function restShared(iso, mark) {
 /* 오늘의 한마디 피드에서 🌿 글 아래: 그날의 질문(글이 올라온 날짜로 찾음, 서버엔 질문을 따로 보내지 않음) */
 function restCap(it) {
   if (!it || String(it.text).indexOf('🌿 ') !== 0 || typeof DailyReflections === 'undefined') return '';
-  var c = null; try { c = DailyReflections.cardOn(DailyReflections.date(+it.at || Date.parse(it.at))); } catch (e) {}
-  return '<span class="xs muted" style="line-height:1.5">오늘의 쉼' + (c && c.question ? ' · ' + esc(c.question) : '에서 나눈 한 줄') + '</span>';
+  var c = null; try { c = reflCard(DailyReflections.date(+it.at || Date.parse(it.at))); } catch (e) {}
+  return T('<span class="xs muted" style="line-height:1.5">오늘의 쉼') + (c && c.question ? ' · ' + esc(c.question) : T('에서 나눈 한 줄')) + '</span>';
 }
 var REST = { busy: false };
 function restShare() {
   var inp = document.getElementById('restNote'), t = (inp ? inp.value : '').trim(), iso = inp && inp.dataset.date;
-  if (!t) { toast('나눌 한 줄을 먼저 적어 주세요'); return; }
-  if (restShared(iso)) { toast('오늘은 이미 나눴어요'); return; }
+  if (!t) { toast(T('나눌 한 줄을 먼저 적어 주세요')); return; }
+  if (restShared(iso)) { toast(T('오늘은 이미 나눴어요')); return; }
   if (CRISIS_WORDS.some(function (w) { return t.indexOf(w) >= 0; })) { FOREST = { phase: 'crisis', text: '', note: '' }; FOREST_MODE = 'shout'; go('forest'); return; }
   var hasR = !!(S.result && S.result.per);
   REST.busy = true; render();
@@ -9589,8 +9603,8 @@ function restShare() {
     if (j && j.ok) {
       track('rest_share'); HELLO.mine[j.id] = 1; restShared(iso, true);
       var l = helloDays(); if (l.indexOf(TODAY) < 0) { l.push(TODAY); try { localStorage.setItem(HELLO_KEY, JSON.stringify(l.slice(-400))); } catch (e) {} }
-      HELLO.items = null; HELLO.loading = false; toast(j.held ? '검토 후 보여요' : '오늘의 한마디에 나눴어요 🌿'); render();
-    } else { render(); toast(j && j.reason === 'limit' ? '오늘은 한마디를 더 남길 수 없어요' : '나누지 못했어요. 잠시 후 다시 시도해 주세요'); }
+      HELLO.items = null; HELLO.loading = false; toast(j.held ? T('검토 후 보여요') : T('오늘의 한마디에 나눴어요 🌿')); render();
+    } else { render(); toast(j && j.reason === 'limit' ? T('오늘은 한마디를 더 남길 수 없어요') : T('나누지 못했어요. 잠시 후 다시 시도해 주세요')); }
   });
 }
 /* 지난 나의 답 (이 기기에만) */
@@ -9598,37 +9612,37 @@ function restHistory() {
   var m = {}; try { m = JSON.parse(localStorage.getItem(REST_NOTE_KEY) || '{}') || {}; } catch (e) {}
   var ks = Object.keys(m).filter(function (k) { return m[k] && String(m[k]).trim(); }).sort().reverse();
   if (!ks.length || typeof DailyReflections === 'undefined') return '';
-  return '<div class="card col" style="gap:10px"><b>지난 나의 답 <span class="xs muted" style="font-weight:400">· 이 기기에만</span></b>' +
+  return T('<div class="card col" style="gap:10px"><b>지난 나의 답 <span class="xs muted" style="font-weight:400">· 이 기기에만</span></b>') +
     ks.slice(0, 30).map(function (k) {
-      var c = null; try { c = DailyReflections.cardOn(k); } catch (e) {} var p = k.split('-');
-      return '<div class="col" style="gap:3px;border-top:1px solid var(--line);padding-top:9px"><span class="xs muted">' + (+p[1]) + '월 ' + (+p[2]) + '일' +
-        (restShared(k) ? ' <span style="font-weight:700;color:#2E6B4A;background:#E6F2EA;border-radius:6px;padding:1px 6px">나눔</span>' : '') + '</span>' +
+      var c = null; try { c = reflCard(k); } catch (e) {} var p = k.split('-');
+      return '<div class="col" style="gap:3px;border-top:1px solid var(--line);padding-top:9px"><span class="xs muted">' + (+p[1]) + T('월 ') + (+p[2]) + T('일') +
+        (restShared(k) ? T(' <span style="font-weight:700;color:#2E6B4A;background:#E6F2EA;border-radius:6px;padding:1px 6px">나눔</span>') : '') + '</span>' +
         (c && c.question ? '<span class="small" style="color:var(--sub);line-height:1.5">' + esc(c.question) + '</span>' : '') +
         '<span style="font-size:15px;line-height:1.55;white-space:pre-wrap;word-break:keep-all">' + esc(m[k]) + '</span></div>';
-    }).join('') + '<span class="xs muted" style="text-align:center">최근 60일까지 보관돼요</span></div>';
+    }).join('') + T('<span class="xs muted" style="text-align:center">최근 60일까지 보관돼요</span></div>');
 }
 V.today1 = function () {
   var o = dayOne(); if (!o) { S.view = 'home'; return V.home(); }
   var mine = S.result ? S.result.saju.dayStem : (S.taste && S.taste.stem), md = mine && SJ.dayMasters[mine], hint = '';
-  if (md) { var me = md.element, de = o.el, c = me === de ? '나와 같은 기운의 날 · 하던 대로 밀고 가기 좋아요' : EL_GEN[de] === me ? '오늘이 나를 채워 주는 날 · 부탁하고 도움받기 좋아요' : EL_GEN[me] === de ? '내가 오늘에 힘을 보태는 날 · 남을 챙기면 돌아와요' : EL_CTL[me] === de ? '내가 오늘을 다루는 날 · 미뤄 둔 결정하기 좋아요' : '오늘이 나를 다듬는 날 · 서두르지 말고 한 템포 쉬어 가요';
-    hint = '<div class="card col" style="gap:6px"><span class="xs muted">내 일간 ' + esc(md.read) + ' × 오늘 ' + esc(SJ.dayMasters[o.stem].read) + '의 날</span><b>' + esc(c) + '</b><span class="small muted" style="line-height:1.6">오늘 기운과 나의 관계예요. 가볍게 참고만 하세요.</span></div>'; }
+  if (md) { var me = md.element, de = o.el, c = me === de ? T('나와 같은 기운의 날 · 하던 대로 밀고 가기 좋아요') : EL_GEN[de] === me ? T('오늘이 나를 채워 주는 날 · 부탁하고 도움받기 좋아요') : EL_GEN[me] === de ? T('내가 오늘에 힘을 보태는 날 · 남을 챙기면 돌아와요') : EL_CTL[me] === de ? T('내가 오늘을 다루는 날 · 미뤄 둔 결정하기 좋아요') : T('오늘이 나를 다듬는 날 · 서두르지 말고 한 템포 쉬어 가요');
+    hint = T('<div class="card col" style="gap:6px"><span class="xs muted">내 일간 ') + esc(md.read) + T(' × 오늘 ') + esc(SJ.dayMasters[o.stem].read) + T('의 날</span><b>') + esc(c) + T('</b><span class="small muted" style="line-height:1.6">오늘 기운과 나의 관계예요. 가볍게 참고만 하세요.</span></div>'); }
   var r = o.reflection, next = tpDone() && TP.sd ? 'templeResult' : 'templeIntro';
   var top = r ? reflectionCard(r, true, o) :
-    '<section class="col" style="gap:8px;background:#FBF6EA;border:1px solid #EFE6CF;border-radius:22px;padding:24px 20px 20px"><span class="xs" style="color:var(--sub)">' + esc(o.date) + ' · 오늘의 기운</span><p class="serif" style="margin:0;font-size:24px;font-weight:700">' + esc(o.stem + ' · ' + o.word) + '</p><p class="small" style="margin:0;color:var(--sub)">' + esc(o.image) + '</p></section>';
-  var ask = r && r.question ? '<div class="card col" style="gap:10px"><div class="row" style="gap:10px;align-items:center">' + (typeof sokSvg === 'function' ? sokSvg('tea', 52) : '') + '<span class="col" style="gap:2px"><b class="small" style="color:var(--sub)">잠깐, 나에게 묻기</b><span class="xs muted">오늘은 쉬어 가는 날. 소크가 하나만 물어볼게.</span></span></div><p style="margin:0;font-size:16px;line-height:1.65;word-break:keep-all">' + esc(r.question) + '</p>' +
-    '<textarea id="restNote" data-date="' + o.iso + '" rows="2" maxlength="300" placeholder="떠오르는 대로 한 줄 (이 기기에만 저장돼요)" style="width:100%;box-sizing:border-box;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;resize:none;background:#FCFBF8">' + esc(restNote(o.iso)) + '</textarea>' +
-    '<span class="xs muted" style="line-height:1.5">🔒 이 기기에만 저장돼요 · 나누고 싶을 때만 한마디로 올라가요</span>' +
-    (restShared(o.iso) ? '<div class="small" style="background:#EEF6F0;border-radius:12px;padding:10px 12px;color:#2E6B4A">✓ 오늘의 한마디에 나눴어요 · 홈에서 볼 수 있어요</div>' :
-      '<button class="btn btn-sec" data-act="restShare" style="color:var(--acc-d);font-weight:700"' + (REST.busy ? ' disabled' : '') + '>' + (REST.busy ? '나누는 중…' : '🌿 오늘의 한마디로 나누기') + '</button>') + '</div>' : '';
-  return '<div class="screen"><div class="row" style="gap:6px"><button class="iconbtn" data-go="home" aria-label="처음으로">' + ICON.back + '</button><span class="small muted">오늘의 쉼</span></div>' +
+    '<section class="col" style="gap:8px;background:#FBF6EA;border:1px solid #EFE6CF;border-radius:22px;padding:24px 20px 20px"><span class="xs" style="color:var(--sub)">' + esc(o.date) + T(' · 오늘의 기운</span><p class="serif" style="margin:0;font-size:24px;font-weight:700">') + esc(o.stem + ' · ' + o.word) + '</p><p class="small" style="margin:0;color:var(--sub)">' + esc(o.image) + '</p></section>';
+  var ask = r && r.question ? '<div class="card col" style="gap:10px"><div class="row" style="gap:10px;align-items:center">' + (typeof sokSvg === 'function' ? sokSvg('tea', 52) : '') + T('<span class="col" style="gap:2px"><b class="small" style="color:var(--sub)">잠깐, 나에게 묻기</b><span class="xs muted">오늘은 쉬어 가는 날. 소크가 하나만 물어볼게.</span></span></div><p style="margin:0;font-size:16px;line-height:1.65;word-break:keep-all">') + esc(r.question) + '</p>' +
+    '<textarea id="restNote" data-date="' + o.iso + T('" rows="2" maxlength="300" placeholder="떠오르는 대로 한 줄 (이 기기에만 저장돼요)" style="width:100%;box-sizing:border-box;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;resize:none;background:#FCFBF8">') + esc(restNote(o.iso)) + '</textarea>' +
+    T('<span class="xs muted" style="line-height:1.5">🔒 이 기기에만 저장돼요 · 나누고 싶을 때만 한마디로 올라가요</span>') +
+    (LANG !== 'ko' ? '' : restShared(o.iso) ? T('<div class="small" style="background:#EEF6F0;border-radius:12px;padding:10px 12px;color:#2E6B4A">✓ 오늘의 한마디에 나눴어요 · 홈에서 볼 수 있어요</div>') :
+      '<button class="btn btn-sec" data-act="restShare" style="color:var(--acc-d);font-weight:700"' + (REST.busy ? ' disabled' : '') + '>' + (REST.busy ? T('나누는 중…') : T('🌿 오늘의 한마디로 나누기')) + '</button>') + '</div>' : '';
+  return T('<div class="screen"><div class="row" style="gap:6px"><button class="iconbtn" data-go="home" aria-label="처음으로">') + ICON.back + T('</button><span class="small muted">오늘의 쉼</span></div>') +
     top + ask +
-    '<div class="card row" style="gap:12px;align-items:center;padding:12px"><canvas id="d1c" data-date="' + o.iso + '" width="1080" height="1920" style="width:64px;aspect-ratio:9/16;border-radius:10px;border:1px solid #EFE6CF;flex:none" role="img" aria-label="오늘의 쉼 카드"></canvas>' +
-      '<div class="col" style="gap:4px;flex:1;min-width:0"><b>오늘의 한 장</b><span class="xs muted" style="word-break:keep-all">' + esc(o.stem + ' · ' + o.word + ' · ' + o.act) + '</span>' +
-      '<div class="row" style="gap:6px;margin-top:6px"><button class="btn btn-pri" data-act="d1Share" style="flex:1;min-height:42px;font-size:14px;white-space:nowrap;padding:0 8px">스토리 올리기</button><button class="btn btn-sec" data-act="d1Save" style="flex:1;min-height:42px;font-size:14px;white-space:nowrap;padding:0 8px">저장</button></div></div></div>' +
-    '<button data-go="' + next + '" class="row" style="justify-content:space-between;align-items:center;width:100%;text-align:left;background:#F1F8F4;border:1px solid #CFE5D7;border-radius:16px;padding:14px 16px;font:inherit;color:inherit;cursor:pointer"><span class="col" style="gap:2px"><b>더 깊이 쉬고 싶다면</b><span class="xs muted">' + (next === 'templeResult' ? '나에게 맞는 절 다시 보기' : '나에게 맞는 절 찾기 · 18문항') + '</span></span><b style="color:#2E6B4A">›</b></button>' +
-    hint + (md ? '' : '<button class="btn btn-ghost" data-act="tasteMine">내 일간이랑 오늘은 어떤 사이일까? · 30초</button>') +
+    '<div class="card row" style="gap:12px;align-items:center;padding:12px"><canvas id="d1c" data-date="' + o.iso + T('" width="1080" height="1920" style="width:64px;aspect-ratio:9/16;border-radius:10px;border:1px solid #EFE6CF;flex:none" role="img" aria-label="오늘의 쉼 카드"></canvas>') +
+      T('<div class="col" style="gap:4px;flex:1;min-width:0"><b>오늘의 한 장</b><span class="xs muted" style="word-break:keep-all">') + esc(o.stem + ' · ' + o.word + ' · ' + o.act) + '</span>' +
+      T('<div class="row" style="gap:6px;margin-top:6px"><button class="btn btn-pri" data-act="d1Share" style="flex:1;min-height:42px;font-size:14px;white-space:nowrap;padding:0 8px">스토리 올리기</button><button class="btn btn-sec" data-act="d1Save" style="flex:1;min-height:42px;font-size:14px;white-space:nowrap;padding:0 8px">저장</button></div></div></div>') +
+    (LANG !== 'ko' ? '' : '<button data-go="' + next + T('" class="row" style="justify-content:space-between;align-items:center;width:100%;text-align:left;background:#F1F8F4;border:1px solid #CFE5D7;border-radius:16px;padding:14px 16px;font:inherit;color:inherit;cursor:pointer"><span class="col" style="gap:2px"><b>더 깊이 쉬고 싶다면</b><span class="xs muted">') + (next === 'templeResult' ? T('나에게 맞는 절 다시 보기') : T('나에게 맞는 절 찾기 · 18문항')) + '</span></span><b style="color:#2E6B4A">›</b></button>') +
+    hint + (md ? '' : T('<button class="btn btn-ghost" data-act="tasteMine">내 일간이랑 오늘은 어떤 사이일까? · 30초</button>')) +
     restHistory() +
-    '<span class="xs muted" style="text-align:center">한국시간 자정에 새 글귀로 바뀌어요</span></div>';
+    T('<span class="xs muted" style="text-align:center">한국시간 자정에 새 글귀로 바뀌어요</span></div>');
 };
 function d1Draw() {
   var cv = document.getElementById('d1c'); if (!cv) return; var o = dayOne(cv.dataset.date); if (!o) return;
@@ -9642,10 +9656,10 @@ function d1Draw() {
     g.fillStyle = '#FBF6EA'; g.fillRect(0, 0, W, H);
     g.fillStyle = col; g.globalAlpha = .9; g.beginPath(); g.arc(W - 120, 230, 290, 0, 7); g.fill();
     g.globalAlpha = .5; g.beginPath(); g.arc(30, H - 60, 170, 0, 7); g.fill(); g.globalAlpha = 1;
-    g.textBaseline = 'alphabetic'; g.fillStyle = '#1E2140'; g.font = '700 44px "Noto Sans KR"'; g.fillText('오늘의 쉼', 96, 180);
-    g.font = '500 40px "Noto Sans KR"'; g.fillStyle = '#4A4D63'; g.fillText(o.date + ' · ' + o.gz + '일', 96, 246);
+    g.textBaseline = 'alphabetic'; g.fillStyle = '#1E2140'; g.font = '700 44px "Noto Sans KR"'; g.fillText(T('오늘의 쉼'), 96, 180);
+    g.font = '500 40px "Noto Sans KR"'; g.fillStyle = '#4A4D63'; g.fillText(o.date + ' · ' + o.gz + T('일'), 96, 246);
     /* 글귀가 주인공: 가운데쯤 크게 */
-    var q = r ? r.quote : '오늘은 ' + o.word + '의 날', size = 78, lines, step;
+    var q = r ? r.quote : T('오늘은 ') + o.word + T('의 날'), size = 78, lines, step;
     do { g.font = '700 ' + size + 'px "Noto Serif KR"'; lines = wrap(q, W - 192); size -= 4; } while (lines.length > 6 && size > 52);
     step = Math.round((size + 4) * 1.5);
     var srcH = r && r.source ? 70 : 0, blockH = lines.length * step + srcH, y = Math.max(470, 900 - blockH / 2);
@@ -9655,11 +9669,11 @@ function d1Draw() {
     var bx = 72, by = 1400, bw = W - 144, bh = 260; g.fillStyle = '#fff';
     if (g.roundRect) { g.beginPath(); g.roundRect(bx, by, bw, bh, 36); g.fill(); } else g.fillRect(bx, by, bw, bh);
     g.fillStyle = col; g.fillRect(bx, by + 40, 12, bh - 80);
-    g.fillStyle = '#4A4D63'; g.font = '500 36px "Noto Sans KR"'; g.fillText('오늘의 기운 · ' + o.stem + ' ' + o.word, 128, by + 92);
+    g.fillStyle = '#4A4D63'; g.font = '500 36px "Noto Sans KR"'; g.fillText(T('오늘의 기운 · ') + o.stem + ' ' + o.word, 128, by + 92);
     g.fillStyle = '#1E2140'; g.font = '700 52px "Noto Sans KR"'; var al = wrap(o.act, bw - 110); al.slice(0, 2).forEach(function (ln, i) { g.fillText(ln, 128, by + 172 + i * 64); });
     g.fillStyle = '#4B3FC7'; g.font = '700 48px "Noto Sans KR"'; g.fillText('mymyme.app', 96, 1800);
   };
-  if (document.fonts && document.fonts.load) Promise.all(['700 78px "Noto Serif KR"', '500 40px "Noto Sans KR"', '700 52px "Noto Sans KR"'].map(function (f) { return document.fonts.load(f, '오늘甲'); })).then(draw, draw); else draw();
+  if (document.fonts && document.fonts.load) Promise.all(['700 78px "Noto Serif KR"', '500 40px "Noto Sans KR"', '700 52px "Noto Sans KR"'].map(function (f) { return document.fonts.load(f, '오늘甲Today'); })).then(draw, draw); else draw();
 }
 /* 이미지 저장: 카톡·인스타 등 앱 안 브라우저는 파일 다운로드를 막아서, 이미지를 크게 띄우고 길게 눌러 저장하게 한다 */
 function saveImage(blob, name, okMsg) {
@@ -9692,8 +9706,8 @@ function d1Out(share) {
   cv.toBlob(function (b) {
     if (!b) return; var name = 'mymyme-' + o.iso + '.png';
     var f = null; try { f = new File([b], name, { type: 'image/png' }); } catch (e) {}
-    if (share && f && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: 'MyMyMe 오늘의 쉼', text: '오늘의 쉼 · ' + (o.reflection ? o.reflection.quote : o.word) + ' mymyme.app' }).catch(function () {}); return; }
-    saveImage(b, name, share ? '이미지를 저장했어요. 인스타 스토리에서 불러와 올려 주세요' : '이미지를 저장했어요');
+    if (share && f && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: T('MyMyMe 오늘의 쉼'), text: T('오늘의 쉼 · ') + (o.reflection ? o.reflection.quote : o.word) + ' mymyme.app' }).catch(function () {}); return; }
+    saveImage(b, name, share ? T('이미지를 저장했어요. 인스타 스토리에서 불러와 올려 주세요') : T('이미지를 저장했어요'));
   }, 'image/png');
 }
 /* 연속 방문 도장: 오늘까지 며칠 연속 왔는지. 7일째마다 보너스 */
@@ -9706,7 +9720,7 @@ function streakDays() {
 function streakLine() {
   var n = streakDays(), left = 7 - (n % 7 || 7), got = COIN.streak === TODAY;
   var dots = ''; for (var i = 1; i <= 7; i++) dots += '<span aria-hidden="true" style="width:14px;height:14px;border-radius:7px;display:inline-block;background:' + (i <= ((n - 1) % 7) + 1 ? 'var(--coral)' : 'rgba(247,245,240,.18)') + '"></span>';
-  return '<div class="row between" style="gap:8px;align-items:center"><span class="xs" style="color:#E4E2EE">🔥 ' + n + T('일 연속 · ') + (n % 7 === 0 ? (got ? T('7일 도장 보너스 받음') : T('오늘 카드 열면 +') + STREAK_COIN + T(' 보너스')) : left + T('일 더 오면 +') + STREAK_COIN + T('코인')) + T('</span><span class="row" style="gap:4px" role="img" aria-label="연속 방문 ') + n + T('일">') + dots + '</span></div>';
+  return '<div class="row between" style="gap:8px;align-items:center"><span class="xs" style="color:#E4E2EE;word-break:keep-all;flex:1;min-width:0">🔥 ' + n + T('일 연속 · ') + (n % 7 === 0 ? (got ? T('7일 도장 보너스 받음') : T('오늘 카드 열면 +') + STREAK_COIN + T(' 보너스')) : left + T('일 더 오면 +') + STREAK_COIN + T('코인')) + T('</span><span class="row" style="gap:4px" role="img" aria-label="연속 방문 ') + n + T('일">') + dots + '</span></div>';
 }
 /* ---------- 출석 한마디: 메인에 남기는 한 줄 인사와 답(대댓글). 무엇을 보여 줄지는 쓰는 사람이 고른다 ---------- */
 var HELLO = { items: null, loading: false, open: {}, busy: '', g: false, n: false, more: false, today: 0, mine: {}, pick: '' };
@@ -13383,21 +13397,26 @@ var FUN = (function () {
   function save() { if (typeof DEMO !== 'undefined' && DEMO) return; try { localStorage.setItem(K, JSON.stringify(st)); } catch (e) {} }
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var BG = ['linear-gradient(160deg,#5B63D9,#3A3FA8)', 'linear-gradient(160deg,#E2873C,#B45A1C)', 'linear-gradient(160deg,#3FA07A,#23704F)', 'linear-gradient(160deg,#D9578B,#9E2F5E)', 'linear-gradient(160deg,#4C9BD9,#2B6A9E)', 'linear-gradient(160deg,#8A6BC9,#5B3F99)'];
-  var STK = [['shrug', '전혀'], ['think', '조금'], ['thumb', '꽤'], ['cheer', '완전 나']];
+  var STK = [['shrug', T('전혀')], ['think', T('조금')], ['thumb', T('꽤')], ['cheer', T('완전 나')]];
   var rec = null;
   function sok(k, w) { return typeof sokSvg === 'function' ? sokSvg(k, w) : ''; }
   var F = {
     ttsOn: function () { return !!st.tts && 'speechSynthesis' in window; },
     ttsOk: function () { return 'speechSynthesis' in window; },
-    micOk: function () { return !!SR; },
+    micOk: function () { return !!SR && (typeof LANG === 'undefined' || LANG === 'ko'); },
     say: function (text, force) {
       if (!force && !F.ttsOn()) return;
       try {
         speechSynthesis.cancel();
-        var clean = String(text).replace(/<[^>]+>/g, ' ').replace(/[^\p{L}\p{N}\s?!.,'~%·]/gu, ' ').replace(/·/g, ', ').replace(/\s+/g, ' ').trim(); if (!clean) return;
-        var parts = clean.match(/[^.?!]+[.?!]*/g) || [clean], v = (speechSynthesis.getVoices() || []).filter(function (x) { return /^ko/i.test(x.lang); })[0];
-        parts.forEach(function (t) { t = t.replace(/^[\s,.]+/, '').trim(); if (!/[\p{L}\p{N}]/u.test(t)) return; var u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = st.rate || 1.05; u.pitch = 1.1; if (v) u.voice = v; speechSynthesis.speak(u); });
+        var clean = String(text).replace(/<[^>]+>/g, ' ').replace(/[^\p{L}\p{N}\s?!.,'~%·。、！？，]/gu, ' ').replace(/·/g, ', ').replace(/\s+/g, ' ').trim(); if (!clean) return;
+        var parts = clean.match(/[^.?!。！？]+[.?!。！？]*/g) || [clean], v = F.voice();
+        parts.forEach(function (t) { t = t.replace(/^[\s,.]+/, '').trim(); if (!/[\p{L}\p{N}]/u.test(t)) return; var u = new SpeechSynthesisUtterance(t); u.lang = F.vlang(); u.rate = st.rate || 1.05; u.pitch = 1.1; if (v) u.voice = v; speechSynthesis.speak(u); });
       } catch (e) {}
+    },
+    vlang: function () { var L = typeof LANG !== 'undefined' ? LANG : 'ko'; return { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP', 'zh-CN': 'zh-CN', 'zh-TW': 'zh-TW' }[L] || 'ko-KR'; },
+    voice: function () {   // 화면 언어에 맞는 목소리(지역까지 맞으면 우선)
+      var want = F.vlang(), vs = speechSynthesis.getVoices() || [], base = want.split('-')[0];
+      return vs.filter(function (x) { return x.lang.replace('_', '-').toLowerCase() === want.toLowerCase(); })[0] || vs.filter(function (x) { return x.lang.toLowerCase().indexOf(base) === 0; })[0] || null;
     },
     speaking: function () { try { return speechSynthesis.speaking; } catch (e) { return false; } },
     stop: function () { try { speechSynthesis.cancel(); } catch (e) {} try { rec && rec.abort(); } catch (e) {} rec = null; },
@@ -13413,8 +13432,8 @@ var FUN = (function () {
     /* 위쪽 도구 줄: 읽어줘 · 말로 대답 */
     tools: function (svc) {
       return '<div class="row" style="gap:6px;justify-content:flex-end">' +
-        (F.ttsOk() ? '<button class="fun-tog" data-fun="tts" data-svc="' + svc + '" aria-pressed="' + F.ttsOn() + '" aria-label="음성 모드">🔊 음성</button>' : '') +
-        (F.micOk() ? '<button class="fun-tog" data-fun="mic" data-svc="' + svc + '" id="funMic" aria-label="말로 대답하기">🎤 말로</button>' : '') + '</div>';
+        (F.ttsOk() ? '<button class="fun-tog" data-fun="tts" data-svc="' + svc + '" aria-pressed="' + F.ttsOn() + T('" aria-label="음성 모드">🔊 음성</button>') : '') +
+        (F.micOk() ? '<button class="fun-tog" data-fun="mic" data-svc="' + svc + T('" id="funMic" aria-label="말로 대답하기">🎤 말로</button>') : '') + '</div>';
     },
     /* 장면 카드: art(이모지 장면) · tag · 질문 */
     scene: function (i, art, tag, q) {
@@ -13433,31 +13452,31 @@ var FUN = (function () {
     duel: function (q, a, b, attr) {   // a, b = [art, 글]
       return '<div class="card row" style="gap:8px;align-items:center;padding:10px 12px">' + sok('lantern', 52) + '<b style="flex:1;font-size:17px;line-height:1.4">' + esc(q) + '</b></div>' +
         '<div class="fun-duel">' + [a, b].map(function (c, k) { return '<button class="fun-dc" data-' + attr + '="' + (k ? 'b' : 'a') + '" style="background:' + F.bg(k ? 3 : 1) + '"><span aria-hidden="true">' + c[0] + '</span><b>' + esc(c[1]) + '</b></button>'; }).join('') + '</div>' +
-        '<p class="xs muted" style="text-align:center;margin:6px 0 0">VS · 직감으로 골라!' + (F.micOk() ? ' ("왼쪽", "오른쪽"이라고 말해도 돼요)' : '') + '</p>';
+        T('<p class="xs muted" style="text-align:center;margin:6px 0 0">VS · 직감으로 골라!') + (F.micOk() ? ' ' + T('("왼쪽", "오른쪽"이라고 말해도 돼요)') : '') + '</p>';
     },
     pickDuel: function (el) { document.querySelectorAll('.fun-dc').forEach(function (x) { x.classList.add(x === el ? 'win' : 'lose'); }); F.buzz(); },
     /* 말로 대답: 처음 켤 때 안내 → 한 번 듣고 숫자(0~3) 또는 'a'/'b'를 돌려준다 */
     listen: function (mode, cb) {
       if (!SR) return;
       if (!st.micOk) {
-        openModal('<div class="col" style="gap:12px;align-items:center;text-align:center">' + sok('shh', 90) + '<h2 style="margin:0">말로 대답하기</h2>' +
-          '<p class="small" style="margin:0;line-height:1.7">"완전 나!", "조금", "전혀"처럼 말하면 답이 골라져요. <br>말소리는 글자로 바꾸기 위해 <b>브라우저 회사(구글·애플) 서버</b>로 보내질 수 있어요. 마마미는 목소리를 저장하거나 받지 않아요.</p>' +
-          '<button class="btn btn-pri" data-fun="micok">알겠어, 켜 줘</button><button class="btn btn-ghost" data-act="closeModal">안 할래</button></div>');
+        openModal('<div class="col" style="gap:12px;align-items:center;text-align:center">' + sok('shh', 90) + T('<h2 style="margin:0">말로 대답하기</h2>') +
+          T('<p class="small" style="margin:0;line-height:1.7">"완전 나!", "조금", "전혀"처럼 말하면 답이 골라져요. <br>말소리는 글자로 바꾸기 위해 <b>브라우저 회사(구글·애플) 서버</b>로 보내질 수 있어요. 마마미는 목소리를 저장하거나 받지 않아요.</p>') +
+          T('<button class="btn btn-pri" data-fun="micok">알겠어, 켜 줘</button><button class="btn btn-ghost" data-act="closeModal">안 할래</button></div>'));
         F._pend = [mode, cb]; return;
       }
       F.stop();
       try {
         rec = new SR(); rec.lang = 'ko-KR'; rec.interimResults = false; rec.maxAlternatives = 3;
-        var m = document.getElementById('funMic'); if (m) { m.classList.add('on'); m.textContent = '🎤 듣는 중'; }
+        var m = document.getElementById('funMic'); if (m) { m.classList.add('on'); m.textContent = T('🎤 듣는 중'); }
         rec.onresult = function (e) {
           var t = ''; for (var i = 0; i < e.results[0].length; i++) t += ' ' + e.results[0][i].transcript;
-          var v = F.parse(t, mode); if (v === null) { toast('"' + e.results[0][0].transcript + '" — 다시 한번 말해 줄래?'); return; }
+          var v = F.parse(t, mode); if (v === null) { toast('"' + e.results[0][0].transcript + T('" — 다시 한번 말해 줄래?')); return; }
           track('fun_mic', { ok: 1 }); cb(v);
         };
-        rec.onerror = function () { toast('잘 안 들렸어. 버튼으로 골라도 돼'); };
-        rec.onend = function () { var m2 = document.getElementById('funMic'); if (m2) { m2.classList.remove('on'); m2.textContent = '🎤 말로'; } rec = null; };
+        rec.onerror = function () { toast(T('잘 안 들렸어. 버튼으로 골라도 돼')); };
+        rec.onend = function () { var m2 = document.getElementById('funMic'); if (m2) { m2.classList.remove('on'); m2.textContent = T('🎤 말로'); } rec = null; };
         rec.start();
-      } catch (e) { toast('이 브라우저에선 말로 대답하기가 안 돼요'); }
+      } catch (e) { toast(T('이 브라우저에선 말로 대답하기가 안 돼요')); }
     },
     parse: function (t, mode) {
       t = t.replace(/\s+/g, '');
@@ -13475,8 +13494,8 @@ var FUN = (function () {
       var opts = root.querySelectorAll('.opt, .fun-dc');
       if (q && opts.length >= 2 && opts.length <= 7) {
         var tx = function (e) { return (e.innerText || e.textContent || '').replace(/\s+/g, ' ').trim(); }, t = tx(q), list = [];
-        opts.forEach(function (o, i) { var x = tx(o); if (x) list.push((i + 1) + '번, ' + x); });
-        return t.replace(/[.?!]?$/, '.') + ' ' + (root.querySelector('.fun-dc') ? '' : '고를 수 있는 답은, ') + list.join('. ') + '.';
+        opts.forEach(function (o, i) { var x = tx(o); if (x) list.push((i + 1) + T('번,') + ' ' + x); });
+        return t.replace(/[.?!]?$/, '.') + ' ' + (root.querySelector('.fun-dc') ? '' : T('고를 수 있는 답은,') + ' ') + list.join('. ') + '.';
       }
       var out = [], seen = 0;
       root.querySelectorAll('h1, h2, h3, p, li, .fun-say, .hero b, .hero span, .card > b, .card > span').forEach(function (e) {
@@ -13490,7 +13509,7 @@ var FUN = (function () {
        - 꺼져 있을 때: 글이 많은 화면(문항·긴 결과)에 처음 들어오면 "읽기 힘들면 음성 모드를 켜 보세요" 안내 카드를 한 번 보여 준다
        - 오른쪽 아래 글자 달린 단추(🔊 읽어 줄까?) → 누르면 소크가 무엇을 하는지 설명하고 빠르기를 고른 뒤 켠다
        - 켜져 있을 때: 화면이 바뀌면 읽고, 단추를 누르면 다시 듣기 · 빠르기 · 끄기 */
-    RATES: [['천천히', 0.85], ['보통', 1.05], ['빠르게', 1.25]],
+    RATES: [[T('천천히'), 0.85], [T('보통'), 1.05], [T('빠르게'), 1.25]],
     wordy: function () {
       var root = document.getElementById('root'); if (!root) return false;
       if (root.querySelector('.opt, .fun-st, .fun-dc')) return 'q';
@@ -13498,34 +13517,39 @@ var FUN = (function () {
     },
     nudgeCard: function (w) {
       return '<div class="fun-nudge" id="funNudge" role="note">' + sok('book', 46) +
-        '<div class="col" style="gap:6px;flex:1;min-width:0"><b style="font-size:15px;line-height:1.45">글이 길어 읽기 힘들다면, 소크가 읽어 줄게요</b>' +
-        '<span class="xs" style="color:#4A4D63;line-height:1.5">' + (w === 'q' ? '음성 모드를 켜면 질문과 답을 차례로 소리 내어 읽어 드려요.' : '음성 모드를 켜면 이 화면의 글을 소리 내어 읽어 드려요.') + '</span>' +
-        '<div class="row" style="gap:6px;margin-top:2px"><button class="fun-tog on" data-fun="setup">🔊 음성 모드 켜기</button><button class="fun-tog" data-fun="nonudge">괜찮아요</button></div></div></div>';
+        T('<div class="col" style="gap:6px;flex:1;min-width:0"><b style="font-size:15px;line-height:1.45">글이 길어 읽기 힘들다면, 소크가 읽어 줄게요</b>') +
+        '<span class="xs" style="color:#4A4D63;line-height:1.5">' + (w === 'q' ? T('음성 모드를 켜면 질문과 답을 차례로 소리 내어 읽어 드려요.') : T('음성 모드를 켜면 이 화면의 글을 소리 내어 읽어 드려요.')) + '</span>' +
+        T('<div class="row" style="gap:6px;margin-top:2px"><button class="fun-tog on" data-fun="setup">🔊 음성 모드 켜기</button><button class="fun-tog" data-fun="nonudge">괜찮아요</button></div></div></div>');
     },
     sheet: function () {
       var on = F.ttsOn(), r = st.rate || 1.05;
       openModal('<div class="col" style="gap:12px;align-items:center;text-align:center">' + sok(on ? 'book' : 'guide', 88) +
-        '<h2 style="margin:0">' + (on ? '음성 모드가 켜져 있어요' : '소크가 읽어 줄게요') + '</h2>' +
-        '<p class="small" style="margin:0;line-height:1.7;color:#4A4D63">' + (on ? '화면이 바뀔 때마다 질문과 답, 결과를 읽어 드려요.' : '글 읽기가 힘들거나 눈이 피곤할 때 켜 보세요.<br>화면이 바뀔 때마다 질문과 답을 번호와 함께 읽어 드려요.<br>폰에 들어 있는 목소리를 써서 데이터도 거의 안 써요.') + '</p>' +
-        '<div class="col" style="gap:6px;width:100%"><b class="small" style="text-align:left">읽는 빠르기</b><div class="row" style="gap:6px">' +
+        '<h2 style="margin:0">' + (on ? T('음성 모드가 켜져 있어요') : T('소크가 읽어 줄게요')) + '</h2>' +
+        '<p class="small" style="margin:0;line-height:1.7;color:#4A4D63">' + (on ? T('화면이 바뀔 때마다 질문과 답, 결과를 읽어 드려요.') : T('글 읽기가 힘들거나 눈이 피곤할 때 켜 보세요.<br>화면이 바뀔 때마다 질문과 답을 번호와 함께 읽어 드려요.<br>폰에 들어 있는 목소리를 써서 데이터도 거의 안 써요.')) + '</p>' +
+        T('<div class="col" style="gap:6px;width:100%"><b class="small" style="text-align:left">읽는 빠르기</b><div class="row" style="gap:6px">') +
           F.RATES.map(function (x) { return '<button class="fun-tog' + (Math.abs(r - x[1]) < .01 ? ' on' : '') + '" style="flex:1" data-fun="rate" data-r="' + x[1] + '">' + x[0] + '</button>'; }).join('') + '</div></div>' +
-        (on ? '<button class="btn btn-pri" data-fun="again">🔁 이 화면 다시 듣기</button><button class="btn btn-ghost" data-fun="off">음성 모드 끄기</button>'
-            : '<button class="btn btn-pri" data-fun="on">🔊 음성 모드 켜기</button><button class="btn btn-ghost" data-act="closeModal">다음에 할게요</button>') + '</div>');
+        (on ? T('<button class="btn btn-pri" data-fun="again">🔁 이 화면 다시 듣기</button><button class="btn btn-ghost" data-fun="off">음성 모드 끄기</button>')
+            : T('<button class="btn btn-pri" data-fun="on">🔊 음성 모드 켜기</button><button class="btn btn-ghost" data-act="closeModal">다음에 할게요</button>')) + '</div>');
     },
     pill: function () {
       var b = document.getElementById('funRead');
       if (!F.ttsOk()) { if (b) b.remove(); return null; }
       if (!b) { b = document.createElement('button'); b.id = 'funRead'; b.className = 'fun-read'; b.setAttribute('data-fun', 'sheet'); document.body.appendChild(b); }
-      var on = F.ttsOn(); b.setAttribute('aria-pressed', on); b.innerHTML = on ? '🔊 <span>음성 모드</span>' : '🔈 <span>읽어 줄까?</span>';
-      b.setAttribute('aria-label', on ? '음성 모드 켜짐 · 설정 열기' : '음성 모드 안내 열기');
-      var q = F.wordy() === 'q'; b.style.display = q ? 'none' : ''; document.body.classList.toggle('fun-has-pill', !q);
+      var on = F.ttsOn(); b.setAttribute('aria-pressed', on); b.innerHTML = on ? T('🔊 <span>음성 모드</span>') : T('🔈 <span>읽어 줄까?</span>');
+      b.setAttribute('aria-label', on ? T('음성 모드 켜짐 · 설정 열기') : T('음성 모드 안내 열기'));
+      var home = typeof S !== 'undefined' && S.view === 'home', q = home || F.wordy() === 'q' || !!document.getElementById('funNudge'); b.style.display = q ? 'none' : ''; document.body.classList.toggle('fun-has-pill', !q);
+      if (home) {   // 홈: 떠 있는 단추 대신 위쪽 언어 단추 옆 작은 단추(카드 글을 가리지 않게)
+        var g = document.querySelector('#root [data-go="lang"]'), hb = document.getElementById('funHome');
+        if (g && !hb) { hb = document.createElement('button'); hb.id = 'funHome'; hb.className = 'btn btn-sec'; hb.setAttribute('data-fun', 'sheet'); hb.style.cssText = 'min-height:36px;width:36px;padding:0;border-radius:18px;font-size:16px;flex:none'; g.parentNode.insertBefore(hb, g); g.style.flex = 'none'; }
+        if (hb) { hb.textContent = on ? '🔊' : '🔈'; hb.setAttribute('aria-label', on ? T('음성 모드 켜짐 · 설정 열기') : T('음성 모드 안내 열기')); if (on) hb.style.background = '#EEEBFF'; }
+      }
       return b;
     },
     chip: function () {   // 문항 화면: 떠 있는 단추 대신 화면 안 한 줄(답 단추를 가리지 않게)
       if (document.getElementById('funChip') || document.getElementById('funNudge')) return;
-      var scr = document.querySelector('#root .screen'), col = scr && (scr.querySelector(':scope > .col:not(.card)') || scr), head = col && col.querySelector(':scope > .row'); if (!col) return;
+      var scr = document.querySelector('#root .screen'), col = scr && (scr.firstElementChild && scr.firstElementChild.matches('.col:not(.card)') ? scr.firstElementChild : scr), first = col && col.firstElementChild, head = first && first.classList.contains('row') ? first : null; if (!col) return;
       var on = F.ttsOn(), c = document.createElement('button'); c.id = 'funChip'; c.className = 'fun-chip' + (on ? ' on' : ''); c.setAttribute('data-fun', 'sheet');
-      c.innerHTML = on ? '🔊 음성 모드 켜짐 · 다시 듣기·빠르기' : '🔈 글 읽기가 힘들면 소크가 읽어 줄게요 ›';
+      c.innerHTML = on ? T('🔊 음성 모드 켜짐 · 다시 듣기·빠르기') : T('🔈 글 읽기가 힘들면 소크가 읽어 줄게요 ›');
       if (head) head.insertAdjacentElement('afterend', c); else col.insertBefore(c, col.firstChild);
     },
     after: function () {
@@ -13537,10 +13561,12 @@ var FUN = (function () {
         var cur = fam + '|' + ((document.querySelector('#root h1, #root h2, #root .fun-say') || {}).textContent || '');
         if (w && !off && fam !== 'home' && (!F._seen[fam] || F._seen[fam] === cur) && !document.getElementById('funNudge')) {   // 첫 화면은 깔끔하게(단추만)
           var scr = document.querySelector('#root .screen'), box = document.createElement('div'); box.innerHTML = F.nudgeCard(w);
-          var col = scr && (scr.querySelector(':scope > .col:not(.card)') || scr), head = col && col.querySelector(':scope > .row');
+          var col = scr && (scr.firstElementChild && scr.firstElementChild.matches('.col:not(.card)') ? scr.firstElementChild : scr), first = col && col.firstElementChild;
+          var head = first && first.classList.contains('row') && first.querySelector('.iconbtn, [data-go], button') ? first : null;   // 맨 위 머리줄(뒤로 단추 등) 바로 아래, 없으면 맨 위
           if (col) { if (head) head.insertAdjacentElement('afterend', box.firstChild); else col.insertBefore(box.firstChild, col.firstChild); F._seen[fam] = cur; }
         }
         if (w === 'q') F.chip();
+        F.pill();
         return;
       }
       if (w === 'q') F.chip();
@@ -13550,7 +13576,7 @@ var FUN = (function () {
     },
     turnOn: function (svc) {
       if (!F.ttsOn()) F.toggleTts(svc || 'sheet'); F._last = ''; ['funNudge', 'funChip'].forEach(function (id) { var n = document.getElementById(id); if (n) n.remove(); });
-      F.pill(); F.say('음성 모드를 켰어요. 화면이 바뀔 때마다 소크가 읽어 줄게요.', true);
+      F.pill(); F.say(T('음성 모드를 켰어요. 화면이 바뀔 때마다 소크가 읽어 줄게요.'), true);
       setTimeout(function () { F.after(); }, 2600);
     },
     click: function (el, d) {
@@ -13558,12 +13584,12 @@ var FUN = (function () {
       if (d.fun === 'sheet') { F.sheet(); return true; }
       if (d.fun === 'setup') { F.sheet(); return true; }
       if (d.fun === 'on') { closeModal(); F.turnOn(); return true; }
-      if (d.fun === 'off') { closeModal(); if (F.ttsOn()) F.toggleTts('sheet'); var ch = document.getElementById('funChip'); if (ch) ch.remove(); F.after(); toast('음성 모드를 껐어요. 오른쪽 아래 단추로 언제든 다시 켤 수 있어요'); return true; }
+      if (d.fun === 'off') { closeModal(); if (F.ttsOn()) F.toggleTts('sheet'); var ch = document.getElementById('funChip'); if (ch) ch.remove(); F.after(); toast(T('음성 모드를 껐어요. 오른쪽 아래 단추로 언제든 다시 켤 수 있어요')); return true; }
       if (d.fun === 'again') { closeModal(); F._last = ''; setTimeout(function () { F.after(); }, 300); return true; }
-      if (d.fun === 'rate') { st.rate = +d.r; save(); document.querySelectorAll('[data-fun=rate]').forEach(function (x) { x.classList.toggle('on', x === el); }); F.say('이 빠르기로 읽어 드릴게요.', true); return true; }
-      if (d.fun === 'nonudge') { st.nudgeOff = Date.now(); save(); var nn = document.getElementById('funNudge'); if (nn) nn.remove(); toast('알겠어요. 필요하면 오른쪽 아래 단추를 눌러 주세요'); return true; }
-      if (d.fun === 'read') { var on2 = F.toggleTts('float'); F._last = ''; if (on2) { toast('읽어주기를 켰어요. 화면이 바뀔 때마다 소크가 읽어 줘요'); F.after(); } else toast('읽어주기를 껐어요'); var rb = document.getElementById('funRead'); if (rb) { rb.setAttribute('aria-pressed', on2); rb.textContent = on2 ? '🔊' : '🔈'; } return true; }
-      if (d.fun === 'tts') { var on = F.toggleTts(d.svc); el.setAttribute('aria-pressed', on); if (on) { var s = document.querySelector('.fun-say'); F.say(s ? s.textContent : '소크가 읽어 줄게!'); } return true; }
+      if (d.fun === 'rate') { st.rate = +d.r; save(); document.querySelectorAll('[data-fun=rate]').forEach(function (x) { x.classList.toggle('on', x === el); }); F.say(T('이 빠르기로 읽어 드릴게요.'), true); return true; }
+      if (d.fun === 'nonudge') { st.nudgeOff = Date.now(); save(); var nn = document.getElementById('funNudge'); if (nn) nn.remove(); F.pill(); toast(T('알겠어요. 필요하면 오른쪽 아래 단추를 눌러 주세요')); return true; }
+      if (d.fun === 'read') { var on2 = F.toggleTts('float'); F._last = ''; if (on2) { toast(T('읽어주기를 켰어요. 화면이 바뀔 때마다 소크가 읽어 줘요')); F.after(); } else toast(T('읽어주기를 껐어요')); var rb = document.getElementById('funRead'); if (rb) { rb.setAttribute('aria-pressed', on2); rb.textContent = on2 ? '🔊' : '🔈'; } return true; }
+      if (d.fun === 'tts') { var on = F.toggleTts(d.svc); el.setAttribute('aria-pressed', on); if (on) { var s = document.querySelector('.fun-say'); F.say(s ? s.textContent : T('소크가 읽어 줄게!')); } return true; }
       if (d.fun === 'mic') { if (F.onMic) F.onMic(); return true; }
       if (d.fun === 'micok') { st.micOk = 1; save(); closeModal(); var p = F._pend; F._pend = null; if (p) setTimeout(function () { F.listen(p[0], p[1]); }, 200); return true; }
       return false;
