@@ -8982,7 +8982,7 @@ var CHALLENGE = [[{"d":"N","kind":"series","q":[20,26,32,38,44],"o":[50,51,49,52
 if (typeof module !== 'undefined') module.exports = CHALLENGE;
 </script>
 <script>
-var MM_PACKS = {"en": "lang-en.241c1f6a.js", "ja": "lang-ja.4cba6b25.js", "zh-CN": "lang-zh-CN.dd0a3c26.js", "zh-TW": "lang-zh-TW.5a769f51.js"};
+var MM_PACKS = {"en": "lang-en.d73e6d7f.js", "ja": "lang-ja.c2ba5d8d.js", "zh-CN": "lang-zh-CN.7f8cbbe9.js", "zh-TW": "lang-zh-TW.2ab6015a.js"};
 var MM_LANGS = ['ko'].concat(Object.keys(MM_PACKS));
 var MM_LANG = (function () {
   var q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
@@ -9088,7 +9088,7 @@ if (DEMO) { try { Storage.prototype.setItem = function () {}; Storage.prototype.
 var PUBLIC = true;
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbx2G0QG_yhq32sInKS2ScJDQsfuMxgpo4yIwiy5BEvhhK5LCy239wUOnT-Dz-FZsfGE/exec";
 var SITE_URL = "https://mymyme.app/";
-var BUILD = "1796124162";
+var BUILD = "1796174956";
 var SID = (function () { try { var v = localStorage.getItem('mymyme_sid'); if (!v) { v = Math.random().toString(36).slice(2, 12); localStorage.setItem('mymyme_sid', v); } return v; } catch (e) { return 'anon'; } })();
 function post(body) { if (!ENDPOINT || DEMO) return Promise.resolve(null); body.sid = SID; if (body.kind === 'hello' || body.kind === 'secret') body.lang = LANG; return fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
 function track(type, data) { post({ kind: 'event', type: type, data: data || {} }); if (REF_FINISH.indexOf(type) >= 0) refDone(); }
@@ -9098,7 +9098,7 @@ var FOREST = { phase: 'write', text: '', note: '' }, FEED = { items: null, loadi
 var TRIBE = { NF: { n: '공감형', i: '🌿', d: '사람과 의미를 먼저 보는 무리' }, NT: { n: '분석형', i: '🔭', d: '원리와 가능성을 파고드는 무리' }, SJ: { n: '안정형', i: '🪨', d: '약속과 질서를 지키는 무리' }, SP: { n: '탐험형', i: '🧭', d: '지금 이 순간을 움직이는 무리' } };
 var FOREST_WHERE = 'all';
 /* 글쓴이가 고르는 것들: 기분 카드, 유형 이름·일간 공개, 답 범위. 모두 선택이고 기본은 고르지 않음 */
-var MOODS = [['rain', '🌧️', '지침'], ['fire', '🔥', '답답'], ['spin', '🌀', '혼란'], ['sprout', '🌱', '회복 중'], ['calm', '😶', '그냥 그래'], ['sun', '☀️', '괜찮아짐'], ['heart', '💗', '설렘']];
+var MOODS = [['rain', '🌧️', T('지침')], ['fire', '🔥', T('답답')], ['spin', '🌀', T('혼란')], ['sprout', '🌱', T('회복 중')], ['calm', '😶', T('그냥 그래')], ['sun', '☀️', T('괜찮아짐')], ['heart', '💗', T('설렘')]];
 var FOREST_OPT = { mood: '', name: false, stem: false, ro: 'all' };
 function moodOf(k) { for (var i = 0; i < MOODS.length; i++) if (MOODS[i][0] === k) return MOODS[i]; return null; }
 function myTribe() { var c = S.result && S.result.per && S.result.per.code; if (!c || c.length < 4) return ''; return c.charAt(1) === 'N' ? 'N' + c.charAt(2) : 'S' + c.charAt(3); }
@@ -9634,7 +9634,7 @@ V.today1 = function () {
   var ask = r && r.question ? '<div class="card col" style="gap:10px"><div class="row" style="gap:10px;align-items:center">' + (typeof sokSvg === 'function' ? sokSvg('tea', 52) : '') + T('<span class="col" style="gap:2px"><b class="small" style="color:var(--sub)">잠깐, 나에게 묻기</b><span class="xs muted">오늘은 쉬어 가는 날. 소크가 하나만 물어볼게.</span></span></div><p style="margin:0;font-size:16px;line-height:1.65;word-break:keep-all">') + esc(r.question) + '</p>' +
     '<textarea id="restNote" data-date="' + o.iso + T('" rows="2" maxlength="300" placeholder="떠오르는 대로 한 줄 (이 기기에만 저장돼요)" style="width:100%;box-sizing:border-box;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;resize:none;background:#FCFBF8">') + esc(restNote(o.iso)) + '</textarea>' +
     T('<span class="xs muted" style="line-height:1.5">🔒 이 기기에만 저장돼요 · 나누고 싶을 때만 한마디로 올라가요</span>') +
-    (LANG !== 'ko' ? '' : restShared(o.iso) ? T('<div class="small" style="background:#EEF6F0;border-radius:12px;padding:10px 12px;color:#2E6B4A">✓ 오늘의 한마디에 나눴어요 · 홈에서 볼 수 있어요</div>') :
+    (!commOn() ? '' : restShared(o.iso) ? T('<div class="small" style="background:#EEF6F0;border-radius:12px;padding:10px 12px;color:#2E6B4A">✓ 오늘의 한마디에 나눴어요 · 홈에서 볼 수 있어요</div>') :
       '<button class="btn btn-sec" data-act="restShare" style="color:var(--acc-d);font-weight:700"' + (REST.busy ? ' disabled' : '') + '>' + (REST.busy ? T('나누는 중…') : T('🌿 오늘의 한마디로 나누기')) + '</button>') + '</div>' : '';
   return T('<div class="screen"><div class="row" style="gap:6px"><button class="iconbtn" data-go="home" aria-label="처음으로">') + ICON.back + T('</button><span class="small muted">오늘의 쉼</span></div>') +
     top + ask +
@@ -9759,15 +9759,19 @@ function helloStreak() {
   for (var i = 0; i < 400; i++) { var d = new Date(t - i * 864e5), k = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); if (l.indexOf(k) >= 0) n++; else if (i > 0 || l.indexOf(TODAY) >= 0) break; }
   return n;
 }
-function helloAgo(at) { var m = Math.max(0, Math.round((Date.now() - at) / 60000)); return m < 1 ? '방금' : m < 60 ? m + '분 전' : m < 1440 ? Math.floor(m / 60) + '시간 전' : '어제'; }
-function helloWho(x) { var t = TRIBE[x.g]; return [t ? t.i + ' ' + t.n : '', x.nm ? esc(x.nm) : ''].filter(Boolean).join(' · ') || '익명'; }
+function helloAgo(at) { var m = Math.max(0, Math.round((Date.now() - at) / 60000)); return m < 1 ? T('방금') : m < 60 ? m + T('분 전') : m < 1440 ? Math.floor(m / 60) + T('시간 전') : T('어제'); }
+function helloWho(x) { var t = TRIBE[x.g]; return [t ? t.i + ' ' + t.n : '', x.nm ? esc(x.nm) : ''].filter(Boolean).join(' · ') || T('익명'); }
+var COMM = { ok: false, probing: false };
+function commOn() { return !!ENDPOINT && (LANG === 'ko' || COMM.ok); }   // 오늘의 한마디·대나무숲: 외국어는 서버가 언어별 피드를 돌려줄 때만
+function commSeen(j) { if (LANG !== 'ko' && j && j.lang === LANG && !COMM.ok) { COMM.ok = true; if (S.view === 'home') render(); } }
+function commProbe() { if (LANG === 'ko' || COMM.ok || COMM.probing || !ENDPOINT || DEMO) return; COMM.probing = true; loadHello(); }
 function loadHello() {
   if (HELLO.loading || !ENDPOINT) return; HELLO.loading = true;
-  fetch(ENDPOINT + '?action=hello&lang=' + encodeURIComponent(LANG)).then(function (r) { return r.json(); }).then(function (j) { HELLO.items = (j && j.items) || []; HELLO.today = (j && j.today) || 0; })
+  fetch(ENDPOINT + '?action=hello&lang=' + encodeURIComponent(LANG)).then(function (r) { return r.json(); }).then(function (j) { commSeen(j); HELLO.items = (j && j.items) || []; HELLO.today = (j && j.today) || 0; })
     .catch(function () { HELLO.items = []; }).then(function () { HELLO.loading = false; if (S.view === 'home') render(); });
 }
 function helloCard() {
-  if (LANG !== 'ko' || !ENDPOINT) return '';
+  if (!commOn()) { commProbe(); return ''; }
   var done = helloDays().indexOf(TODAY) >= 0, sk = helloStreak(), hasR = !!(S.result && S.result.per);
   if (!HELLO.items) loadHello();
   var head = T('<div class="row between" style="align-items:baseline"><b style="font-size:16px">오늘의 한마디 · 출석</b><span class="xs muted">') + (HELLO.today ? T('오늘 ') + HELLO.today + T('명 출석') : '') + (sk ? ' · 🔥 ' + sk + T('일째') : '') + '</span></div>';
@@ -9788,7 +9792,7 @@ function helloCard() {
 }
 function helloPost(parent) {
   var inp = document.getElementById(parent ? 'hr_' + parent : 'hl_in'), t = (inp ? inp.value : '').trim();
-  if (!t) { toast(parent ? '답을 적어 주세요' : '한마디를 적어 주세요'); return; }
+  if (!t) { toast(parent ? T('답을 적어 주세요') : T('한마디를 적어 주세요')); return; }
   if (CRISIS_WORDS.some(function (w) { return t.indexOf(w) >= 0; })) { FOREST = { phase: 'crisis', text: '', note: '' }; FOREST_MODE = 'shout'; go('forest'); return; }
   var hasR = !!(S.result && S.result.per);
   HELLO.busy = parent || 'top'; render(); var i2 = document.getElementById(parent ? 'hr_' + parent : 'hl_in'); if (i2) i2.value = t;
@@ -9799,8 +9803,8 @@ function helloPost(parent) {
       HELLO.mine[j.id] = 1;
       if (!parent) { var l = helloDays(); if (l.indexOf(TODAY) < 0) { l.push(TODAY); try { localStorage.setItem(HELLO_KEY, JSON.stringify(l.slice(-400))); } catch (e) {} } }
       HELLO.items = null; HELLO.loading = false; if (parent) HELLO.open[parent] = true; loadHello();
-      toast(j.held ? '검토 후 보여요' : parent ? '답을 남겼어요' : '출석했어요! 내일 또 만나요');
-    } else { render(); var i3 = document.getElementById(parent ? 'hr_' + parent : 'hl_in'); if (i3) i3.value = t; toast(j && j.reason === 'limit' ? (parent ? '잠시 후 다시 남길 수 있어요' : '오늘 출석은 이미 했어요') : '남기지 못했어요. 잠시 후 다시 시도해 주세요'); }
+      toast(j.held ? T('검토 후 보여요') : parent ? T('답을 남겼어요') : T('출석했어요! 내일 또 만나요'));
+    } else { render(); var i3 = document.getElementById(parent ? 'hr_' + parent : 'hl_in'); if (i3) i3.value = t; toast(j && j.reason === 'limit' ? (parent ? T('잠시 후 다시 남길 수 있어요') : T('오늘 출석은 이미 했어요')) : T('남기지 못했어요. 잠시 후 다시 시도해 주세요')); }
   });
 }
 /* 재방문 홈 */
@@ -9834,7 +9838,7 @@ function mapRegions() {
   R.push({ k: 'now', ico: '🧭', area: T('지금의 나'), name: T('사주 × 성향'), done: hasR, go: hasR ? 'result' : 'birth', min: 13, note: hasR ? typeName(S.result.saju.dayStem, S.result.per.code) : '' });
   R.push({ k: 'rel', ico: '💞', area: T('관계'), name: T('친구 궁합'), done: FRIENDS.length > 0, go: 'navCompat', act: true, min: 2, note: FRIENDS.length ? T('친구 ') + FRIENDS.length + T('명') : '' });
   if (typeof knOn === 'function' && knOn()) R.push({ k: 'korea', ico: '🇰🇷', area: knT('area'), name: knT('title'), done: knDone(), go: knDone() ? 'kornameResult' : 'kornameIntro', min: 1, note: knDone() ? (function () { var r = knResult(KN.last); return knFull(r).h; })() : '' });
-  if (LANG === 'ko' && ENDPOINT) R.push({ k: 'mind', ico: '🎋', area: T('마음'), name: T('비밀상담소'), done: roomUsed(), go: 'forest', min: 1, note: '' });
+  if (commOn()) R.push({ k: 'mind', ico: '🎋', area: T('마음'), name: T('비밀상담소'), done: roomUsed(), go: 'forest', min: 1, note: '' });
   if (typeof ceOn === 'function' && ceOn()) R.push({ k: 'celeb', ico: '🌟', area: T('닮은 사람'), name: T('유명인 마마미'), done: ceSeen(), go: 'celeb', min: 1, note: '' });
   if (typeof adOn === 'function' && adOn()) R.push({ k: 'focus', ico: '🍿', area: T('집중'), name: T('ADHD력'), done: adDone(), go: adDone() ? 'adhdResult' : 'adhdIntro', min: 3, note: adDone() ? T('ADHD력 ') + adScore(AD.last.ans).pct + '%' : '' });
   if (typeof pmOn === 'function' && pmOn()) R.push({ k: 'palm', ico: '✋', area: T('손'), name: T('손금 도감'), done: pmDone(), go: pmDone() ? 'palmResult' : 'palmIntro', min: 3, note: pmDone() ? pmResult().ty.name : '' });
@@ -10642,7 +10646,7 @@ var BAMBOO_SVG = '<svg width="100%" height="86" viewBox="0 0 360 86" preserveAsp
    메인과 나의 지도에서 바로 들어온다(결과 없어도). 익명 약속은 지금 대나무숲 문구를 그대로, 맨 위에.
    '써 봤는지'는 이 기기에만 기록(지도 칸 밝힘용). 메인 카드의 숫자는 숲 메아리 실제 목록에서 센 값만, 없으면 숨김 */
 var ROOM_KEY = 'mymyme_room';
-var ROOM_HEARD = '말하지 못한 채 품고 있던 것도 무게예요. 여기 내려놓은 만큼은 조금 가벼워졌길 바라요.';
+var ROOM_HEARD = T('말하지 못한 채 품고 있던 것도 무게예요. 여기 내려놓은 만큼은 조금 가벼워졌길 바라요.');
 function roomUsed() { try { return !!localStorage.getItem(ROOM_KEY); } catch (e) { return false; } }
 function roomMark() { if (DEMO) return; try { localStorage.setItem(ROOM_KEY, TODAY); } catch (e) {} }
 function roomVisible() { return S.view === 'forest' || (S.view === 'report' && S.tab === 'forest'); }
@@ -10651,10 +10655,10 @@ function roomToday() {
   if (!FEED.items || !FEED.items.length) return '';
   var td = (+TODAY.slice(5, 7)) + '월 ' + (+TODAY.slice(8, 10)) + '일', t = 0, e = 0;   // 서버 날짜 형식 'M월 d일'
   FEED.items.forEach(function (it) { if (String(it.date || '') === td) { t++; e += +it.empathy || 0; } });
-  return t ? '오늘 숲에 남은 이야기 ' + t + '개' + (e ? ' · 공감 ' + e : '') : '';
+  return t ? T('오늘 숲에 남은 이야기 ') + t + T('개') + (e ? T(' · 공감 ') + e : '') : '';
 }
 function roomCard() {
-  if (LANG !== 'ko' || !ENDPOINT) return '';
+  if (!commOn()) { commProbe(); return ''; }
   if (!FEED.items && !FEED.loading && FEED.tab !== 'tribe') loadFeed();
   var door = function (m, i, t, sub) { return '<button data-room="' + m + '" style="flex:1;min-width:0;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.24);border-radius:12px;padding:9px 4px;color:#fff;cursor:pointer;font:inherit;line-height:1.35;white-space:nowrap"><span aria-hidden="true" style="display:block;font-size:19px">' + i + '</span><b style="font-size:13px">' + t + '</b><span style="display:block;font-size:11.5px;opacity:.85">' + sub + '</span></button>'; };
   var stat = roomToday();
@@ -10671,21 +10675,21 @@ function roomLobby() {
   var ex = (FEED.items || []).slice(0, 2);
   return '<div class="col" style="gap:12px">' + sokK('shh', T('쉿, 여긴 이름도 연락처도 묻지 않아. 편하게 꺼내 놔도 돼.')) +
     '<div class="col" style="gap:6px;background:linear-gradient(180deg,#1F4A33,#2E6B4A);color:#EAF4EC;border-radius:20px;padding:16px">' +
-      '<span style="align-self:flex-start;background:rgba(255,255,255,.15);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700">🔒 익명 약속</span>' +
+      T('<span style="align-self:flex-start;background:rgba(255,255,255,.15);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700">🔒 익명 약속</span>') +
       '<b class="serif" style="font-size:19px">' + esc(B.lead) + '</b><p class="small" style="margin:0;line-height:1.65;opacity:.95">' + esc(B.intro) + ' ' + esc(B.rule) + '</p></div>' +
-    '<div class="col" style="gap:6px"><span class="small" style="font-weight:700;color:var(--sub)">지금 마음은? <span class="xs muted" style="font-weight:400">· 골라도, 안 골라도 돼요</span></span><div class="row" style="gap:6px;flex-wrap:wrap">' +
+    T('<div class="col" style="gap:6px"><span class="small" style="font-weight:700;color:var(--sub)">지금 마음은? <span class="xs muted" style="font-weight:400">· 골라도, 안 골라도 돼요</span></span><div class="row" style="gap:6px;flex-wrap:wrap">') +
       MOODS.map(function (m) { var on = FOREST_OPT.mood === m[0]; return '<button class="chip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-fmood="' + m[0] + '" style="flex:none;padding:0 12px;min-height:38px;font-size:14px">' + m[1] + ' ' + m[2] + '</button>'; }).join('') + '</div>' +
-      (FOREST_OPT.mood ? '<span class="xs muted">고른 기분은 숲에 남길 때 글에 함께 붙어요. 날려 보내면 어디에도 남지 않아요.</span>' : '') + '</div>' +
-    door('shout', '🌬️', '털어놓고 날려 보내기', '쓰고 나서 고르세요: 어디에도 남기지 않고 날려 보내거나, 숲에 익명으로 남기거나') +
-    door('echo', '🎋', '숲의 메아리', '다른 사람들이 남긴 익명의 이야기에 공감하고 답을 남겨요') +
-    door('consult', '🕯️', '비밀 상담 받기', 'AI 상담 파트너가 바로, 운영자가 한 번 더 답해요. 이름 없이 상담 번호로만 이어져요', left > 0 ? '무료 ' + left + '회' : PRICE.consult + '코인', true) +
-    (ex.length ? '<div class="col" style="gap:8px"><span class="small" style="font-weight:700;color:var(--sub)">숲의 메아리</span>' + ex.map(function (it) { var md = moodOf(it.mood); return '<button data-fmode="echo" class="card col" style="gap:6px;text-align:left;cursor:pointer;font:inherit;color:inherit"><span style="font-size:14.5px;color:#33364F;white-space:pre-wrap">' + esc(it.text.length > 70 ? it.text.slice(0, 70) + '…' : it.text) + '</span><span class="xs muted">' + (md ? md[1] + ' ' + md[2] + ' · ' : '') + '🫂 ' + esc(B.metoo) + ' ' + (+it.empathy || 0) + ((it.echoes || []).length ? ' · 💬 ' + it.echoes.length : '') + '</span></button>'; }).join('') + '</div>' : '') +
-    (function () { var c = crisisInfo(); return '<p class="xs muted" style="text-align:center;margin:0">많이 힘들면 ' + (c.n ? '<a href="tel:' + c.n + '" style="color:#2E6B4A;font-weight:700">' + esc(c.name) + '</a>' : '<a href="' + c.url + '" target="_blank" rel="noopener" style="color:#2E6B4A;font-weight:700">findahelpline.com</a>') + '</p>'; })() + '</div>';
+      (FOREST_OPT.mood ? T('<span class="xs muted">고른 기분은 숲에 남길 때 글에 함께 붙어요. 날려 보내면 어디에도 남지 않아요.</span>') : '') + '</div>' +
+    door('shout', '🌬️', T('털어놓고 날려 보내기'), T('쓰고 나서 고르세요: 어디에도 남기지 않고 날려 보내거나, 숲에 익명으로 남기거나')) +
+    door('echo', '🎋', T('숲의 메아리'), T('다른 사람들이 남긴 익명의 이야기에 공감하고 답을 남겨요')) +
+    door('consult', '🕯️', T('비밀 상담 받기'), T('AI 상담 파트너가 바로, 운영자가 한 번 더 답해요. 이름 없이 상담 번호로만 이어져요'), left > 0 ? T('무료 ') + left + T('회') : PRICE.consult + T('코인'), true) +
+    (ex.length ? T('<div class="col" style="gap:8px"><span class="small" style="font-weight:700;color:var(--sub)">숲의 메아리</span>') + ex.map(function (it) { var md = moodOf(it.mood); return '<button data-fmode="echo" class="card col" style="gap:6px;text-align:left;cursor:pointer;font:inherit;color:inherit"><span style="font-size:14.5px;color:#33364F;white-space:pre-wrap">' + esc(it.text.length > 70 ? it.text.slice(0, 70) + '…' : it.text) + '</span><span class="xs muted">' + (md ? md[1] + ' ' + md[2] + ' · ' : '') + '🫂 ' + esc(B.metoo) + ' ' + (+it.empathy || 0) + ((it.echoes || []).length ? ' · 💬 ' + it.echoes.length : '') + '</span></button>'; }).join('') + '</div>' : '') +
+    (function () { var c = crisisInfo(); return T('<p class="xs muted" style="text-align:center;margin:0">많이 힘들면 ') + (c.n ? '<a href="tel:' + c.n + '" style="color:#2E6B4A;font-weight:700">' + esc(c.name) + '</a>' : '<a href="' + c.url + '" target="_blank" rel="noopener" style="color:#2E6B4A;font-weight:700">findahelpline.com</a>') + '</p>'; })() + '</div>';
 }
 V.forest = function () {
   var sj = S.result ? S.result.saju : null;
-  if (FOREST_MODE === 'lobby') return '<div class="screen">' + topbar('home') + '<h1 class="serif" style="font-size:24px;margin:2px 0 0">비밀상담소</h1>' + roomLobby() + '</div>';
-  return '<div class="screen">' + topbar('home') + '<button class="btn btn-ghost" style="align-self:flex-start;margin-left:-10px" data-fmode="lobby">' + ICON.back + ' 비밀상담소</button>' + forestTab(sj) + '</div>';
+  if (FOREST_MODE === 'lobby') return '<div class="screen">' + topbar('home') + T('<h1 class="serif" style="font-size:24px;margin:2px 0 0">비밀상담소</h1>') + roomLobby() + '</div>';
+  return '<div class="screen">' + topbar('home') + '<button class="btn btn-ghost" style="align-self:flex-start;margin-left:-10px" data-fmode="lobby">' + ICON.back + T(' 비밀상담소</button>') + forestTab(sj) + '</div>';
 };
 /* 대나무숲 → 고민 상담 다리: 외친 직후 '내 유형 맞춤 답'을 무료 횟수와 함께 제안. 글은 이 화면 메모리에만 있고, 상담으로 보낼지는 본인이 동의 체크 후 결정 */
 function forestBridge() {
@@ -10699,7 +10703,7 @@ function forestBridge() {
 }
 function forestTab(sj) {
   if (FOREST_MODE === 'lobby') FOREST_MODE = 'shout';   // 리포트 탭에는 로비가 없다
-  var B = EX.bamboo, seg = '<div class="seg" role="tablist" aria-label="비밀상담소 메뉴">' + [['shout', '🌬️ 털어놓기'], ['echo', '🎋 메아리'], ['consult', '🕯️ 상담']].map(function (m) { return '<button role="tab" aria-selected="' + (FOREST_MODE === m[0]) + '" class="' + (FOREST_MODE === m[0] ? 'on' : '') + '" data-fmode="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>';
+  var B = EX.bamboo, seg = T('<div class="seg" role="tablist" aria-label="비밀상담소 메뉴">') + [['shout', T('🌬️ 털어놓기')], ['echo', T('🎋 메아리')], ['consult', T('🕯️ 상담')]].map(function (m) { return '<button role="tab" aria-selected="' + (FOREST_MODE === m[0]) + '" class="' + (FOREST_MODE === m[0] ? 'on' : '') + '" data-fmode="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>';
   var hero = '<div style="background:#E7F1EA;border-radius:18px;overflow:hidden"><div style="padding:18px 18px 6px" class="col"><span class="xs" style="font-weight:700;color:#2E6B4A">' + esc(B.lead) + '</span><h2 style="color:#1F4A33">' + esc(B.title) + '</h2><p class="small" style="color:#2F4F3C;margin-top:4px">' + esc(FOREST_MODE === 'consult' ? C_TXT.intro : B.intro) + '</p></div>' + BAMBOO_SVG + '</div>';
   if (FOREST_MODE === 'consult') return hero + seg + consultView(sj);
   var out = hero + seg;
@@ -10717,7 +10721,7 @@ function forestTab(sj) {
     out += T('<div class="col" style="gap:10px"><label class="sr" for="secret" style="position:absolute;left:-9999px">비밀 입력</label><textarea id="secret" class="inp" maxlength="300" placeholder="') + esc(B.placeholder) + '" style="height:140px;padding:14px;font-size:16px;line-height:1.6;resize:vertical"></textarea>' +
       '<p class="xs muted">' + esc(B.rule) + '</p><p id="ferr" class="small" style="color:#B3261E" role="alert"></p>' +
       '<button class="btn btn-pri" style="background:#2E6B4A;flex-direction:column;gap:0;min-height:62px" data-act="forestRelease"><span>' + esc(B.release) + '</span><span class="xs" style="font-weight:500;opacity:.85">' + esc(B.releaseNote) + '</span></button>' +
-      (true ? '<div class="col" style="gap:6px"><span class="small" style="font-weight:500;color:var(--sub)">오늘 기분 카드 <span class="xs muted" style="font-weight:400">· 골라도, 안 골라도 돼요</span></span><div class="row" style="gap:6px;flex-wrap:wrap">' +
+      (true ? T('<div class="col" style="gap:6px"><span class="small" style="font-weight:500;color:var(--sub)">오늘 기분 카드 <span class="xs muted" style="font-weight:400">· 골라도, 안 골라도 돼요</span></span><div class="row" style="gap:6px;flex-wrap:wrap">') +
         MOODS.map(function (m) { var on = FOREST_OPT.mood === m[0]; return '<button class="chip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-fmood="' + m[0] + '" style="flex:none;padding:0 12px;min-height:38px;font-size:14px">' + m[1] + ' ' + m[2] + '</button>'; }).join('') + '</div></div>' : '') +
       (tribeOn() ? (function () { var mt = TRIBE[myTribe()]; return '<div class="col" style="gap:6px"><span class="small" style="font-weight:500;color:var(--sub)">숲에 남긴다면 어디에?</span><div class="row" role="radiogroup" aria-label="남길 곳" style="gap:8px">' +
         '<button class="chip' + (FOREST_WHERE === 'all' ? ' on' : '') + '" role="radio" aria-checked="' + (FOREST_WHERE === 'all') + '" data-fwhere="all" style="flex:1">모두의 숲</button>' +
@@ -10822,7 +10826,7 @@ function openConsult(id, pin) {
 function loadFeed() {
   if (FEED.loading || !ENDPOINT) return; FEED.loading = true;
   var g = FEED.tab === 'tribe' && tribeOn() ? myTribe() : '';
-  fetch(ENDPOINT + '?action=feed&lang=' + encodeURIComponent(LANG) + (g ? '&g=' + g : '')).then(function (r) { return r.json(); }).then(function (j) { FEED.items = (j && j.items) || []; })
+  fetch(ENDPOINT + '?action=feed&lang=' + encodeURIComponent(LANG) + (g ? '&g=' + g : '')).then(function (r) { return r.json(); }).then(function (j) { commSeen(j); FEED.items = (j && j.items) || []; })
     .catch(function () { FEED.items = []; }).then(function () { FEED.loading = false; if (roomVisible()) render(); });
 }
 function forestShout(mode) {
@@ -13284,23 +13288,24 @@ function demoTemple(q) {
 }
 
 /* ---------- 손금 도감 (그림 카드 8문항 · 사진 없음) ----------
-   데이터: PALM_DATA(content/ko/palm.json). 손 사진은 받지 않는다. 서버에는 고른 보기 번호와 결과만 보낸다(palm_finish).
+   데이터: PD()(content/ko/palm.json). 손 사진은 받지 않는다. 서버에는 고른 보기 번호와 결과만 보낸다(palm_finish).
    저장: localStorage 'mymyme_palm' = { i, ans, hand, startedAt, finishedAt, last, byHand:{main,other} } */
 var PMK = 'mymyme_palm';
 var PM = (function () { try { return JSON.parse(localStorage.getItem(PMK) || 'null'); } catch (e) { return null; } })() || {};
 PM.byHand = PM.byHand || {};
 var PMC = { code: '', err: '', friend: null };   // 손금 궁합 입력 상태(저장 안 함)
 function pmSave() { if (DEMO) return; try { localStorage.setItem(PMK, JSON.stringify(PM)); } catch (e) {} }
-function pmOn() { return LANG === 'ko' && !!PALM_DATA; }
+function PD() { return (LANG !== 'ko' && typeof CONTENT !== 'undefined' && CONTENT && CONTENT.palm) || PALM_DATA; }   // 외국어는 언어팩의 번역본(content/<언어>/palm.json, 구조·가중치 같음)
+function pmOn() { return !!PALM_DATA && (LANG === 'ko' || !!(typeof CONTENT !== 'undefined' && CONTENT && CONTENT.palm)); }
 function pmLast() { return PM.last || null; }
 function pmDone() { return !!pmLast(); }
 function pmInProgress() { return !!(PM.startedAt && !PM.finishedAt); }
-function pmN() { return PALM_DATA.items.length; }
+function pmN() { return PD().items.length; }
 function pmNew(hand) { PM.i = 0; PM.ans = {}; PM.hand = hand || PM.hand || 'main'; PM.startedAt = Date.now(); PM.finishedAt = null; pmSave(); }
 
 /* 점수: 보기마다 정해 둔 가중치(w)를 더하고, 힘마다 받을 수 있는 최대치로 나눠 0~100 */
 function pmScore(ans) {
-  var X = PALM_DATA, sum = {}, max = {};
+  var X = PD(), sum = {}, max = {};
   X.traitOrder.forEach(function (t) { sum[t] = 0; max[t] = 0; });
   X.items.forEach(function (it) {
     var best = {};
@@ -13311,13 +13316,13 @@ function pmScore(ans) {
   var rank = X.traitOrder.slice().sort(function (a, b) { return sc[b] - sc[a] || X.traitOrder.indexOf(a) - X.traitOrder.indexOf(b); });
   return { sc: sc, rank: rank };
 }
-function pmOpt(ans, id) { var it = PALM_DATA.items.filter(function (x) { return x.id === id; })[0]; return it && ans[id] != null ? it.o[ans[id]] : null; }
-function pmAnsStr(ans) { return PALM_DATA.items.map(function (it) { return ans[it.id] == null ? '-' : String(ans[it.id]); }).join(''); }
+function pmOpt(ans, id) { var it = PD().items.filter(function (x) { return x.id === id; })[0]; return it && ans[id] != null ? it.o[ans[id]] : null; }
+function pmAnsStr(ans) { return PD().items.map(function (it) { return ans[it.id] == null ? '-' : String(ans[it.id]); }).join(''); }
 function pmCode(L) { return 'PM-' + (L.hand === 'other' ? '1' : '0') + pmAnsStr(L.ans); }
 function pmParse(c) {
   var m = String(c || '').toUpperCase().replace(/\s/g, '').match(/^PM-?([01])(\d{8})$/); if (!m) return null;
   var ans = {}, ok = true;
-  PALM_DATA.items.forEach(function (it, i) { var v = +m[2].charAt(i); if (v >= it.o.length) ok = false; ans[it.id] = v; });
+  PD().items.forEach(function (it, i) { var v = +m[2].charAt(i); if (v >= it.o.length) ok = false; ans[it.id] = v; });
   return ok ? { hand: m[1] === '1' ? 'other' : 'main', ans: ans } : null;
 }
 
@@ -13389,39 +13394,39 @@ function pmShapeSvg(k, size) {
     '<rect x="' + px + '" y="' + py + '" width="' + pw + '" height="' + ph + '" rx="' + (sq ? 14 : 34) + '" ' + f + '/></svg>';
 }
 function pmResult(L) {
-  L = L || pmLast(); var r = pmScore(L.ans), X = PALM_DATA;
+  L = L || pmLast(); var r = pmScore(L.ans), X = PD();
   return { L: L, r: r, ty: X.types[r.rank[0]], ty2: X.types[r.rank[1]], shape: pmOpt(L.ans, 'shape') };
 }
 /* 세 렌즈: 손 모양 오행 ↔ 사주 오행 개수, 손금 상위 힘 ↔ 성향 코드 글자 */
 function pmLens(R) {
   if (!S.result) return null;
-  var X = PALM_DATA, sj = S.result.saju, code = S.result.per.code, el = R.shape && R.shape.el, cnt = el ? sj.counts[el] : null;
+  var X = PD(), sj = S.result.saju, code = S.result.per.code, el = R.shape && R.shape.el, cnt = el ? sj.counts[el] : null;
   var top2 = R.r.rank.slice(0, 2), same = [], diff = [];
   code.split('').forEach(function (L) { var tr = X.lensAxis[L] || []; if (tr.some(function (t) { return top2.indexOf(t) >= 0; })) same.push(L); else diff.push(L); });
   return { el: el, cnt: cnt, code: code, same: same, diff: diff, top2: top2 };
 }
 function pmLensCard(R) {
-  var X = PALM_DATA, z = pmLens(R);
-  if (!z) return '<div class="card col" style="gap:8px;border:1.5px solid var(--acc);background:#F6F5FE"><b class="small">사주×성향까지 하면 세 렌즈로 겹쳐 봐요</b><span class="small" style="color:#33364F">손 모양의 오행이 내 사주와 같은지, 손금의 힘이 내 성향 코드와 같은 말을 하는지 보여드려요.</span><button class="btn btn-pri" data-pm="toSaju">사주×성향 테스트 시작</button></div>';
+  var X = PD(), z = pmLens(R);
+  if (!z) return T('<div class="card col" style="gap:8px;border:1.5px solid var(--acc);background:#F6F5FE"><b class="small">사주×성향까지 하면 세 렌즈로 겹쳐 봐요</b><span class="small" style="color:#33364F">손 모양의 오행이 내 사주와 같은지, 손금의 힘이 내 성향 코드와 같은 말을 하는지 보여드려요.</span><button class="btn btn-pri" data-pm="toSaju">사주×성향 테스트 시작</button></div>');
   var tn = function (t) { return X.traits[t].name; }, an = function (L) { return L + '(' + X.axisName[L] + ')'; };
-  var en = esc(elName(z.el || 'wood')), eg = pmJ(String(elName(z.el || 'wood')).charAt(0), '이', '가'), t1 = tn(z.top2[0]), t2 = tn(z.top2[1]);
-  var elLine = z.el ? (z.cnt >= 2 ? '손 모양은 ' + en + ', 사주에도 ' + en + eg + ' ' + z.cnt + '개 있어요. 타고난 기운이 손에도 그대로 드러나요.'
-    : z.cnt === 1 ? '손 모양은 ' + en + ', 사주에는 ' + en + eg + ' 1개예요. 작게 가진 기운을 손이 크게 쓰고 있어요.'
-    : '손 모양은 ' + en + '인데 사주에는 ' + en + eg + ' 없어요. 사주에 없는 기운을 살면서 손으로 채워 온 셈이에요.') : '';
-  return '<div class="card col" style="gap:8px"><b class="small">세 렌즈로 겹쳐 보기 · 손금 × 사주 × 성향</b>' +
-    (elLine ? '<p class="small" style="color:#33364F"><b>오행</b> · ' + elLine + '</p>' : '') +
-    (z.same.length ? '<p class="small" style="color:#33364F"><b>같은 말</b> · 성향 코드 중 ' + z.same.map(an).join('·') + ' 글자가 손금의 \'' + t1 + '·' + t2 + '\'' + pmJ(t2, '과', '와') + ' 같은 방향이에요.</p>' : '') +
-    (z.diff.length ? '<p class="small" style="color:#33364F"><b>다른 말</b> · 성향은 ' + an(z.diff[0]) + '인데 손금은 \'' + t1 + '\'' + pmJ(t1, '이', '가') + ' 커요. 겉으로 쓰는 방식과 손에 남은 습관이 다른 곳이라, 둘을 섞어 쓸 때 가장 편해요.</p>' : '') + '</div>';
+  var en = esc(elName(z.el || 'wood')), t1 = tn(z.top2[0]), t2 = tn(z.top2[1]);
+  var elLine = z.el ? (z.cnt >= 2 ? T('손 모양은 {e}, 사주에도 {e} 기운이 {n}개 있어요. 타고난 기운이 손에도 그대로 드러나요.')
+    : z.cnt === 1 ? T('손 모양은 {e}, 사주에는 {e} 기운이 1개예요. 작게 가진 기운을 손이 크게 쓰고 있어요.')
+    : T('손 모양은 {e}인데 사주에는 {e} 기운이 없어요. 사주에 없는 기운을 살면서 손으로 채워 온 셈이에요.')).replace(/\{e\}/g, en).replace('{n}', z.cnt) : '';
+  return T('<div class="card col" style="gap:8px"><b class="small">세 렌즈로 겹쳐 보기 · 손금 × 사주 × 성향</b>') +
+    (elLine ? T('<p class="small" style="color:#33364F"><b>오행</b> · ') + elLine + '</p>' : '') +
+    (z.same.length ? '<p class="small" style="color:#33364F"><b>' + T('같은 말') + '</b> · ' + esc(T('성향 코드 중 {a} 글자가 손금의 \'{t}\' 힘과 같은 방향이에요.').replace('{a}', z.same.map(an).join('·')).replace('{t}', t1 + '·' + t2)) + '</p>' : '') +
+    (z.diff.length ? '<p class="small" style="color:#33364F"><b>' + T('다른 말') + '</b> · ' + esc(T('성향은 {a}인데 손금은 \'{t}\' 힘이 커요. 겉으로 쓰는 방식과 손에 남은 습관이 다른 곳이라, 둘을 섞어 쓸 때 가장 편해요.').replace('{a}', an(z.diff[0])).replace('{t}', t1)) + '</p>' : '') + '</div>';
 }
 /* 받침 있으면 a, 없으면 b (한글 마지막 글자 기준) */
 function pmJ(w, a, b) { var c = String(w).replace(/[^가-힣]/g, '').slice(-1).charCodeAt(0); return c && (c - 0xAC00) % 28 ? a : b; }
 function pmBars(r) {
-  var X = PALM_DATA;
-  return '<div class="card col" style="gap:10px"><b class="small">손금이 말하는 여섯 가지 힘</b>' + r.rank.map(function (t, n) {
+  var X = PD();
+  return T('<div class="card col" style="gap:10px"><b class="small">손금이 말하는 여섯 가지 힘</b>') + r.rank.map(function (t, n) {
     return '<div class="col" style="gap:4px"><div class="row between small"><b>' + esc(X.traits[t].name) + ' <span class="xs muted" style="font-weight:400">' + esc(X.traits[t].line) + '</span></b><span>' + r.sc[t] + '</span></div><div class="lbar"><div style="width:' + r.sc[t] + '%;background:' + (n < 2 ? '#B7791F' : '#E8D7B5') + '"></div></div></div>'; }).join('') + '</div>';
 }
 function pmReading(L, id) {
-  var it = PALM_DATA.items.filter(function (x) { return x.id === id; })[0], o = pmOpt(L.ans, id); if (!o) return '';
+  var it = PD().items.filter(function (x) { return x.id === id; })[0], o = pmOpt(L.ans, id); if (!o) return '';
   return '<div class="card row" style="gap:12px;align-items:flex-start">' + (id === 'shape' ? pmShapeSvg(L.ans.shape, 72) : pmSvg(L.ans, id, 72)) + '<div class="col" style="gap:4px;flex:1"><span class="xs" style="font-weight:700;color:#B7791F">' + esc(it.line) + ' · ' + esc(o.t) + '</span><p class="small" style="color:#33364F">' + esc(o.r) + '</p></div></div>';
 }
 
@@ -13429,39 +13434,39 @@ function pmReading(L, id) {
 function pmCardHome() {
   if (!pmOn()) return '';
   if (pmDone() && !pmInProgress()) { var R = pmResult();
-    return '<button class="ttile wide" data-go="palmResult" style="background:#FFF8EC;border-color:#EAD9B8"><span class="col" style="gap:3px;flex:1;align-items:flex-start"><b>손금 도감</b><span class="tsub">' + R.ty.emoji + ' ' + esc(R.ty.name) + (R.shape ? ' · ' + esc(R.shape.t) : '') + '</span></span><b style="color:#B7791F;font-size:13px">결과 보기</b></button>'; }
-  return '<button class="ttile wide" data-go="palmIntro" style="background:#FFF8EC;border-color:#EAD9B8"><span class="tbadge">NEW</span><span class="col" style="gap:3px;flex:1;align-items:flex-start"><b>손금 도감</b><span class="tsub">사진 없이 그림 카드로 · 내 손금이 말하는 나</span></span><b style="color:#B7791F;font-size:13px">' + (pmInProgress() ? '이어서' : '약 3분') + '</b></button>';
+    return T('<button class="ttile wide" data-go="palmResult" style="background:#FFF8EC;border-color:#EAD9B8"><span class="col" style="gap:3px;flex:1;align-items:flex-start"><b>손금 도감</b><span class="tsub">') + R.ty.emoji + ' ' + esc(R.ty.name) + (R.shape ? ' · ' + esc(R.shape.t) : '') + T('</span></span><b style="color:#B7791F;font-size:13px">결과 보기</b></button>'); }
+  return T('<button class="ttile wide" data-go="palmIntro" style="background:#FFF8EC;border-color:#EAD9B8"><span class="tbadge">NEW</span><span class="col" style="gap:3px;flex:1;align-items:flex-start"><b>손금 도감</b><span class="tsub">사진 없이 그림 카드로 · 내 손금이 말하는 나</span></span><b style="color:#B7791F;font-size:13px">') + (pmInProgress() ? T('이어서') : T('약 3분')) + '</b></button>';
 }
 function pmWhy() {
-  var W = PALM_DATA.why; if (!W) return '';
+  var W = PD().why; if (!W) return '';
   return '<details class="card col" style="gap:8px"><summary style="cursor:pointer;font-weight:700;font-size:14px">🔍 ' + esc(W.title) + '</summary>' +
     W.points.map(function (p, n) { return '<p class="small" style="color:#33364F;margin-top:8px"><b style="color:#B7791F">' + (n + 1) + '.</b> ' + esc(p) + '</p>'; }).join('') +
     '<a class="xs muted" href="' + esc(W.srcUrl) + '" target="_blank" rel="noopener noreferrer" style="display:block;margin-top:8px">' + esc(W.src) + ' ↗</a></details>';
 }
 V.palmIntro = function () {
-  var X = PALM_DATA, hand = PM.hand || 'main';
+  var X = PD(), hand = PM.hand || 'main';
   var chip = function (k) { var on = hand === k; return '<button class="chip" aria-pressed="' + on + '" data-pmhand="' + k + '" style="' + (on ? 'background:#B7791F;color:#fff;border-color:#B7791F' : '') + '">' + esc(X.hands[k]) + '</button>'; };
   return '<div class="screen">' + topbar('home') +
     '<div class="col" style="gap:10px;margin-top:6px"><span class="pill" style="align-self:flex-start;background:#FBEFD6;color:#8A5A12">✋ ' + esc(X.sub) + '</span><h1 style="font-size:28px;line-height:1.35">' + esc(X.title) + '</h1><p class="muted" style="font-size:15px">' + esc(X.intro) + '</p></div>' +
     '<div class="card row" style="gap:14px;align-items:center">' + pmSvg({ life: 0, head: 1, start: 0, heartEnd: 1, heartShape: 0, fate: 0, mark: 0 }, null, 110) + '<div class="col" style="gap:6px;flex:1">' +
-      ['life', 'head', 'heart', 'fate'].map(function (k) { return '<span class="small"><span style="display:inline-block;width:14px;height:4px;border-radius:2px;background:' + PM_COL[k] + ';vertical-align:middle;margin-right:6px"></span>' + { life: '생명선', head: '두뇌선', heart: '감정선', fate: '운명선' }[k] + '</span>'; }).join('') + '</div></div>' +
-    '<div class="card col" style="gap:10px"><b class="small">어느 손으로 볼까요?</b><div class="row" style="gap:6px">' + chip('main') + chip('other') + '</div><span class="xs muted">' + esc(X.handNote) + '</span></div>' +
+      ['life', 'head', 'heart', 'fate'].map(function (k) { return '<span class="small"><span style="display:inline-block;width:14px;height:4px;border-radius:2px;background:' + PM_COL[k] + ';vertical-align:middle;margin-right:6px"></span>' + { life: T('생명선'), head: T('두뇌선'), heart: T('감정선'), fate: T('운명선') }[k] + '</span>'; }).join('') + '</div></div>' +
+    T('<div class="card col" style="gap:10px"><b class="small">어느 손으로 볼까요?</b><div class="row" style="gap:6px">') + chip('main') + chip('other') + '</div><span class="xs muted">' + esc(X.handNote) + '</span></div>' +
     pmWhy() +
-    '<p class="xs muted" style="padding:10px 12px;background:#F4F3F8;border-radius:10px">손 사진은 찍지도, 보내지도 않아요. 고른 그림의 번호만 결과와 통계에 써요. ' + esc(X.neutral) + '</p>' +
+    T('<p class="xs muted" style="padding:10px 12px;background:#F4F3F8;border-radius:10px">손 사진은 찍지도, 보내지도 않아요. 고른 그림의 번호만 결과와 통계에 써요. ') + esc(X.neutral) + '</p>' +
     '<div class="col" style="gap:10px;margin-top:auto">' +
-      (pmInProgress() ? '<button class="btn btn-pri" data-pm="resume">이어서 하기 · ' + Object.keys(PM.ans || {}).length + ' / ' + pmN() + '</button>' : '') +
-      (pmDone() ? '<button class="btn ' + (pmInProgress() ? 'btn-sec' : 'btn-pri') + '" data-go="palmResult">결과 다시 보기</button>' : '') +
-      '<button class="btn ' + (pmInProgress() || pmDone() ? 'btn-ghost' : 'btn-pri') + '" data-pm="start">' + (pmInProgress() || pmDone() ? '처음부터 다시' : '손금 보기 시작 · ' + pmN() + '문항') + '</button></div></div>';
+      (pmInProgress() ? T('<button class="btn btn-pri" data-pm="resume">이어서 하기 · ') + Object.keys(PM.ans || {}).length + ' / ' + pmN() + '</button>' : '') +
+      (pmDone() ? '<button class="btn ' + (pmInProgress() ? 'btn-sec' : 'btn-pri') + T('" data-go="palmResult">결과 다시 보기</button>') : '') +
+      '<button class="btn ' + (pmInProgress() || pmDone() ? 'btn-ghost' : 'btn-pri') + '" data-pm="start">' + (pmInProgress() || pmDone() ? T('처음부터 다시') : T('손금 보기 시작 · ') + pmN() + T('문항')) + '</button></div></div>';
 };
 V.palm = function () {
   if (!PM.startedAt || PM.finishedAt) { S.view = 'palmIntro'; return V.palmIntro(); }
-  var X = PALM_DATA, it = X.items[PM.i], cur = (PM.ans || {})[it.id], n = pmN();
+  var X = PD(), it = X.items[PM.i], cur = (PM.ans || {})[it.id], n = pmN();
   var card = function (o, k) {
     var demo = Object.assign({}, PM.ans); demo[it.id] = k; if (it.id === 'heartEnd' && demo.heartShape == null) demo.heartShape = 0;
     return '<button class="opt col" data-pmopt="' + k + '" aria-pressed="' + (cur === k) + '" style="gap:4px;align-items:center;text-align:center;padding:10px 8px;' + (cur === k ? 'border-color:#B7791F;background:#FFF8EC' : '') + '">' +
       (it.id === 'shape' ? pmShapeSvg(k, 116) : pmSvg(demo, it.id, 116)) + '<b class="small">' + esc(o.t) + '</b><span class="xs muted">' + esc(o.d) + '</span></button>';
   };
-  return '<div class="screen"><div class="col" style="gap:10px"><div class="row between"><button class="iconbtn" data-pm="prev" aria-label="이전 문항">' + ICON.back + '</button><span class="small muted" style="font-weight:500">' + esc(it.line) + ' · ' + (PM.i + 1) + ' / ' + n + '</span><button class="btn btn-ghost" style="min-height:36px;font-size:13px;padding:0 10px" data-go="home">나가기</button></div>' + progress(PM.i / n * 100) + '</div>' +
+  return T('<div class="screen"><div class="col" style="gap:10px"><div class="row between"><button class="iconbtn" data-pm="prev" aria-label="이전 문항">') + ICON.back + '</button><span class="small muted" style="font-weight:500">' + esc(it.line) + ' · ' + (PM.i + 1) + ' / ' + n + T('</span><button class="btn btn-ghost" style="min-height:36px;font-size:13px;padding:0 10px" data-go="home">나가기</button></div>') + progress(PM.i / n * 100) + '</div>' +
     FUN.tools('palm') +
     '<div class="card col" style="gap:4px;padding:12px;background:linear-gradient(160deg,#FFF8EC,#FFF1E6);border-color:#F3D9AE"><div class="fun-bub" id="funBub">' + (typeof sokSvg === 'function' ? sokSvg('analyze', 56) : '') + '<div class="fun-say" style="font-size:17px">' + esc(it.q) + '</div></div><p class="xs muted" style="margin:2px 0 0">' + esc(it.hint) + '</p></div>' +
     '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">' + it.o.map(card).join('') + '</div>' +
@@ -13469,48 +13474,48 @@ V.palm = function () {
 };
 V.palmResult = function () {
   if (!pmDone()) { S.view = 'palmIntro'; return V.palmIntro(); }
-  var X = PALM_DATA, R = pmResult(), L = R.L, own = owns('palmx'), code = pmCode(L);
-  if (PM.revealed === false) return '<div class="screen"><div class="col" style="gap:12px"><div class="card row" style="gap:8px;align-items:center;padding:10px 12px">' + (typeof sokSvg === 'function' ? sokSvg('book', 52) : '') + '<b style="flex:1;font-size:17px">손금 풀이가 끝났어! 카드를 뒤집어 봐</b></div>' +
-    '<div class="fun-flip" id="pmFlip"><div class="fun-fc"><button class="fun-face fun-front" data-pm="flip"><span style="font-size:64px">✋</span><b style="font-size:20px">내 손금 유형은?</b><span style="opacity:.75;font-size:14px">탭해서 뒤집기</span></button>' +
+  var X = PD(), R = pmResult(), L = R.L, own = owns('palmx'), code = pmCode(L);
+  if (PM.revealed === false) return '<div class="screen"><div class="col" style="gap:12px"><div class="card row" style="gap:8px;align-items:center;padding:10px 12px">' + (typeof sokSvg === 'function' ? sokSvg('book', 52) : '') + T('<b style="flex:1;font-size:17px">손금 풀이가 끝났어! 카드를 뒤집어 봐</b></div>') +
+    T('<div class="fun-flip" id="pmFlip"><div class="fun-fc"><button class="fun-face fun-front" data-pm="flip"><span style="font-size:64px">✋</span><b style="font-size:20px">내 손금 유형은?</b><span style="opacity:.75;font-size:14px">탭해서 뒤집기</span></button>') +
     '<div class="fun-face fun-back">' + pmSvg(L.ans, null, 110) + '<b style="font-size:26px">' + R.ty.emoji + ' ' + esc(R.ty.name) + '</b><span style="opacity:.85;font-size:14px">' + esc(R.ty.line) + '</span></div></div></div></div></div>';
-  var deep = own ? pmDeep(R) : '<div class="card col" style="gap:8px;border:1.5px solid #B7791F;background:linear-gradient(135deg,#FFF8EC,#FFF3F0)"><div class="row between"><b>심층 리포트 · 내 손금 전체 풀이</b><span class="pill" style="background:#B7791F;color:#fff">' + COIN_ICON + ' ' + PRICE.palmx + '코인</span></div><span class="small" style="color:#33364F">두뇌선·두 선의 출발·감정선 모양·운명선·표식까지 남은 선 풀이 5개, ' + esc(R.ty.name) + '의 연애·일 조언과 조심할 점, 이번 주 손 습관 3가지' + (PM.byHand.main && PM.byHand.other ? ', 양손 비교' : '') + '를 보여드려요.</span><button class="btn btn-pri" data-pm="deep">심층 리포트 열기</button></div>';
+  var deep = own ? pmDeep(R) : T('<div class="card col" style="gap:8px;border:1.5px solid #B7791F;background:linear-gradient(135deg,#FFF8EC,#FFF3F0)"><div class="row between"><b>심층 리포트 · 내 손금 전체 풀이</b><span class="pill" style="background:#B7791F;color:#fff">') + COIN_ICON + ' ' + PRICE.palmx + T('코인</span></div><span class="small" style="color:#33364F">') + esc(T('두뇌선·두 선의 출발·감정선 모양·운명선·표식까지 남은 선 풀이 5개, {t}의 연애·일 조언과 조심할 점, 이번 주 손 습관 3가지{x}를 보여드려요.').replace('{t}', R.ty.name).replace('{x}', PM.byHand.main && PM.byHand.other ? T(', 양손 비교') : '')) + T('</span><button class="btn btn-pri" data-pm="deep">심층 리포트 열기</button></div>');
   var fr = PMC.friend ? pmCompatCard(R, PMC.friend) : '';
-  return '<div class="screen"><div class="row between"><div class="row" style="gap:4px"><button class="iconbtn" data-go="home" aria-label="처음으로">' + ICON.back + '</button><span class="serif" style="font-weight:700;font-size:17px">' + esc(X.title) + '</span></div>' + coinChip() + '</div>' +
-    '<div class="hero" style="gap:8px"><span class="small" style="color:#C9C7E8">' + esc(X.hands[L.hand || 'main']) + '으로 본 나의 손금 유형</span><b class="serif" style="font-size:30px">' + R.ty.emoji + ' ' + esc(R.ty.name) + '</b><span class="small" style="color:#F3D9A4;font-weight:700">' + esc(R.ty.line) + ' · 두 번째 힘 ' + esc(X.traits[R.r.rank[1]].name) + '</span><p class="small" style="color:#E4E2EE;line-height:1.6;margin:0">' + esc(R.ty.desc) + '</p></div>' +
-    '<div class="card row" style="gap:14px;align-items:center">' + pmSvg(L.ans, null, 120) + '<div class="col" style="gap:6px;flex:1"><b class="small">내 손금 그림</b><span class="xs muted">내가 고른 모양으로 그렸어요. 실제 사진이 아니에요.</span>' +
-      (R.shape ? '<span class="small"><b>' + esc(R.shape.t) + '</b> · ' + esc(elName(R.shape.el)) + '의 손</span>' : '') + '</div></div>' +
+  return T('<div class="screen"><div class="row between"><div class="row" style="gap:4px"><button class="iconbtn" data-go="home" aria-label="처음으로">') + ICON.back + '</button><span class="serif" style="font-weight:700;font-size:17px">' + esc(X.title) + '</span></div>' + coinChip() + '</div>' +
+    '<div class="hero" style="gap:8px"><span class="small" style="color:#C9C7E8">' + esc(T('{h}으로 본 나의 손금 유형').replace('{h}', X.hands[L.hand || 'main'])) + '</span><b class="serif" style="font-size:30px">' + R.ty.emoji + ' ' + esc(R.ty.name) + '</b><span class="small" style="color:#F3D9A4;font-weight:700">' + esc(R.ty.line) + T(' · 두 번째 힘 ') + esc(X.traits[R.r.rank[1]].name) + '</span><p class="small" style="color:#E4E2EE;line-height:1.6;margin:0">' + esc(R.ty.desc) + '</p></div>' +
+    '<div class="card row" style="gap:14px;align-items:center">' + pmSvg(L.ans, null, 120) + T('<div class="col" style="gap:6px;flex:1"><b class="small">내 손금 그림</b><span class="xs muted">내가 고른 모양으로 그렸어요. 실제 사진이 아니에요.</span>') +
+      (R.shape ? '<span class="small"><b>' + esc(R.shape.t) + '</b> · ' + esc(T('{e}의 손').replace('{e}', elName(R.shape.el))) + '</span>' : '') + '</div></div>' +
     pmReading(L, 'shape') + pmReading(L, 'life') + pmReading(L, 'heartEnd') +
     pmLensCard(R) + pmBars(R.r) + deep +
-    '<div class="card col" style="gap:10px"><div class="row between"><b class="small">손금 궁합</b><span class="xs muted">내 손금 코드 <b style="letter-spacing:1px;color:var(--ink)">' + code + '</b></span></div>' +
-      '<span class="small muted">친구에게 내 코드를 보내고, 친구 코드를 넣으면 두 손금이 어떻게 맞물리는지 보여드려요. 코드에는 고른 그림 번호만 들어 있어요.</span>' +
-      '<div class="row" style="gap:8px"><input class="inp" id="pmFriend" maxlength="12" placeholder="PM-012301230" value="' + esc(PMC.code) + '" style="flex:1"><button class="btn btn-sec" data-pm="compat" style="flex:none">보기</button></div>' +
-      (PMC.err ? '<p class="small" style="color:var(--coral-d)">' + esc(PMC.err) + '</p>' : '') + '<button class="btn btn-ghost" data-pm="copyCode">내 코드 복사하기</button></div>' + fr +
-    (S.result && ENDPOINT ? '<div class="card col" style="gap:8px;border:1.5px solid #2E6B4A"><b class="small">' + esc(pmOpt(L.ans, 'heartEnd') ? pmOpt(L.ans, 'heartEnd').t : '') + ' 감정선, 요즘 마음은 어때요?</b><span class="small" style="color:#33364F">대나무숲에서 털어놓으면 AI 상담 파트너가 내 유형에 맞춰 답하고, 운영자가 한 번 더 답해요.</span><button class="btn btn-pri" style="background:#2E6B4A" data-pm="consult">대나무숲에서 털어놓기</button></div>' : '') +
-    '<button class="btn btn-sec" data-pm="share">결과 공유하기</button>' +
-    '<button class="btn btn-ghost" data-pm="other">' + (L.hand === 'other' ? '주로 쓰는 손으로도 보기' : '반대 손으로도 보기') + '</button>' +
+    T('<div class="card col" style="gap:10px"><div class="row between"><b class="small">손금 궁합</b><span class="xs muted">내 손금 코드 <b style="letter-spacing:1px;color:var(--ink)">') + code + '</b></span></div>' +
+      T('<span class="small muted">친구에게 내 코드를 보내고, 친구 코드를 넣으면 두 손금이 어떻게 맞물리는지 보여드려요. 코드에는 고른 그림 번호만 들어 있어요.</span>') +
+      '<div class="row" style="gap:8px"><input class="inp" id="pmFriend" maxlength="12" placeholder="PM-012301230" value="' + esc(PMC.code) + T('" style="flex:1"><button class="btn btn-sec" data-pm="compat" style="flex:none">보기</button></div>') +
+      (PMC.err ? '<p class="small" style="color:var(--coral-d)">' + esc(PMC.err) + '</p>' : '') + T('<button class="btn btn-ghost" data-pm="copyCode">내 코드 복사하기</button></div>') + fr +
+    (S.result && ENDPOINT ? '<div class="card col" style="gap:8px;border:1.5px solid #2E6B4A"><b class="small">' + esc(T('{h} 감정선, 요즘 마음은 어때요?').replace('{h}', pmOpt(L.ans, 'heartEnd') ? pmOpt(L.ans, 'heartEnd').t : '')) + T('</b><span class="small" style="color:#33364F">대나무숲에서 털어놓으면 AI 상담 파트너가 내 유형에 맞춰 답하고, 운영자가 한 번 더 답해요.</span><button class="btn btn-pri" style="background:#2E6B4A" data-pm="consult">대나무숲에서 털어놓기</button></div>') : '') +
+    T('<button class="btn btn-sec" data-pm="share">결과 공유하기</button>') +
+    '<button class="btn btn-ghost" data-pm="other">' + (L.hand === 'other' ? T('주로 쓰는 손으로도 보기') : T('반대 손으로도 보기')) + '</button>' +
     '<p class="xs muted" style="text-align:center">' + esc(X.neutral) + '</p></div>';
 };
 function pmDeep(R) {
-  var X = PALM_DATA, L = R.L, ty = R.ty, other = L.hand === 'other' ? PM.byHand.main : PM.byHand.other, cmp = '';
+  var X = PD(), L = R.L, ty = R.ty, other = L.hand === 'other' ? PM.byHand.main : PM.byHand.other, cmp = '';
   if (other) {
     var r2 = pmScore(other.ans), t2 = X.types[r2.rank[0]], mainTy = L.hand === 'other' ? t2 : ty, otherTy = L.hand === 'other' ? ty : t2;
-    cmp = '<div class="card col" style="gap:6px"><b class="small">양손 비교</b><p class="small" style="color:#33364F">주로 쓰는 손은 <b>' + mainTy.emoji + ' ' + esc(mainTy.name) + '</b>, 반대 손은 <b>' + otherTy.emoji + ' ' + esc(otherTy.name) + '</b>이에요. ' +
-      (mainTy === otherTy ? '타고난 나와 만들어 온 나가 같은 방향이에요. 흔들림이 적은 손이에요.' : '타고난 \'' + esc(otherTy.name) + '\'의 힘 위에 살면서 \'' + esc(mainTy.name) + '\'의 힘을 키워 왔어요.') + '</p></div>';
+    cmp = T('<div class="card col" style="gap:6px"><b class="small">양손 비교</b><p class="small" style="color:#33364F">') + T('주로 쓰는 손은 {a}, 반대 손은 {b}이에요.').replace('{a}', '<b>' + mainTy.emoji + ' ' + esc(mainTy.name) + '</b>').replace('{b}', '<b>' + otherTy.emoji + ' ' + esc(otherTy.name) + '</b>') + ' ' +
+      (mainTy === otherTy ? T('타고난 나와 만들어 온 나가 같은 방향이에요. 흔들림이 적은 손이에요.') : esc(T('타고난 \'{b}\'의 힘 위에 살면서 \'{a}\'의 힘을 키워 왔어요.').replace('{b}', otherTy.name).replace('{a}', mainTy.name))) + '</p></div>';
   }
-  return '<h2 style="margin-top:6px">심층 리포트 · 내 손금 전체 풀이</h2>' +
+  return T('<h2 style="margin-top:6px">심층 리포트 · 내 손금 전체 풀이</h2>') +
     ['head', 'start', 'heartShape', 'fate', 'mark'].map(function (id) { return pmReading(L, id); }).join('') +
-    '<div class="card col" style="gap:0;padding:6px 16px">' + [['연애', ty.love], ['일', ty.work], ['조심할 점', ty.watch]].map(function (x) { return '<div class="col" style="gap:3px;padding:10px 0;border-top:1px solid var(--line)"><span class="xs" style="color:#B7791F;font-weight:700">' + x[0] + '</span><span class="small" style="color:#33364F">' + esc(x[1]) + '</span></div>'; }).join('') + '</div>' +
-    '<div class="card col" style="gap:0;padding:6px 16px"><b class="small" style="padding:8px 0">이번 주 손 습관 3가지</b>' + ty.habits.map(function (h, n) { return '<div class="small" style="padding:9px 0;border-top:1px solid var(--line);color:#33364F"><b style="color:#B7791F">' + (n + 1) + '.</b> ' + esc(h) + '</div>'; }).join('') + '</div>' + cmp;
+    '<div class="card col" style="gap:0;padding:6px 16px">' + [[T('연애'), ty.love], [T('일'), ty.work], [T('조심할 점'), ty.watch]].map(function (x) { return '<div class="col" style="gap:3px;padding:10px 0;border-top:1px solid var(--line)"><span class="xs" style="color:#B7791F;font-weight:700">' + x[0] + '</span><span class="small" style="color:#33364F">' + esc(x[1]) + '</span></div>'; }).join('') + '</div>' +
+    T('<div class="card col" style="gap:0;padding:6px 16px"><b class="small" style="padding:8px 0">이번 주 손 습관 3가지</b>') + ty.habits.map(function (h, n) { return '<div class="small" style="padding:9px 0;border-top:1px solid var(--line);color:#33364F"><b style="color:#B7791F">' + (n + 1) + '.</b> ' + esc(h) + '</div>'; }).join('') + '</div>' + cmp;
 }
 function pmCompatCard(R, F) {
-  var X = PALM_DATA, r2 = pmScore(F.ans), a = R.r.rank[0], b = r2.rank[0], A = X.types[a], B = X.types[b];
+  var X = PD(), r2 = pmScore(F.ans), a = R.r.rank[0], b = r2.rank[0], A = X.types[a], B = X.types[b];
   var rel = a === b ? 'same' : X.pairs[a] === b ? 'pair' : 'other', sameShape = F.ans.shape === R.L.ans.shape;
   var score = { same: 82, pair: 90, other: 76 }[rel] + (sameShape ? 4 : 0) + (R.r.rank[1] === r2.rank[1] ? 3 : 0);
   var txt = X.compat[rel].replace('{a}', A.name).replace('{b}', B.name);
-  return '<div class="card col" style="gap:8px;border:1.5px solid #B7791F"><div class="row between"><b class="small">손금 궁합 · ' + { same: '닮은꼴', pair: '보완형', other: '자극형' }[rel] + '</b><b class="serif" style="font-size:22px;color:#B7791F">' + score + '</b></div>' +
+  return T('<div class="card col" style="gap:8px;border:1.5px solid #B7791F"><div class="row between"><b class="small">손금 궁합 · ') + { same: T('닮은꼴'), pair: T('보완형'), other: T('자극형') }[rel] + '</b><b class="serif" style="font-size:22px;color:#B7791F">' + score + '</b></div>' +
     '<div class="row" style="gap:10px;justify-content:center">' + pmSvg(R.L.ans, null, 84) + pmSvg(F.ans, null, 84) + '</div>' +
-    '<span class="small" style="text-align:center"><b>나</b> ' + A.emoji + ' ' + esc(A.name) + ' · <b>친구</b> ' + B.emoji + ' ' + esc(B.name) + '</span>' +
-    '<p class="small" style="color:#33364F">' + esc(txt) + (sameShape ? ' 손 모양까지 같아서 생활 리듬도 비슷할 거예요.' : '') + '</p><span class="xs muted">손금 궁합은 재미로 보는 풀이예요.</span></div>';
+    T('<span class="small" style="text-align:center"><b>나</b> ') + A.emoji + ' ' + esc(A.name) + T(' · <b>친구</b> ') + B.emoji + ' ' + esc(B.name) + '</span>' +
+    '<p class="small" style="color:#33364F">' + esc(txt) + (sameShape ? T(' 손 모양까지 같아서 생활 리듬도 비슷할 거예요.') : '') + T('</p><span class="xs muted">손금 궁합은 재미로 보는 풀이예요.</span></div>');
 }
 function pmAdvance() {
   setTimeout(function () {
@@ -13520,7 +13525,7 @@ function pmAdvance() {
     PM.finishedAt = Date.now(); PM.last = { ans: PM.ans, hand: PM.hand || 'main', startedAt: PM.startedAt, finishedAt: PM.finishedAt };
     PM.byHand[PM.last.hand] = { ans: PM.ans, at: PM.finishedAt }; PM.revealed = false; pmSave();
     var r = pmScore(PM.ans), sh = pmOpt(PM.ans, 'shape'), d = { mode: r.rank[0], top: r.rank[0], t2: r.rank[1], hand: PM.last.hand, a: pmAnsStr(PM.ans), shape: sh ? sh.id : '', sec: Math.round((PM.finishedAt - PM.startedAt) / 1000) };
-    PALM_DATA.traitOrder.forEach(function (t) { d[t] = r.sc[t]; });
+    PD().traitOrder.forEach(function (t) { d[t] = r.sc[t]; });
     if (S.result) { d.st = S.result.saju.dayStem; d.code = S.result.per.code; }
     try { var fs = JSON.parse(localStorage.getItem('mymyme_src') || 'null'); if (fs) { d.src = fs.src || ''; d.camp = fs.camp || ''; } } catch (e) {}
     track('palm_finish', d);
@@ -13530,15 +13535,15 @@ function pmAdvance() {
 /* 클릭 처리: 처리했으면 true */
 function pmClick(el, d) {
   if (d.pmopt !== undefined && S.view === 'palm') {
-    if (PM.lock) return true; PM.ans[PALM_DATA.items[PM.i].id] = +d.pmopt; pmSave(); PM.lock = 1; el.setAttribute('aria-pressed', 'true'); el.style.borderColor = '#B7791F';
-    var lines = ['오호, 그런 손금이구나!', '흠, 이 선 재밌는걸', '좋아, 하나 더 보자', '손에 이야기가 많네'];
+    if (PM.lock) return true; PM.ans[PD().items[PM.i].id] = +d.pmopt; pmSave(); PM.lock = 1; el.setAttribute('aria-pressed', 'true'); el.style.borderColor = '#B7791F';
+    var lines = [T('오호, 그런 손금이구나!'), T('흠, 이 선 재밌는걸'), T('좋아, 하나 더 보자'), T('손에 이야기가 많네')];
     var b = document.getElementById('funBub'); if (b) b.innerHTML = (typeof sokSvg === 'function' ? sokSvg('bulb', 56) : '') + '<div class="fun-say" style="font-size:17px">' + lines[PM.i % 4] + '</div>';
     FUN.buzz(); FUN.say(lines[PM.i % 4]); setTimeout(function () { PM.lock = 0; }, 900); pmAdvance(); return true;
   }
   if (d.pmhand !== undefined) { PM.hand = d.pmhand; pmSave(); render(); return true; }
   if (!d.pm) return false;
   switch (d.pm) {
-    case 'flip': var fl = document.getElementById('pmFlip'); if (fl && !fl.classList.contains('open')) { fl.classList.add('open'); FUN.buzz(); FUN.confetti(); var RR = pmResult(); setTimeout(function () { FUN.say('너의 손금 유형은 ' + RR.ty.name + '. ' + RR.ty.line); }, 500); setTimeout(function () { PM.revealed = true; pmSave(); render(); }, 1800); } break;
+    case 'flip': var fl = document.getElementById('pmFlip'); if (fl && !fl.classList.contains('open')) { fl.classList.add('open'); FUN.buzz(); FUN.confetti(); var RR = pmResult(); setTimeout(function () { FUN.say(T('너의 손금 유형은') + ' ' + RR.ty.name + '. ' + RR.ty.line); }, 500); setTimeout(function () { PM.revealed = true; pmSave(); render(); }, 1800); } break;
     case 'start': pmNew(PM.hand); track('palm_start', { mode: PM.hand }); go('palm'); break;
     case 'resume': go('palm'); break;
     case 'prev': if (PM.i > 0) { PM.i--; pmSave(); render(); } else go('palmIntro'); break;
@@ -13546,22 +13551,22 @@ function pmClick(el, d) {
     case 'other': PM.hand = (pmLast() && pmLast().hand === 'other') ? 'main' : 'other'; pmNew(PM.hand); track('palm_start', { mode: PM.hand, via: 'other' }); go('palm'); break;
     case 'compat':
       var inp = document.getElementById('pmFriend'); PMC.code = inp ? inp.value.trim() : PMC.code; var F = pmParse(PMC.code);
-      if (!F) { PMC.err = '코드 형식이 맞지 않아요. 예: PM-012301230'; PMC.friend = null; render(); break; }
-      if (pmAnsStr(F.ans) === pmAnsStr(pmLast().ans) && F.hand === (pmLast().hand || 'main')) { PMC.err = '내 코드예요. 친구 코드를 넣어 주세요'; render(); break; }
+      if (!F) { PMC.err = T('코드 형식이 맞지 않아요. 예: PM-012301230'); PMC.friend = null; render(); break; }
+      if (pmAnsStr(F.ans) === pmAnsStr(pmLast().ans) && F.hand === (pmLast().hand || 'main')) { PMC.err = T('내 코드예요. 친구 코드를 넣어 주세요'); render(); break; }
       PMC.err = ''; PMC.friend = F; var A = pmScore(pmLast().ans).rank[0], B = pmScore(F.ans).rank[0];
-      track('palm_compat', { mode: A === B ? 'same' : PALM_DATA.pairs[A] === B ? 'pair' : 'other' }); render(); break;
+      track('palm_compat', { mode: A === B ? 'same' : PD().pairs[A] === B ? 'pair' : 'other' }); render(); break;
     case 'copyCode':
-      var c = pmCode(pmLast()), msg = '내 손금 코드는 ' + c + ' 야. MyMyMe 손금 도감에서 넣으면 우리 손금 궁합이 나와!';
+      var c = pmCode(pmLast()), msg = T('내 손금 코드는 {c} 야. MyMyMe 손금 도감에서 넣으면 우리 손금 궁합이 나와!').replace('{c}', c);
       track('palm_code', {}); shareTextOut(msg, 'palm_code'); break;
     case 'share':
-      var R = pmResult(); shareTextOut('내 손금 유형은 ' + R.ty.emoji + ' ' + R.ty.name + (R.shape ? ', ' + R.shape.t : '') + '이래. 사진 없이 그림 카드로 3분! 너는 어떤 손금일까? #MyMyMe 손금도감', 'palm'); break;
+      var R = pmResult(); shareTextOut(T('내 손금 유형은 {t}이래. 사진 없이 그림 카드로 3분! 너는 어떤 손금일까? #MyMyMe 손금도감').replace('{t}', R.ty.emoji + ' ' + R.ty.name + (R.shape ? ', ' + R.shape.t : '')), 'palm'); break;
     case 'consult': track('palm_next', { mode: 'consult', to: 'consult' }); FOREST_MODE = 'consult'; CONSULT.view = 'new'; CONSULT.err = ''; S.tab = 'forest'; if (!S.paid && PUBLIC) { S.paid = true; track('report', { free: true, via: 'palm' }); } save(); if (!S.paid) { payModal(); break; } go('report'); break;
     case 'toSaju': track('palm_next', { mode: 'saju', to: 'saju' }); go('birth'); break;
   }
   return true;
 }
 function demoPalm(q) {
-  var a = {}; PALM_DATA.items.forEach(function (it) { a[it.id] = Math.floor(Math.random() * it.o.length); });
+  var a = {}; PD().items.forEach(function (it) { a[it.id] = Math.floor(Math.random() * it.o.length); });
   PM = { byHand: { main: { ans: a, at: Date.now() } }, hand: 'main', last: { ans: a, hand: 'main', startedAt: Date.now() - 180000, finishedAt: Date.now() } };
   if (q === 'q') { PM.i = 3; PM.ans = { shape: a.shape, life: a.life, head: a.head }; PM.startedAt = Date.now(); PM.finishedAt = null; }
 }
