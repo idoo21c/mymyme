@@ -169,6 +169,7 @@ body:has(.bnav){padding-bottom:72px}.bnav{position:fixed;left:50%;transform:tran
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;z-index:30}
 .venn{position:relative;height:160px}
 .venn>div{position:absolute;top:4px;width:148px;height:148px;border-radius:50%;display:flex;align-items:center;box-sizing:border-box}
+@media (max-width: 400px) { .hdr-beta { display: none; } }   /* 좁은 화면: 상단 버튼(코인·공유·음성·언어)이 넘치지 않게 BETA 표시를 숨김 */
 </style>
 </head>
 <body>
@@ -8982,7 +8983,7 @@ var CHALLENGE = [[{"d":"N","kind":"series","q":[20,26,32,38,44],"o":[50,51,49,52
 if (typeof module !== 'undefined') module.exports = CHALLENGE;
 </script>
 <script>
-var MM_PACKS = {"en": "lang-en.a4e04aab.js", "ja": "lang-ja.8c1bd983.js", "zh-CN": "lang-zh-CN.bcc26534.js", "zh-TW": "lang-zh-TW.05028cc5.js"};
+var MM_PACKS = {"en": "lang-en.6cb13bc5.js", "ja": "lang-ja.53a599b7.js", "zh-CN": "lang-zh-CN.75927b44.js", "zh-TW": "lang-zh-TW.56979082.js"};
 var MM_LANGS = ['ko'].concat(Object.keys(MM_PACKS));
 var MM_LANG = (function () {
   var q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
@@ -9088,7 +9089,7 @@ if (DEMO) { try { Storage.prototype.setItem = function () {}; Storage.prototype.
 var PUBLIC = true;
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbx2G0QG_yhq32sInKS2ScJDQsfuMxgpo4yIwiy5BEvhhK5LCy239wUOnT-Dz-FZsfGE/exec";
 var SITE_URL = "https://mymyme.app/";
-var BUILD = "1796296750";
+var BUILD = "1796298967";
 var SID = (function () { try { var v = localStorage.getItem('mymyme_sid'); if (!v) { v = Math.random().toString(36).slice(2, 12); localStorage.setItem('mymyme_sid', v); } return v; } catch (e) { return 'anon'; } })();
 function post(body) { if (!ENDPOINT || DEMO) return Promise.resolve(null); body.sid = SID; if (body.kind === 'hello' || body.kind === 'secret') body.lang = LANG; return fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
 function track(type, data) { post({ kind: 'event', type: type, data: data || {} }); if (REF_FINISH.indexOf(type) >= 0) refDone(); }
@@ -9238,8 +9239,8 @@ var V = {};
 V.homeLegacy = function () {
   var resume = S.startedAt && !S.result;
   return '<div class="screen">' +
-    '<div class="row between"><div class="row">' + ICON.logo + '<span class="serif" style="font-weight:700;font-size:20px">MyMyMe</span><span class="pill pill-coral" style="font-size:11px;padding:3px 8px">BETA</span></div>' +
-    T('<button class="btn btn-sec" style="min-height:44px;font-size:14px;padding:0 14px;border-radius:22px" data-go="lang" aria-label="언어 선택">') + ICON.globe + T(' 한국어</button></div>') +
+    '<div class="row between"><div class="row">' + ICON.logo + '<span class="serif" style="font-weight:700;font-size:20px">MyMyMe</span><span class="pill pill-coral hdr-beta" style="font-size:11px;padding:3px 8px">BETA</span></div>' +
+    '<div class="row" style="gap:6px">' + homeShareBtn() + T('<button class="btn btn-sec" style="min-height:44px;font-size:14px;padding:0 14px;border-radius:22px" data-go="lang" aria-label="언어 선택">') + ICON.globe + T(' 한국어</button></div>') + '</div>' +
     inviteBanner() + (S.result || resume ? '' : inAppNote(true)) +
     (resume ? '<div class="card col" style="gap:10px;border:1.5px solid var(--acc)"><b style="font-size:17px">' + T('하던 테스트가 있어요') + '</b><span class="small muted">' + answeredCount() + ' / 82' + T('문항 완료') + ' · ' + leftLine() + '</span>' + progress(overall()) +
       T('<button class="btn btn-pri" data-act="resume">이어서 하기 · ') + overall() + T('% 진행</button><button class="btn btn-ghost" style="min-height:44px" data-act="restart">처음부터 다시</button></div>') : '') +
@@ -9281,8 +9282,8 @@ function bottomNav() {
     return '<button data-act="' + x[2] + '"' + (x[0] === 'home' ? ' class="on" aria-current="page"' : '') + '>' + NAV_ICON[x[0]] + '<span>' + x[1] + '</span></button>'; }).join('') + '</nav>';
 }
 function homeHead() {
-  return '<div class="row between"><div class="row">' + ICON.logo + '<span class="serif" style="font-weight:700;font-size:20px">MyMyMe</span><span class="pill pill-coral" style="font-size:11px;padding:3px 8px">BETA</span></div>' +
-    '<div class="row" style="gap:8px">' + coinChip() + T('<button class="btn btn-sec" style="min-height:36px;width:36px;padding:0;border-radius:18px" data-go="lang" aria-label="언어 선택">') + ICON.globe + '</button></div></div>';
+  return '<div class="row between"><div class="row">' + ICON.logo + '<span class="serif" style="font-weight:700;font-size:20px">MyMyMe</span><span class="pill pill-coral hdr-beta" style="font-size:11px;padding:3px 8px">BETA</span></div>' +
+    '<div class="row" style="gap:5px;flex:none">' + coinChip() + homeShareBtn() + T('<button class="btn btn-sec" style="min-height:36px;width:36px;padding:0;border-radius:18px" data-go="lang" aria-label="언어 선택">') + ICON.globe + '</button></div></div>';
 }
 /* 짧은 순 테스트 타일. 이미 한 테스트는 '결과 보기'로 */
 function testTiles() {
@@ -9930,7 +9931,7 @@ function sokTap() {
 }
 function homeBack() {
   var r = S.result, sj = r.saju, today = EX.tarot.cards[r.tarot.today];
-  return topBanner() + T('<div class="screen"><div class="row between"><div class="col" style="gap:2px"><span class="small muted">다시 오셨네요</span><b class="serif" style="font-size:22px">') + esc(typeName(sj.dayStem, r.per.code)) + T('님</b></div><div class="row" style="gap:8px">') + coinChip() + T('<button class="btn btn-sec" style="min-height:36px;width:36px;padding:0;border-radius:18px" data-go="lang" aria-label="언어 선택">') + ICON.globe + '</button></div></div>' + inviteBanner() +
+  return topBanner() + T('<div class="screen"><div class="row between"><div class="col" style="gap:2px"><span class="small muted">다시 오셨네요</span><b class="serif" style="font-size:22px">') + esc(typeName(sj.dayStem, r.per.code)) + T('님</b></div><div class="row" style="gap:5px;flex:none">') + coinChip() + homeShareBtn() + T('<button class="btn btn-sec" style="min-height:36px;width:36px;padding:0;border-radius:18px" data-go="lang" aria-label="언어 선택">') + ICON.globe + '</button></div></div>' + inviteBanner() +
     sokTopLine() +
     T('<section class="hero" style="gap:14px"><div class="row between"><b>오늘의 카드</b><span class="xs" style="color:#C9C7D6">') + TODAY.replace(/-/g, '.') + '</span></div>' +
     (COIN.dayCard === TODAY ? '<div class="row" style="gap:14px;align-items:center">' + tarotCard(r.tarot.today, '', true) + T('<div class="col" style="gap:6px;flex:1"><span class="xs" style="color:#F2C9BC">오늘의 타로 · +') + DAYCARD_COIN + T('코인 받음</span><b style="line-height:1.5">') + esc(today.ko) + ' · ' + esc(today.keyword) + '</b><span class="small" style="color:#E4E2EE;line-height:1.6">' + esc(today.today) + '</span></div></div>'
@@ -12065,6 +12066,9 @@ function groupMapShareText() {
 var SHARE_KEY = { result: 'result', taste: 'taste', gen: 'gen', aiq: 'aiq', money: 'money', brain: 'brain', challenge: 'challenge', temple: 'temple', palm: 'palm', palm_code: 'palm', adhd: 'adhd', career: 'career', burnout: 'burnout', korname: 'korname', dream: 'dream', pet: 'pet', celeb: 'celeb', newyear: 'newyear', ref: 'invite', group: 'group', groupmap: 'group' };
 function siteBase() { var b = SITE_URL || (location.origin + '/'); return b.replace(/[?#].*$/, '').replace(/\/?$/, '/'); }
 function svcLink(key) { var r = ''; try { r = invCode(); } catch (e) {} return siteBase() + 's/' + key + (r ? '?ref=' + r : ''); }
+function homeShareBtn() {   // 메인 상단 공유하기: 사이트 링크와 한 줄 소개를 보낸다(개인 정보·결과는 담지 않음)
+  return '<button class="btn btn-sec" data-act="homeShare" aria-label="' + T('공유하기') + '" style="min-height:36px;width:36px;padding:0;border-radius:18px;flex:none">' + ICON.share + '</button>';
+}
 function shareTextOut(txt, via, link) {
   var url = link || (SHARE_KEY[via] ? svcLink(SHARE_KEY[via]) : siteBase()); track('share', { via: via });
   if (navigator.share) { navigator.share({ title: 'MyMyMe', text: txt, url: url }).catch(function () {}); return; }
@@ -12419,6 +12423,7 @@ document.addEventListener('click', function (ev) {
     case 'likContinue': go('likert'); break;
     case 'scPrev': qBackFrom(); if (S.si > 0) { S.si--; save(); render(); } else go('introScenario'); break;
     case 'elPrev': qBackFrom(); if (S.ei > 0) { S.ei--; save(); render(); } else go('introElement'); break;
+    case 'homeShare': shareTextOut(T('나를 알아 가는 무료 테스트 놀이터 MyMyMe! 사주·성향·손금·꿈 해몽까지, 생일만 있으면 30초부터 시작해요 #MyMyMe'), 'home', siteBase()); break;
     case 'share':
       var mr = mapRegions(), mp = Math.round(mr.filter(function (x) { return x.done; }).length / mr.length * 100);
       shareTextOut(T('나는 "') + typeName(S.result.saju.dayStem, S.result.per.code) + T('" 이래. 너 자신을 알라! 내 지도는 ') + mp + T('% 밝혀졌어. 너는 어떤 사람일까? 생일만 넣으면 30초 #MyMyMe'), 'result');
