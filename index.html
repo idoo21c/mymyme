@@ -8982,7 +8982,7 @@ var CHALLENGE = [[{"d":"N","kind":"series","q":[20,26,32,38,44],"o":[50,51,49,52
 if (typeof module !== 'undefined') module.exports = CHALLENGE;
 </script>
 <script>
-var MM_PACKS = {"en": "lang-en.9cd932d8.js", "ja": "lang-ja.c10d87e5.js", "zh-CN": "lang-zh-CN.17638ed6.js", "zh-TW": "lang-zh-TW.92f3a4a9.js"};
+var MM_PACKS = {"en": "lang-en.db43b822.js", "ja": "lang-ja.955c0f0d.js", "zh-CN": "lang-zh-CN.32f53cc5.js", "zh-TW": "lang-zh-TW.497ea357.js"};
 var MM_LANGS = ['ko'].concat(Object.keys(MM_PACKS));
 var MM_LANG = (function () {
   var q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
@@ -9088,7 +9088,7 @@ if (DEMO) { try { Storage.prototype.setItem = function () {}; Storage.prototype.
 var PUBLIC = true;
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbx2G0QG_yhq32sInKS2ScJDQsfuMxgpo4yIwiy5BEvhhK5LCy239wUOnT-Dz-FZsfGE/exec";
 var SITE_URL = "https://mymyme.app/";
-var BUILD = "1796210492";
+var BUILD = "1796261390";
 var SID = (function () { try { var v = localStorage.getItem('mymyme_sid'); if (!v) { v = Math.random().toString(36).slice(2, 12); localStorage.setItem('mymyme_sid', v); } return v; } catch (e) { return 'anon'; } })();
 function post(body) { if (!ENDPOINT || DEMO) return Promise.resolve(null); body.sid = SID; if (body.kind === 'hello' || body.kind === 'secret') body.lang = LANG; return fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
 function track(type, data) { post({ kind: 'event', type: type, data: data || {} }); if (REF_FINISH.indexOf(type) >= 0) refDone(); }
@@ -13630,19 +13630,20 @@ function demoPalm(q) {
 }
 
 /* ---------- 나의 ADHD력 테스트 (밈 24문항 · 성인용 · 진단 아님) ----------
-   데이터: ADHD_DATA(content/ko/adhd.json). 점수와 유형은 이 기기 안에서만 계산하고 서버로 보내지 않는다.
+   데이터: ADD()(content/ko/adhd.json). 점수와 유형은 이 기기 안에서만 계산하고 서버로 보내지 않는다.
    서버에는 시작·완료·공유 같은 행동만 기록한다(adhd_start, adhd_finish, adhd_share).
    저장: localStorage 'mymyme_adhd' = { i, ans, startedAt, finishedAt, last: { ans, at } } */
 var ADK = 'mymyme_adhd';
 var AD = (function () { try { return JSON.parse(localStorage.getItem(ADK) || 'null'); } catch (e) { return null; } })() || {};
 function adSave() { if (DEMO) return; try { localStorage.setItem(ADK, JSON.stringify(AD)); } catch (e) {} }
-function adOn() { return LANG === 'ko' && !!ADHD_DATA; }
+function ADD() { return (LANG !== 'ko' && typeof CONTENT !== 'undefined' && CONTENT && CONTENT.adhd) || ADHD_DATA; }   // 외국어는 언어팩의 번역본(content/<언어>/adhd.json, 문항 순서·점수 같음)
+function adOn() { return !!ADHD_DATA && (LANG === 'ko' || !!(typeof CONTENT !== 'undefined' && CONTENT && CONTENT.adhd)); }
 function adDone() { return !!(AD.last && AD.last.ans); }
 function adInProgress() { return !!(AD.startedAt && !AD.finishedAt); }
-function adN() { return ADHD_DATA.items.length; }
+function adN() { return ADD().items.length; }
 function adNew() { AD.mid = 0; AD.i = 0; AD.ans = {}; AD.startedAt = Date.now(); AD.finishedAt = null; adSave(); }
 function adScore(ans) {
-  var X = ADHD_DATA, sum = {}, n = {}, tot = 0;
+  var X = ADD(), sum = {}, n = {}, tot = 0;
   X.traitOrder.forEach(function (t) { sum[t] = 0; n[t] = 0; });
   X.items.forEach(function (it) { var v = +ans[it.id] || 0; sum[it.t] += v; n[it.t]++; tot += v; });
   var sc = {}; X.traitOrder.forEach(function (t) { sc[t] = n[t] ? Math.round(sum[t] / (n[t] * 3) * 100) : 0; });
@@ -13656,87 +13657,87 @@ var AD_COL = { pop: '#F2994A', tab: '#5B8DEF', deadline: '#E2B93B', hyper: '#E05
 function adCardHome() {
   if (!adOn()) return '';
   if (adDone() && !adInProgress()) { var R = adScore(AD.last.ans);
-    return '<button class="ttile wide" data-go="adhdResult" style="background:#FFF6EE;border-color:#F3D4B5"><span class="col" style="gap:3px;flex:1;align-items:flex-start"><b>나의 ADHD력</b><span class="tsub">' + R.ty.emoji + ' ' + esc(R.ty.name) + ' · ADHD력 ' + R.pct + '%</span></span><b style="color:var(--acc-d);font-size:13px">다시 보기</b></button>'; }
-  return '<button class="ttile wide" data-go="adhdIntro" style="background:#FFF6EE;border-color:#F3D4B5"><span class="tbadge">NEW</span><span class="col" style="gap:3px;flex:1;align-items:flex-start"><b>혹시 나 ADHD? · 나의 ADHD력</b><span class="tsub">탭 23개, 알람 5개 공감하면 · 24문항 3분</span></span><span style="font-size:28px" aria-hidden="true">🍿</span></button>';
+    return T('<button class="ttile wide" data-go="adhdResult" style="background:#FFF6EE;border-color:#F3D4B5"><span class="col" style="gap:3px;flex:1;align-items:flex-start"><b>나의 ADHD력</b><span class="tsub">') + R.ty.emoji + ' ' + esc(R.ty.name) + T(' · ADHD력 ') + R.pct + T('%</span></span><b style="color:var(--acc-d);font-size:13px">다시 보기</b></button>'); }
+  return T('<button class="ttile wide" data-go="adhdIntro" style="background:#FFF6EE;border-color:#F3D4B5"><span class="tbadge">NEW</span><span class="col" style="gap:3px;flex:1;align-items:flex-start"><b>혹시 나 ADHD? · 나의 ADHD력</b><span class="tsub">탭 23개, 알람 5개 공감하면 · 24문항 3분</span></span><span style="font-size:28px" aria-hidden="true">🍿</span></button>');
 }
 V.adhdIntro = function () {
-  var X = ADHD_DATA, ex = [X.items[1], X.items[2], X.items[7], X.items[3]];
+  var X = ADD(), ex = [X.items[1], X.items[2], X.items[7], X.items[3]];
   return '<div class="screen">' + topbar('home') +
     '<div class="col" style="gap:10px;margin-top:6px"><span class="pill" style="align-self:flex-start;background:#FDE8D7;color:#8A3B12">🍿 ' + esc(X.sub) + '</span><h1 style="font-size:28px;line-height:1.35">' + esc(X.title) + '</h1>' +
     '<p class="muted" style="font-size:15px;line-height:1.7">' + esc(X.intro) + '</p><span class="small muted">' + esc(X.meta) + '</span></div>' +
-    '<div class="card col" style="gap:8px"><b class="small">이 중 몇 개나 공감돼요?</b>' + ex.map(function (it) { return '<span class="small" style="color:#33364F">☐ ' + esc(it.q) + '</span>'; }).join('') + '<span class="xs muted">2개 이상이면 꼭 해 보세요.</span></div>' +
-    '<div class="card col" style="gap:6px"><b class="small">결과로 받는 것</b><span class="small">ADHD력 % · 5가지 집중 스타일 중 나의 유형 · 오늘 해 볼 루틴 하나</span></div>' +
-    '<p class="xs muted" style="padding:10px 12px;background:#F4F3F8;border-radius:10px;line-height:1.6">' + esc(X.adult) + ' ' + esc(X.notDiag) + ' 답과 점수는 이 기기에서만 계산하고 서버로 보내지 않아요.</p>' +
+    T('<div class="card col" style="gap:8px"><b class="small">이 중 몇 개나 공감돼요?</b>') + ex.map(function (it) { return '<span class="small" style="color:#33364F">☐ ' + esc(it.q) + '</span>'; }).join('') + T('<span class="xs muted">2개 이상이면 꼭 해 보세요.</span></div>') +
+    T('<div class="card col" style="gap:6px"><b class="small">결과로 받는 것</b><span class="small">ADHD력 % · 5가지 집중 스타일 중 나의 유형 · 오늘 해 볼 루틴 하나</span></div>') +
+    '<p class="xs muted" style="padding:10px 12px;background:#F4F3F8;border-radius:10px;line-height:1.6">' + esc(X.adult) + ' ' + esc(X.notDiag) + T(' 답과 점수는 이 기기에서만 계산하고 서버로 보내지 않아요.</p>') +
     '<div class="col" style="gap:10px;margin-top:auto">' +
-      (adInProgress() ? '<button class="btn btn-pri" data-ad="resume">이어서 하기 · ' + Object.keys(AD.ans || {}).length + ' / ' + adN() + '</button>' : '') +
-      (adDone() ? '<button class="btn ' + (adInProgress() ? 'btn-sec' : 'btn-pri') + '" data-go="adhdResult">결과 다시 보기</button>' : '') +
-      '<button class="btn ' + (adInProgress() || adDone() ? 'btn-ghost' : 'btn-pri') + '" data-ad="start">' + (adInProgress() || adDone() ? '처음부터 다시' : '나의 ADHD력 보기 · ' + adN() + '문항') + '</button></div></div>';
+      (adInProgress() ? T('<button class="btn btn-pri" data-ad="resume">이어서 하기 · ') + Object.keys(AD.ans || {}).length + ' / ' + adN() + '</button>' : '') +
+      (adDone() ? '<button class="btn ' + (adInProgress() ? 'btn-sec' : 'btn-pri') + T('" data-go="adhdResult">결과 다시 보기</button>') : '') +
+      '<button class="btn ' + (adInProgress() || adDone() ? 'btn-ghost' : 'btn-pri') + '" data-ad="start">' + (adInProgress() || adDone() ? T('처음부터 다시') : T('나의 ADHD력 보기 · {n}문항').replace('{n}', adN())) + '</button></div></div>';
 };
 V.adhd = function () {   // 재미 버전: 장면 카드 · 소크 스티커 · 중간 예고 (문항·점수는 그대로)
   if (!AD.startedAt || AD.finishedAt) { S.view = 'adhdIntro'; return V.adhdIntro(); }
-  var X = ADHD_DATA, n = adN(), done = Object.keys(AD.ans || {}).length;
+  var X = ADD(), n = adN(), done = Object.keys(AD.ans || {}).length;
   if (AD.mid) {
     var R0 = adScore(AD.ans || {});
     return '<div class="screen"><div class="col" style="gap:12px"><div class="card col" style="gap:12px;align-items:center;text-align:center;padding:22px 16px;margin-top:20px">' + (typeof sokSvg === 'function' ? sokSvg('bulb', 104) : '') +
-      '<h2 style="margin:0;font-size:22px;line-height:1.35">벌써 반! 지금까지 너는…</h2><span class="pill" style="background:#FFF1E3;color:#8A3B12;font-size:14px">' + R0.ty.emoji + ' ' + esc(R0.ty.name) + ' 기질이 반짝이는 중</span>' +
-      '<p class="small muted" style="margin:0">남은 장면에서 다른 기질이 튀어나올 수도 있어 👀</p><button class="btn btn-pri" data-ad="mid">계속하기</button></div></div></div>';
+      T('<h2 style="margin:0;font-size:22px;line-height:1.35">벌써 반! 지금까지 너는…</h2><span class="pill" style="background:#FFF1E3;color:#8A3B12;font-size:14px">') + R0.ty.emoji + ' ' + esc(R0.ty.name) + T(' 기질이 반짝이는 중</span>') +
+      T('<p class="small muted" style="margin:0">남은 장면에서 다른 기질이 튀어나올 수도 있어 👀</p><button class="btn btn-pri" data-ad="mid">계속하기</button></div></div></div>');
   }
   var it = X.items[AD.i], cur = (AD.ans || {})[it.id];
-  return '<div class="screen"><div class="col" style="gap:12px"><div class="row between" style="gap:8px"><button class="iconbtn" data-ad="prev" aria-label="이전 문항">' + ICON.back + '</button><span class="small muted" style="font-weight:700;white-space:nowrap">' + done + ' / ' + n + ' · 약 ' + Math.max(1, Math.ceil((n - done) * 7 / 60)) + '분</span><span style="flex:1"></span>' + FUN.tools('adhd') + '</div>' +
+  return T('<div class="screen"><div class="col" style="gap:12px"><div class="row between" style="gap:8px"><button class="iconbtn" data-ad="prev" aria-label="이전 문항">') + ICON.back + '</button><span class="small muted" style="font-weight:700;white-space:nowrap">' + done + ' / ' + n + ' · ' + T('약 {n}분').replace('{n}', Math.max(1, Math.ceil((n - done) * 7 / 60))) + '</span><span style="flex:1"></span>' + FUN.tools('adhd') + '</div>' +
     '<div class="prog" style="height:6px;border-radius:3px;background:#EEE9DF;overflow:hidden"><div style="height:100%;width:' + Math.round(done / n * 100) + '%;background:linear-gradient(90deg,#F2994A,#E0565B)"></div></div>' +
-    FUN.scene(AD.i, it.art || '🍿', '장면 ' + (AD.i + 1) + (it.tag ? ' · ' + it.tag : ''), it.q) + FUN.stickers('adopt', cur, X.scale, { disp: X.scale, poses: ['shrug', 'think', 'bulb', 'cheer'] }) +
-    (AD.i === 0 ? '<p class="xs muted" style="margin:0">요즘 6개월을 떠올리며 골라 주세요. 고르면 바로 다음 장면으로 넘어가요.</p>' : '') + '</div></div>';
+    FUN.scene(AD.i, it.art || '🍿', T('장면 ') + (AD.i + 1) + (it.tag ? ' · ' + it.tag : ''), it.q) + FUN.stickers('adopt', cur, X.scale, { disp: X.scale, poses: ['shrug', 'think', 'bulb', 'cheer'] }) +
+    (AD.i === 0 ? T('<p class="xs muted" style="margin:0">요즘 6개월을 떠올리며 골라 주세요. 고르면 바로 다음 장면으로 넘어가요.</p>') : '') + '</div></div>';
 };
 function adBars(sc) {
-  return ADHD_DATA.traitOrder.map(function (t) { var ty = ADHD_DATA.types[t];
+  return ADD().traitOrder.map(function (t) { var ty = ADD().types[t];
     return '<div class="col" style="gap:3px"><div class="row between"><span class="small">' + ty.emoji + ' ' + esc(ty.name) + '</span><b class="small">' + sc[t] + '%</b></div><div style="height:8px;border-radius:4px;background:#EEE9DF;overflow:hidden"><div style="height:100%;width:' + sc[t] + '%;background:' + AD_COL[t] + '"></div></div></div>';
   }).join('');
 }
 function adDeep(R) {
-  var X = ADHD_DATA;
-  return '<div class="card col" style="gap:10px"><b>7일 집중 챌린지 · ' + R.ty.emoji + ' ' + esc(R.ty.name) + '용</b>' +
-    X.challenge.map(function (c) { return '<div class="row" style="gap:10px;align-items:flex-start"><span class="pill" style="flex:none;background:#FDE8D7;color:#8A3B12">' + c.d + '일</span><span class="small"><b>' + esc(c.t) + '</b> · ' + esc(c.x) + '</span></div>'; }).join('') + '</div>' +
-    '<div class="card col" style="gap:10px"><b>나머지 집중 스타일도 알아 두기</b>' + R.rank.slice(1).map(function (t) { var ty = X.types[t];
-      return '<div class="col" style="gap:3px"><span class="small"><b>' + ty.emoji + ' ' + esc(ty.name) + ' ' + R.sc[t] + '%</b> · ' + esc(ty.line) + '</span><span class="xs muted">강점: ' + esc(ty.good.join(', ')) + '</span><span class="xs" style="color:#2E6B4A">해 볼 것: ' + esc(ty.today) + '</span></div>'; }).join('') + '</div>';
+  var X = ADD();
+  return '<div class="card col" style="gap:10px"><b>' + esc(T('7일 집중 챌린지 · {t}용').replace('{t}', R.ty.emoji + ' ' + R.ty.name)) + '</b>' +
+    X.challenge.map(function (c) { return '<div class="row" style="gap:10px;align-items:flex-start"><span class="pill" style="flex:none;background:#FDE8D7;color:#8A3B12">' + c.d + T('일</span><span class="small"><b>') + esc(c.t) + '</b> · ' + esc(c.x) + '</span></div>'; }).join('') + '</div>' +
+    T('<div class="card col" style="gap:10px"><b>나머지 집중 스타일도 알아 두기</b>') + R.rank.slice(1).map(function (t) { var ty = X.types[t];
+      return '<div class="col" style="gap:3px"><span class="small"><b>' + ty.emoji + ' ' + esc(ty.name) + ' ' + R.sc[t] + '%</b> · ' + esc(ty.line) + T('</span><span class="xs muted">강점: ') + esc(ty.good.join(', ')) + T('</span><span class="xs" style="color:#2E6B4A">해 볼 것: ') + esc(ty.today) + '</span></div>'; }).join('') + '</div>';
 }
 V.adhdResult = function () {
   if (!adDone()) { S.view = 'adhdIntro'; return V.adhdIntro(); }
-  var X = ADHD_DATA, R = adScore(AD.last.ans), own = owns('adhdx');
-  if (AD.revealed === false) return '<div class="screen"><div class="col" style="gap:12px"><div class="card row" style="gap:8px;align-items:center;padding:10px 12px">' + (typeof sokSvg === 'function' ? sokSvg('analyze', 52) : '') + '<b style="flex:1;font-size:17px">결과가 나왔어! 카드를 눌러 뒤집어 봐</b></div>' +
-    '<div class="fun-flip" id="adFlip"><div class="fun-fc"><button class="fun-face fun-front" data-ad="flip"><span style="font-size:64px">🍿</span><b style="font-size:20px">나의 ADHD력은?</b><span style="opacity:.75;font-size:14px">탭해서 뒤집기</span></button>' +
+  var X = ADD(), R = adScore(AD.last.ans), own = owns('adhdx');
+  if (AD.revealed === false) return '<div class="screen"><div class="col" style="gap:12px"><div class="card row" style="gap:8px;align-items:center;padding:10px 12px">' + (typeof sokSvg === 'function' ? sokSvg('analyze', 52) : '') + T('<b style="flex:1;font-size:17px">결과가 나왔어! 카드를 눌러 뒤집어 봐</b></div>') +
+    T('<div class="fun-flip" id="adFlip"><div class="fun-fc"><button class="fun-face fun-front" data-ad="flip"><span style="font-size:64px">🍿</span><b style="font-size:20px">나의 ADHD력은?</b><span style="opacity:.75;font-size:14px">탭해서 뒤집기</span></button>') +
     '<div class="fun-face fun-back"><b style="font-size:64px;line-height:1">' + R.pct + '%</b><b style="font-size:24px">' + esc(R.lv.name) + '</b><span style="opacity:.85;font-size:14px">' + R.ty.emoji + ' ' + esc(R.ty.name) + '</span></div></div></div></div></div>';
-  var deep = own ? adDeep(R) : '<div class="card col" style="gap:8px;border:1.5px solid #F2994A;background:linear-gradient(135deg,#FFF6EE,#FFF3F0)"><div class="row between"><b>심층 리포트 · 7일 집중 챌린지</b><span class="pill" style="background:#FDE8D7;color:#8A3B12">' + PRICE.adhdx + '코인</span></div><span class="small muted">하루 하나씩 7일 루틴과 나머지 4가지 스타일별 강점·해 볼 것을 열어요.</span><button class="btn btn-pri" data-ad="deep">' + PRICE.adhdx + '코인으로 열기</button></div>';
-  var help = R.pct >= 65 ? '<div class="card col" style="gap:6px;background:#F2F6FF;border:0"><b class="small">' + esc(X.help.title) + '</b><p class="small" style="margin:0;color:#33364F;line-height:1.6">' + esc(X.help.body) + '</p><div class="row" style="gap:12px;flex-wrap:wrap">' + X.help.links.map(function (l) { return '<a class="small" href="' + esc(l.u) + '"' + (l.u.indexOf('http') === 0 ? ' target="_blank" rel="noopener noreferrer"' : '') + ' data-adhelp="1">' + esc(l.t) + '</a>'; }).join('') + '</div></div>' : '';
-  return '<div class="screen"><div class="row between"><div class="row" style="gap:4px"><button class="iconbtn" data-go="home" aria-label="처음으로">' + ICON.back + '</button><span style="font-weight:700;font-size:17px">' + esc(X.title) + '</span></div></div>' +
-    '<div class="hero" style="gap:8px;background:linear-gradient(160deg,#2A2650,#1E2140)"><span class="small" style="color:#C9C7E8">나의 ADHD력</span><div class="row" style="gap:10px;align-items:baseline"><b style="font-size:56px;line-height:1;color:#FFD9B8">' + R.pct + '%</b><b style="font-size:18px">' + esc(R.lv.name) + '</b></div>' +
-    '<span class="small" style="color:#E4E2EE">' + esc(R.lv.line) + '</span><div style="height:1px;background:rgba(255,255,255,.15);margin:6px 0"></div><span class="small" style="color:#C9C7E8">나의 집중 스타일</span><b style="font-size:24px">' + R.ty.emoji + ' ' + esc(R.ty.name) + '</b><span class="small" style="color:#E4E2EE">' + esc(R.ty.line) + '</span></div>' +
-    '<div class="card col" style="gap:10px;border:1.5px solid #CFE3D6;background:#F3FAF5"><b class="small" style="color:#1F4A33">오늘 해 볼 것 하나</b><p style="margin:0;font-size:15px;color:#1F4A33;line-height:1.6">' + esc(R.ty.today) + '</p></div>' +
-    '<div class="card col" style="gap:10px"><b class="small">이럴 때 빛나요</b>' + R.ty.good.map(function (g) { return '<span class="small">✓ ' + esc(g) + '</span>'; }).join('') + '<b class="small" style="margin-top:6px">이럴 때 흩어져요</b>' + R.ty.slip.map(function (g) { return '<span class="small">· ' + esc(g) + '</span>'; }).join('') + '</div>' +
-    '<div class="card col" style="gap:10px"><b class="small">스타일별 공감 정도</b>' + adBars(R.sc) + '<span class="xs muted">두 번째로 높은 스타일: ' + R.t2.emoji + ' ' + esc(R.t2.name) + '</span></div>' +
-    '<div class="card col" style="gap:10px"><b class="small">친구도 몇 %일까?</b><canvas id="adc" width="1080" height="1920" style="width:min(100%,240px);aspect-ratio:9/16;align-self:center;border-radius:14px;box-shadow:0 4px 16px rgba(30,33,64,.14)" role="img" aria-label="나의 ADHD력 ' + R.pct + '퍼센트, ' + esc(R.ty.name) + ' 공유 카드"></canvas>' +
-      '<div class="row" style="gap:8px"><button class="btn btn-pri" data-ad="card" style="flex:1">카드로 자랑하기</button><button class="btn btn-sec" data-ad="share" style="flex:1">링크 보내기</button></div><span class="xs muted" style="text-align:center">카드에는 %와 유형만 담겨요. 생일·이름은 없어요.</span></div>' +
+  var deep = own ? adDeep(R) : T('<div class="card col" style="gap:8px;border:1.5px solid #F2994A;background:linear-gradient(135deg,#FFF6EE,#FFF3F0)"><div class="row between"><b>심층 리포트 · 7일 집중 챌린지</b><span class="pill" style="background:#FDE8D7;color:#8A3B12">') + PRICE.adhdx + T('코인</span></div><span class="small muted">하루 하나씩 7일 루틴과 나머지 4가지 스타일별 강점·해 볼 것을 열어요.</span><button class="btn btn-pri" data-ad="deep">') + PRICE.adhdx + T('코인으로 열기</button></div>');
+  var help = R.pct >= 65 ? '<div class="card col" style="gap:6px;background:#F2F6FF;border:0"><b class="small">' + esc(X.help.title) + '</b><p class="small" style="margin:0;color:#33364F;line-height:1.6">' + esc(X.help.body) + '</p><div class="row" style="gap:12px;flex-wrap:wrap">' + X.help.links.map(function (l) { if (!l.u) return '<span class="small muted">' + esc(l.t) + '</span>'; return '<a class="small" href="' + esc(l.u) + '"' + (l.u.indexOf('http') === 0 ? ' target="_blank" rel="noopener noreferrer"' : '') + ' data-adhelp="1">' + esc(l.t) + '</a>'; }).join('') + '</div></div>' : '';
+  return T('<div class="screen"><div class="row between"><div class="row" style="gap:4px"><button class="iconbtn" data-go="home" aria-label="처음으로">') + ICON.back + '</button><span style="font-weight:700;font-size:17px">' + esc(X.title) + '</span></div></div>' +
+    T('<div class="hero" style="gap:8px;background:linear-gradient(160deg,#2A2650,#1E2140)"><span class="small" style="color:#C9C7E8">나의 ADHD력</span><div class="row" style="gap:10px;align-items:baseline"><b style="font-size:56px;line-height:1;color:#FFD9B8">') + R.pct + '%</b><b style="font-size:18px">' + esc(R.lv.name) + '</b></div>' +
+    '<span class="small" style="color:#E4E2EE">' + esc(R.lv.line) + T('</span><div style="height:1px;background:rgba(255,255,255,.15);margin:6px 0"></div><span class="small" style="color:#C9C7E8">나의 집중 스타일</span><b style="font-size:24px">') + R.ty.emoji + ' ' + esc(R.ty.name) + '</b><span class="small" style="color:#E4E2EE">' + esc(R.ty.line) + '</span></div>' +
+    T('<div class="card col" style="gap:10px;border:1.5px solid #CFE3D6;background:#F3FAF5"><b class="small" style="color:#1F4A33">오늘 해 볼 것 하나</b><p style="margin:0;font-size:15px;color:#1F4A33;line-height:1.6">') + esc(R.ty.today) + '</p></div>' +
+    T('<div class="card col" style="gap:10px"><b class="small">이럴 때 빛나요</b>') + R.ty.good.map(function (g) { return '<span class="small">✓ ' + esc(g) + '</span>'; }).join('') + T('<b class="small" style="margin-top:6px">이럴 때 흩어져요</b>') + R.ty.slip.map(function (g) { return '<span class="small">· ' + esc(g) + '</span>'; }).join('') + '</div>' +
+    T('<div class="card col" style="gap:10px"><b class="small">스타일별 공감 정도</b>') + adBars(R.sc) + T('<span class="xs muted">두 번째로 높은 스타일: ') + R.t2.emoji + ' ' + esc(R.t2.name) + '</span></div>' +
+    T('<div class="card col" style="gap:10px"><b class="small">친구도 몇 %일까?</b><canvas id="adc" width="1080" height="1920" style="width:min(100%,240px);aspect-ratio:9/16;align-self:center;border-radius:14px;box-shadow:0 4px 16px rgba(30,33,64,.14)" role="img" aria-label="나의 ADHD력 ') + R.pct + T('퍼센트, ') + esc(R.ty.name) + T(' 공유 카드"></canvas>') +
+      T('<div class="row" style="gap:8px"><button class="btn btn-pri" data-ad="card" style="flex:1">카드로 자랑하기</button><button class="btn btn-sec" data-ad="share" style="flex:1">링크 보내기</button></div><span class="xs muted" style="text-align:center">카드에는 %와 유형만 담겨요. 생일·이름은 없어요.</span></div>') +
     deep + help +
-    '<button class="btn btn-ghost" data-ad="start">다시 해 보기</button>' +
-    (S.result ? '' : '<button class="btn btn-ghost" data-ad="toSaju">타고난 기질도 궁금하다면 · 30초 사주</button>') +
-    '<p class="xs muted" style="line-height:1.6">' + esc(X.notDiag) + ' 결과는 이 기기에서만 계산해요.</p></div>';
+    T('<button class="btn btn-ghost" data-ad="start">다시 해 보기</button>') +
+    (S.result ? '' : T('<button class="btn btn-ghost" data-ad="toSaju">타고난 기질도 궁금하다면 · 30초 사주</button>')) +
+    '<p class="xs muted" style="line-height:1.6">' + esc(X.notDiag) + T(' 결과는 이 기기에서만 계산해요.</p></div>');
 };
 function adDraw() {
   var cv = document.getElementById('adc'); if (!cv || !adDone()) return; var R = adScore(AD.last.ans), g = cv.getContext('2d'), W = 1080, H = 1920, col = AD_COL[R.rank[0]];
   var draw = function () {
     g.fillStyle = '#FBF6EA'; g.fillRect(0, 0, W, H);
     g.fillStyle = col; g.globalAlpha = .9; g.beginPath(); g.arc(W - 100, 300, 280, 0, 7); g.fill(); g.globalAlpha = 1;
-    g.fillStyle = '#1E2140'; g.font = '700 46px "Noto Sans KR"'; g.fillText('나의 ADHD력', 96, 200);
+    g.fillStyle = '#1E2140'; g.font = '700 46px "Noto Sans KR"'; g.fillText(T('나의 ADHD력'), 96, 200);
     g.font = '700 300px "Noto Sans KR"'; g.fillText(R.pct + '%', 80, 640);
     g.font = '700 64px "Noto Sans KR"'; g.fillText(R.lv.name, 96, 760);
     g.fillStyle = '#fff'; if (g.roundRect) { g.beginPath(); g.roundRect(72, 860, W - 144, 380, 40); g.fill(); } else g.fillRect(72, 860, W - 144, 380);
-    g.fillStyle = '#4A4D63'; g.font = '500 40px "Noto Sans KR"'; g.fillText('나의 집중 스타일', 132, 950);
+    g.fillStyle = '#4A4D63'; g.font = '500 40px "Noto Sans KR"'; g.fillText(T('나의 집중 스타일'), 132, 950);
     g.fillStyle = '#1E2140'; g.font = '700 76px "Noto Sans KR"'; g.fillText(R.ty.emoji + ' ' + R.ty.name, 132, 1060);
     g.fillStyle = '#4A4D63'; g.font = '500 42px "Noto Sans KR"'; g.fillText(R.ty.line, 132, 1150);
-    g.fillStyle = '#1E2140'; g.font = '700 60px "Noto Sans KR"'; g.fillText('너는 몇 %?', 96, 1480);
-    g.font = '500 40px "Noto Sans KR"'; g.fillStyle = '#4A4D63'; g.fillText('24문항 3분 · 회원가입 없이 · 재미로 보는 체크', 96, 1550);
+    g.fillStyle = '#1E2140'; g.font = '700 60px "Noto Sans KR"'; g.fillText(T('너는 몇 %?'), 96, 1480);
+    g.font = '500 40px "Noto Sans KR"'; g.fillStyle = '#4A4D63'; g.fillText(T('24문항 3분 · 회원가입 없이 · 재미로 보는 체크'), 96, 1550);
     g.fillStyle = '#4B3FC7'; g.font = '700 50px "Noto Sans KR"'; g.fillText('mymyme.app', 96, 1790);
   };
-  if (document.fonts && document.fonts.load) Promise.all(['700 300px "Noto Sans KR"', '500 40px "Noto Sans KR"'].map(function (f) { return document.fonts.load(f, '나의%'); })).then(draw, draw); else draw();
+  if (document.fonts && document.fonts.load) Promise.all(['700 300px "Noto Sans KR"', '500 40px "Noto Sans KR"'].map(function (f) { return document.fonts.load(f, T('나의%')); })).then(draw, draw); else draw();
 }
 function adAdvance() {
   setTimeout(function () {
@@ -13749,8 +13750,8 @@ function adAdvance() {
 }
 function adClick(el, d) {
   if (d.adopt !== undefined && S.view === 'adhd') {
-    if (AD.lock || AD.mid) return true; var v = +d.adopt; AD.ans[ADHD_DATA.items[AD.i].id] = v; adSave(); AD.lock = 1; el.classList.add('pick');
-    FUN.react(v, (ADHD_DATA.react || [])[v] || ''); setTimeout(function () { AD.lock = 0; }, 720); adAdvance(); return true;
+    if (AD.lock || AD.mid) return true; var v = +d.adopt; AD.ans[ADD().items[AD.i].id] = v; adSave(); AD.lock = 1; el.classList.add('pick');
+    FUN.react(v, (ADD().react || [])[v] || ''); setTimeout(function () { AD.lock = 0; }, 720); adAdvance(); return true;
   }
   if (d.adhelp) { track('adhd_help', {}); return false; }
   if (!d.ad) return false;
@@ -13760,22 +13761,22 @@ function adClick(el, d) {
     case 'resume': go('adhd'); break;
     case 'prev': FUN.stop(); if (AD.mid) { AD.mid = 0; AD.i--; adSave(); render(); } else if (AD.i > 0) { AD.i--; adSave(); render(); } else go('adhdIntro'); break;
     case 'mid': AD.mid = 0; adSave(); render(); window.scrollTo(0, 0); break;
-    case 'flip': var fl = document.getElementById('adFlip'); if (fl && !fl.classList.contains('open')) { fl.classList.add('open'); FUN.buzz(); FUN.confetti(); var RR = adScore(AD.last.ans); setTimeout(function () { FUN.say('나의 A D H D력은 ' + RR.pct + '퍼센트. ' + RR.lv.name + '. ' + RR.ty.name); }, 500); setTimeout(function () { AD.revealed = true; adSave(); render(); }, 1800); } break;
+    case 'flip': var fl = document.getElementById('adFlip'); if (fl && !fl.classList.contains('open')) { fl.classList.add('open'); FUN.buzz(); FUN.confetti(); var RR = adScore(AD.last.ans); setTimeout(function () { FUN.say(T('나의 A D H D력은 {p}퍼센트.').replace('{p}', RR.pct) + ' ' + RR.lv.name + '. ' + RR.ty.name); }, 500); setTimeout(function () { AD.revealed = true; adSave(); render(); }, 1800); } break;
     case 'deep': buy('adhdx', 'adhdx', function () { closeModal(); render(); }); break;
-    case 'share': var R = adScore(AD.last.ans); track('adhd_share', { mode: 'link' }); shareTextOut('내 ADHD력 ' + R.pct + '% · ' + R.ty.emoji + ' ' + R.ty.name + ' 나옴ㅋㅋ 탭 23개 공감하면 너도 해 봐. 너는 몇 %? #MyMyMe ADHD력', 'adhd', url); break;
+    case 'share': var R = adScore(AD.last.ans); track('adhd_share', { mode: 'link' }); shareTextOut(T('내 ADHD력 {p}% · {t} 나옴ㅋㅋ 탭 23개 공감하면 너도 해 봐. 너는 몇 %? #MyMyMe ADHD력').replace('{p}', R.pct).replace('{t}', R.ty.emoji + ' ' + R.ty.name), 'adhd', url); break;
     case 'card':
       var cv = document.getElementById('adc'); if (!cv) break; track('adhd_share', { mode: 'card' });
       cv.toBlob(function (b) {
         if (!b) return; var name = 'mymyme-adhd.png', f = null; try { f = new File([b], name, { type: 'image/png' }); } catch (e) {}
-        if (f && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: '나의 ADHD력', text: '너는 몇 %? ' + url }).catch(function () {}); return; }
-        saveImage(b, name, '카드를 저장했어요');
+        if (f && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: T('나의 ADHD력'), text: T('너는 몇 %? ') + url }).catch(function () {}); return; }
+        saveImage(b, name, T('카드를 저장했어요'));
       }, 'image/png'); break;
     case 'toSaju': track('adhd_next', { mode: 'saju' }); go('birth'); break;
   }
   return true;
 }
 function demoAdhd(q) {
-  var a = {}; ADHD_DATA.items.forEach(function (it) { a[it.id] = Math.floor(Math.random() * 4); });
+  var a = {}; ADD().items.forEach(function (it) { a[it.id] = Math.floor(Math.random() * 4); });
   AD = { last: { ans: a, at: Date.now() } };
   if (q === 'q') { AD.i = 5; AD.ans = {}; AD.startedAt = Date.now(); AD.finishedAt = null; }
 }
@@ -14491,11 +14492,16 @@ var CEK = 'mymyme_celeb';
 var CE = (function () { try { return JSON.parse(localStorage.getItem(CEK) || 'null'); } catch (e) { return null; } })() || {};
 var CEV = { reg: '전체', more: false, mood: '', busy: false, opened: false };
 function ceSave() { if (DEMO) return; try { localStorage.setItem(CEK, JSON.stringify(CE)); } catch (e) {} }
-function ceOn() { return LANG === 'ko' && !!CELEB_DATA; }
+function ceOn() { return !!CELEB_DATA && (LANG === 'ko' || !!(typeof CONTENT !== 'undefined' && CONTENT && CONTENT.celebNames)); }
+function ceName(n) { var M = LANG !== 'ko' && typeof CONTENT !== 'undefined' && CONTENT && CONTENT.celebNames; return (M && M[n]) || n; }   // 외국어: 이름은 언어별 표기(content/<언어>/celeb_names.json)
+function ceField(f) { return { '가수': T('가수'), '배우': T('배우'), '스포츠': T('스포츠'), '작가': T('작가'), '사업가': T('사업가'), '역사': T('역사'), '감독': T('감독') }[f] || f; }
+function ceRegTag(p) { return LANG === 'ko' ? (p.r === '해외' ? ' · 해외' : '') : (p.r === '국내' ? ' · ' + T('한국') : ''); }
 function ceSeen() { return !!CE.seen; }
 function ceList() {
   if (ceList._c) return ceList._c;
-  return (ceList._c = CELEB_DATA.items.map(function (r) { return { n: r[0], f: r[1], r: r[2], b: r[3], st: r[4], m: r[5] || '', src: r[6] || '', u: r[7] || '', note: r[8] || '' }; }));
+  var L = CELEB_DATA.items.map(function (r) { return { n: ceName(r[0]), f: ceField(r[1]), r: r[2], b: r[3], st: r[4], m: r[5] || '', src: r[6] || '', u: r[7] || '', note: r[8] || '' }; });
+  if (LANG !== 'ko') L = L.filter(function (p) { return p.r === '해외'; }).concat(L.filter(function (p) { return p.r !== '해외'; }));   // 외국어: 해외 인물 먼저
+  return (ceList._c = L);
 }
 function ceMe() {
   var st = S.result && S.result.saju ? S.result.saju.dayStem : (S.taste && S.taste.stem) || '';
@@ -14507,20 +14513,20 @@ function ceJosa(n, a, b) {   // 받침에 맞춰 이/가 류를 붙인다. 영�
   if (c >= 0xAC00 && c <= 0xD7A3) j = (c - 0xAC00) % 28 > 0; else j = /[LMNRlmnr]/.test(ch);
   return n + (j ? a + b : b);
 }
-function ceTypeName(st, m) { var dm = SJ.dayMasters[st], ty = m && TY.types[m]; return dm && ty ? dm.prefix + ' ' + ty.noun : ''; }
+function ceTypeName(st, m) { var dm = SJ.dayMasters[st], ty = m && TY.types[m]; return dm && ty ? typeName(st, m) : ''; }   // 언어별 어순(NAME_FMT)을 따른다
 var CE_COL = { wood: '#2E7D5B', fire: '#C8553D', earth: '#A07A2C', metal: '#6B6F80', water: '#2F5E9E' };
 function ceCard(p) {
   var dm = SJ.dayMasters[p.st], tn = p.m ? ceTypeName(p.st, p.m) : '';
   return '<div class="row" style="gap:12px;align-items:center;background:#fff;border:1px solid #ECE7DB;border-radius:16px;padding:12px 14px">' +
     '<span aria-hidden="true" class="serif" style="flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:18px;color:#fff;background:' + CE_COL[dm.element] + '">' + esc(p.st) + '</span>' +
-    '<span class="col" style="gap:2px;flex:1"><b>' + esc(p.n) + ' <span class="xs" style="font-weight:500;background:#F2F0EA;color:#6B6D80;border-radius:999px;padding:2px 8px">' + esc(p.f) + (p.r === '해외' ? ' · 해외' : '') + '</span></b>' +
+    '<span class="col" style="gap:2px;flex:1"><b>' + esc(p.n) + ' <span class="xs" style="font-weight:500;background:#F2F0EA;color:#6B6D80;border-radius:999px;padding:2px 8px">' + esc(p.f) + esc(ceRegTag(p)) + '</span></b>' +
     '<span class="xs muted">' + (tn ? '<b style="color:#3C3496">' + esc(tn) + '</b> · ' : '') + esc(dm.read) + ' · ' + esc(dm.image) + '</span>' +
-    (p.m ? '<span class="xs"><span style="background:#F1EFFA;color:#3C3496;border-radius:999px;padding:2px 8px">' + esc(p.m) + ' · 본인 공개</span>' + (p.u ? ' <a href="' + esc(p.u) + '" target="_blank" rel="noopener" style="color:#4B3FC7">출처</a>' : '') + '</span>' : '') +
+    (p.m ? '<span class="xs"><span style="background:#F1EFFA;color:#3C3496;border-radius:999px;padding:2px 8px">' + esc(p.m) + ' · ' + T('본인 공개') + '</span>' + (p.u ? ' <a href="' + esc(p.u) + T('" target="_blank" rel="noopener" style="color:#4B3FC7">출처</a>') : '') + '</span>' : '') +
     '</span></div>';
 }
 function ceNames(L) {
   return '<div class="row" style="flex-wrap:wrap;gap:6px">' + L.map(function (p) {
-    return '<span style="background:#fff;border:1px solid #ECE7DB;border-radius:12px;padding:5px 9px;font-size:14px"><b>' + esc(p.n) + '</b> <span class="xs muted">' + esc(p.f) + (p.r === '해외' ? ' · 해외' : '') + '</span></span>';
+    return '<span style="background:#fff;border:1px solid #ECE7DB;border-radius:12px;padding:5px 9px;font-size:14px"><b>' + esc(p.n) + '</b> <span class="xs muted">' + esc(p.f) + esc(ceRegTag(p)) + '</span></span>';
   }).join('') + '</div>';
 }
 function ceGroups() {
@@ -14528,10 +14534,11 @@ function ceGroups() {
   var twin = me.m ? L.filter(function (p) { return p.m === me.m && p.st === me.st; }) : [];
   var sameM = me.m ? L.filter(function (p) { return p.m === me.m && p.st !== me.st; }) : [];
   var sameS = L.filter(function (p) { return p.st === me.st; });
-  return { me: me, twin: twin, sameM: sameM, sameS: sameS, star: twin[0] || sameM[0] || sameS[0] || null, lab: twin[0] ? '유형' : sameM[0] ? me.m : (SJ.dayMasters[me.st] || {}).read };
+  return { me: me, twin: twin, sameM: sameM, sameS: sameS, star: twin[0] || sameM[0] || sameS[0] || null, lab: twin[0] ? T('유형') : sameM[0] ? me.m : (SJ.dayMasters[me.st] || {}).read };
 }
 function ceMoodText(G, k) {
   var sn = G.star ? G.star.n : '';
+  if (LANG !== 'ko') return T({ bad: T('{s}랑 내가 같은 {l}라니… 인정 못 해 😤'), good: T('{s}랑 같은 {l}래! 오늘 기분 좋다 😊') }[k] || T('나 {s}랑 같은 {l}임 ㅎㅎ 부럽지? 😎')).replace('{s}', sn).replace('{l}', G.lab);
   if (k === 'bad') return ceJosa(sn, '이', '랑') + ' 내가 같은 ' + ceJosa(G.lab, '이', '라니') + '… 인정 못 해 😤';
   if (k === 'good') return ceJosa(sn, '이', '랑') + ' 같은 ' + ceJosa(G.lab, '이', '래') + '! 오늘 기분 좋다 😊';
   return '나 ' + ceJosa(sn, '이', '랑') + ' 같은 ' + G.lab + '임 ㅎㅎ 부럽지? 😎';
@@ -14540,29 +14547,29 @@ V.celeb = function () {
   if (!ceOn()) { S.view = 'home'; return V.home(); }
   var me = ceMe();
   if (!me.st) return '<div class="screen">' + topbar('home') +
-    '<div class="col" style="gap:10px;margin-top:6px"><span class="pill" style="align-self:flex-start;background:#FFF1D6;color:#7A4B00">🌟 유명인 마마미</span><h1 style="font-size:28px;line-height:1.35">나와 같은 유형의 유명인은?</h1>' +
-    '<p class="muted" style="font-size:15px;line-height:1.7">젠슨 황, 아이유, 손흥민, 봉준호… ' + ceList().length + '명 중에서 나와 같은 일간·같은 MBTI인 사람을 찾아 드려요. 먼저 생일만 넣고 30초 만에 내 일간을 알아봐요.</p></div>' +
-    '<button class="btn btn-pri" data-act="tasteFocus">30초 만에 내 일간 보기</button>' +
-    '<p class="xs muted">공개된 생년월일과 본인이 직접 밝힌 MBTI만 써요. 사진은 쓰지 않아요.</p></div>';
+    T('<div class="col" style="gap:10px;margin-top:6px"><span class="pill" style="align-self:flex-start;background:#FFF1D6;color:#7A4B00">🌟 유명인 마마미</span><h1 style="font-size:28px;line-height:1.35">나와 같은 유형의 유명인은?</h1>') +
+    '<p class="muted" style="font-size:15px;line-height:1.7">' + esc(T('{names}… {n}명 중에서 나와 같은 일간·같은 MBTI인 사람을 찾아 드려요. 먼저 생일만 넣고 30초 만에 내 일간을 알아봐요.').replace('{names}', (LANG === 'ko' ? ['젠슨 황', '아이유', '손흥민', '봉준호'] : ['테일러 스위프트', '젠슨 황', '리오넬 메시', '아이유']).map(ceName).join(', ')).replace('{n}', ceList().length)) + '</p></div>' +
+    T('<button class="btn btn-pri" data-act="tasteFocus">30초 만에 내 일간 보기</button>') +
+    T('<p class="xs muted">공개된 생년월일과 본인이 직접 밝힌 MBTI만 써요. 사진은 쓰지 않아요.</p></div>');
   if (!CEV.opened) { CEV.opened = true; track('celeb_open', { mode: me.m ? 'full' : 'stem' }); if (!CE.seen) { CE.seen = true; ceSave(); } }
   var G = ceGroups(), dm = SJ.dayMasters[me.st], myType = me.m ? ceTypeName(me.st, me.m) : dm.read;
   var sec = function (t, body) { return '<div class="col" style="gap:8px"><b style="font-size:16px">' + t + '</b>' + body + '</div>'; };
   return '<div class="screen">' + topbar('home') +
-    '<section class="hero" style="gap:8px"><span class="xs" style="color:#C9C7E8">유명인 마마미 · 공개된 정보로 보는 재미용 비교</span><b class="serif" style="font-size:22px;line-height:1.3">나와 같은 유형의 유명인은?</b>' +
-    '<span class="small" style="color:#E4E2EE">나는 <b style="color:#fff">' + esc(myType) + '</b>' + (me.m ? ' (' + esc(dm.read) + ' · ' + me.m + ')' : '') + '</span></section>' +
-    '<div class="row" style="gap:6px">' + ['전체', '국내', '해외'].map(function (f) { return '<button class="chip' + (CEV.reg === f ? ' on' : '') + '" aria-pressed="' + (CEV.reg === f) + '" data-ce="reg" data-v="' + f + '" style="flex:none;padding:0 14px">' + f + '</button>'; }).join('') + '</div>' +
-    (me.m ? sec('① 나와 똑같은 유형 · ' + esc(myType), G.twin.length ? G.twin.map(ceCard).join('') : '<div class="row" style="gap:8px;align-items:center">' + (typeof sokSvg === 'function' ? sokSvg('shrug', 40) : '') + '<p class="small muted" style="margin:0;flex:1">아직 일간과 MBTI가 모두 같은 유명인은 없어요. 아래 같은 MBTI·같은 일간에서 찾아보세요.</p></div>') +
-      sec('② 나와 같은 MBTI · ' + me.m + ' (' + G.sameM.length + '명)', G.sameM.length ? G.sameM.map(ceCard).join('') : '<p class="small muted" style="margin:0">아직 이 MBTI를 직접 밝힌 유명인이 없어요.</p>')
-      : '<div class="card col" style="gap:8px"><b class="small">사주 × 성향 82문항을 하면</b><span class="small muted">MBTI가 같은 유명인, 일간과 MBTI까지 똑같은 유명인도 찾아 드려요.</span><button class="btn btn-sec" data-go="birth">사주 × 성향 하러 가기</button></div>') +
-    sec('③ 나와 같은 일간 · ' + esc(dm.read) + ' · ' + esc(dm.image) + ' (' + G.sameS.length + '명)', ceNames(CEV.more ? G.sameS : G.sameS.slice(0, 16)) +
-      (G.sameS.length > 16 ? '<button class="btn btn-ghost" data-ce="more">' + (CEV.more ? '접기' : '전체 ' + G.sameS.length + '명 보기') + '</button>' : '')) +
-    (G.star ? '<div class="card col" style="gap:10px;background:#EFEDFB;border-color:#DCD7F7"><b>이 결과, 한마디로 남겨 볼까요?</b><div class="row" style="gap:6px;flex-wrap:wrap">' +
-      [['bad', '😤 불만'], ['good', '😊 만족'], ['brag', '😎 자랑']].map(function (x) { return '<button class="chip' + (CEV.mood === x[0] ? ' on' : '') + '" aria-pressed="' + (CEV.mood === x[0]) + '" data-ce="mood" data-v="' + x[0] + '" style="flex:none;padding:0 12px">' + x[1] + '</button>'; }).join('') + '</div>' +
-      (CEV.mood ? '<div class="row" style="gap:6px"><label for="ce_in" style="position:absolute;left:-9999px">한마디</label><input id="ce_in" class="inp" maxlength="57" value="' + esc(ceMoodText(G, CEV.mood)) + '" style="flex:1;font-size:15px;min-height:46px"><button class="btn btn-pri" style="flex:none;width:auto;padding:0 16px;min-height:46px" data-ce="post"' + (CEV.busy ? ' disabled' : '') + '>' + (CEV.busy ? '…' : '남기기') + '</button></div>' +
-        '<span class="xs muted">오늘의 한마디에 🌟 표시와 함께 올라가요. 다른 사람들이 이모지로 반응할 수 있어요.</span>' : '<span class="xs muted">버튼을 누르면 문장이 채워져요. 고쳐서 남겨도 돼요.</span>') +
+    T('<section class="hero" style="gap:8px"><span class="xs" style="color:#C9C7E8">유명인 마마미 · 공개된 정보로 보는 재미용 비교</span><b class="serif" style="font-size:22px;line-height:1.3">나와 같은 유형의 유명인은?</b>') +
+    T('<span class="small" style="color:#E4E2EE">나는 <b style="color:#fff">') + esc(myType) + '</b>' + (me.m ? ' (' + esc(dm.read) + ' · ' + me.m + ')' : '') + '</span></section>' +
+    '<div class="row" style="gap:6px">' + (LANG === 'ko' ? ['전체', '국내', '해외'] : ['전체', '해외', '국내']).map(function (f) { return '<button class="chip' + (CEV.reg === f ? ' on' : '') + '" aria-pressed="' + (CEV.reg === f) + '" data-ce="reg" data-v="' + f + '" style="flex:none;padding:0 14px">' + (LANG === 'ko' ? f : { '전체': T('전체'), '해외': T('해외 인물'), '국내': T('한국') }[f]) + '</button>'; }).join('') + '</div>' +
+    (me.m ? sec(T('① 나와 똑같은 유형 · ') + esc(myType), G.twin.length ? G.twin.map(ceCard).join('') : '<div class="row" style="gap:8px;align-items:center">' + (typeof sokSvg === 'function' ? sokSvg('shrug', 40) : '') + T('<p class="small muted" style="margin:0;flex:1">아직 일간과 MBTI가 모두 같은 유명인은 없어요. 아래 같은 MBTI·같은 일간에서 찾아보세요.</p></div>')) +
+      sec(T('② 나와 같은 MBTI · ') + me.m + ' (' + T('{n}명').replace('{n}', G.sameM.length) + ')', G.sameM.length ? G.sameM.map(ceCard).join('') : T('<p class="small muted" style="margin:0">아직 이 MBTI를 직접 밝힌 유명인이 없어요.</p>'))
+      : T('<div class="card col" style="gap:8px"><b class="small">사주 × 성향 82문항을 하면</b><span class="small muted">MBTI가 같은 유명인, 일간과 MBTI까지 똑같은 유명인도 찾아 드려요.</span><button class="btn btn-sec" data-go="birth">사주 × 성향 하러 가기</button></div>')) +
+    sec(T('③ 나와 같은 일간 · ') + esc(dm.read) + ' · ' + esc(dm.image) + ' (' + T('{n}명').replace('{n}', G.sameS.length) + ')', ceNames(CEV.more ? G.sameS : G.sameS.slice(0, 16)) +
+      (G.sameS.length > 16 ? '<button class="btn btn-ghost" data-ce="more">' + (CEV.more ? T('접기') : T('전체 {n}명 보기').replace('{n}', G.sameS.length)) + '</button>' : '')) +
+    (G.star && commOn() ? T('<div class="card col" style="gap:10px;background:#EFEDFB;border-color:#DCD7F7"><b>이 결과, 한마디로 남겨 볼까요?</b><div class="row" style="gap:6px;flex-wrap:wrap">') +
+      [['bad', T('😤 불만')], ['good', T('😊 만족')], ['brag', T('😎 자랑')]].map(function (x) { return '<button class="chip' + (CEV.mood === x[0] ? ' on' : '') + '" aria-pressed="' + (CEV.mood === x[0]) + '" data-ce="mood" data-v="' + x[0] + '" style="flex:none;padding:0 12px">' + x[1] + '</button>'; }).join('') + '</div>' +
+      (CEV.mood ? T('<div class="row" style="gap:6px"><label for="ce_in" style="position:absolute;left:-9999px">한마디</label><input id="ce_in" class="inp" maxlength="57" value="') + esc(ceMoodText(G, CEV.mood)) + '" style="flex:1;font-size:15px;min-height:46px"><button class="btn btn-pri" style="flex:none;width:auto;padding:0 16px;min-height:46px" data-ce="post"' + (CEV.busy ? ' disabled' : '') + '>' + (CEV.busy ? '…' : T('남기기')) + '</button></div>' +
+        T('<span class="xs muted">오늘의 한마디에 🌟 표시와 함께 올라가요. 다른 사람들이 이모지로 반응할 수 있어요.</span>') : T('<span class="xs muted">버튼을 누르면 문장이 채워져요. 고쳐서 남겨도 돼요.</span>')) +
       '</div>' : '') +
-    (G.star ? '<button class="btn btn-sec" data-ce="share">' + ICON.share + ' “나랑 같은 ' + esc(G.lab) + ' 유명인은 ' + esc(G.star.n) + '” 공유하기</button>' : '') +
-    '<p class="xs muted" style="line-height:1.6">생년월일은 공개 프로필, MBTI는 본인이 방송·인터뷰·SNS에서 직접 밝힌 것만 써요. 태어난 시간은 몰라 일주까지만 봐요. 사진은 쓰지 않고, 재미로 보는 비교예요.</p>' +
+    (G.star ? '<button class="btn btn-sec" data-ce="share">' + ICON.share + ' ' + esc(T('“나랑 같은 {l} 유명인은 {s}” 공유하기').replace('{l}', G.lab).replace('{s}', G.star.n)) + '</button>' : '') +
+    T('<p class="xs muted" style="line-height:1.6">생년월일은 공개 프로필, MBTI는 본인이 방송·인터뷰·SNS에서 직접 밝힌 것만 써요. 태어난 시간은 몰라 일주까지만 봐요. 사진은 쓰지 않고, 재미로 보는 비교예요.</p>') +
     '</div>';
 };
 function ceClick(el, d) {
@@ -14570,11 +14577,11 @@ function ceClick(el, d) {
   if (d.ce === 'reg') { CEV.reg = d.v; render(); return true; }
   if (d.ce === 'more') { CEV.more = !CEV.more; render(); return true; }
   if (d.ce === 'mood') { CEV.mood = CEV.mood === d.v ? '' : d.v; if (CEV.mood) track('celeb_mood', { mode: d.v }); render(); var i = document.getElementById('ce_in'); if (i) i.focus(); return true; }
-  if (d.ce === 'share') { var G = ceGroups(); track('celeb_share'); shareTextOut('나랑 같은 ' + G.lab + ' 유명인은 ' + G.star.n + '래! 너는 누구랑 같을까? 생일만 넣으면 30초 #MyMyMe 유명인 마마미', 'celeb'); return true; }
+  if (d.ce === 'share') { var G = ceGroups(); track('celeb_share'); shareTextOut(T('나랑 같은 {l} 유명인은 {s}래! 너는 누구랑 같을까? 생일만 넣으면 30초 #MyMyMe 유명인 마마미').replace('{l}', G.lab).replace('{s}', G.star.n), 'celeb'); return true; }
   if (d.ce === 'post') {
     var inp = document.getElementById('ce_in'), t = (inp ? inp.value : '').trim();
-    if (!t) { toast('한마디를 적어 주세요'); return true; }
-    if (CRISIS_WORDS.some(function (w) { return t.indexOf(w) >= 0; })) { toast('많이 힘들면 ' + crisisInfo().name + '에 전화해 주세요'); return true; }
+    if (!t) { toast(T('한마디를 적어 주세요')); return true; }
+    if (CRISIS_WORDS.some(function (w) { return t.indexOf(w) >= 0; })) { toast(T('많이 힘들면 {c}에 전화해 주세요').replace('{c}', crisisInfo().name)); return true; }
     var hasR = !!(S.result && S.result.per), mood = CEV.mood;
     CEV.busy = true; render(); var i2 = document.getElementById('ce_in'); if (i2) i2.value = t;
     post({ kind: 'hello', text: '🌟 ' + t, parent: '', g: hasR && HELLO.g ? myTribe() : '', showName: '' }).then(function (j) {
@@ -14582,8 +14589,8 @@ function ceClick(el, d) {
       if (j && j.ok) {
         track('celeb_post', { mode: mood }); HELLO.mine[j.id] = 1;
         var l = helloDays(); if (l.indexOf(TODAY) < 0) { l.push(TODAY); try { localStorage.setItem(HELLO_KEY, JSON.stringify(l.slice(-400))); } catch (e) {} }
-        HELLO.items = null; HELLO.loading = false; CEV.mood = ''; toast(j.held ? '검토 후 보여요' : '오늘의 한마디에 남겼어요 🌟'); render();
-      } else { render(); var i3 = document.getElementById('ce_in'); if (i3) i3.value = t; toast(j && j.reason === 'limit' ? '오늘은 한마디를 더 남길 수 없어요' : '남기지 못했어요. 잠시 후 다시 시도해 주세요'); }
+        HELLO.items = null; HELLO.loading = false; CEV.mood = ''; toast(j.held ? T('검토 후 보여요') : T('오늘의 한마디에 남겼어요 🌟')); render();
+      } else { render(); var i3 = document.getElementById('ce_in'); if (i3) i3.value = t; toast(j && j.reason === 'limit' ? T('오늘은 한마디를 더 남길 수 없어요') : T('남기지 못했어요. 잠시 후 다시 시도해 주세요')); }
     });
     return true;
   }
