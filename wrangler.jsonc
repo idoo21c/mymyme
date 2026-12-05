@@ -3,6 +3,9 @@
   "name": "mymyme",
   "main": "_worker/index.js",
   "compatibility_date": "2026-11-18",
-  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/api/*", "/c/*"] },
-  "kv_namespaces": [{ "binding": "PUSH", "id": "8fa2025c4b7640ccb6431a8ec535b96f" }]
+  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/api/*", "/c/*", "/auth/*"] },
+  "kv_namespaces": [{ "binding": "PUSH", "id": "8fa2025c4b7640ccb6431a8ec535b96f" }],
+  // 구글 로그인 클라이언트 ID(공개값). 로그인은 D1 바인딩 DB + 비밀 SESSION_SECRET이 들어오기 전엔 꺼져 있다
+  "keep_vars": true,   // 대시보드에서 넣은 변수를 배포 때 지우지 않음
+  "vars": { "GOOGLE_CLIENT_ID": "142947777004-ek8hsao3o6h4uk3hdikg6cqf4g4lot72.apps.googleusercontent.com" }
 }

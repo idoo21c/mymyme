@@ -73,7 +73,7 @@ button,input,select{font-family:inherit;color:inherit}
 .app{max-width:440px;min-height:100vh;margin:0 auto;background:var(--bg);display:flex;flex-direction:column}
 .screen{flex:1;display:flex;flex-direction:column;gap:20px;padding:20px 24px 28px}
 .mapgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hrb{background:#F6F4EE;border:1px solid #ECE7DB;border-radius:14px;min-height:30px;padding:0 9px;cursor:pointer;color:#3A3D55;line-height:1}.hrb.on,.hrb[aria-pressed=true]{background:#FDECE6;border-color:#F2B9A6}.hrpick{gap:3px;flex-wrap:nowrap;max-width:100%;padding:4px;background:#fff;border:1px solid #ECE7DB;border-radius:16px;align-self:flex-start;box-shadow:0 4px 14px rgba(20,20,40,.08)}
-.maptile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 9px;border-radius:14px;border:1px dashed #CFCBE4;background:repeating-linear-gradient(135deg,#F4F2FA 0 6px,#EFEDF7 6px 12px);text-align:left;cursor:pointer;min-height:96px;font-family:inherit;color:var(--ink)}.maptile.lit{border:1.5px solid #CFC9F5;background:#fff}.maptile.fog{cursor:default;opacity:.7;border-style:dotted;background:linear-gradient(160deg,#ECEBF2,#F7F6FB)}.mt-ico{font-size:22px;line-height:1.1}.mt-area{font-size:11px;color:var(--sub)}.mt-name{font-size:13px;line-height:1.3}.mt-meta{font-size:11px;color:var(--acc-d);margin-top:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.maptile.lit .mt-meta{color:var(--ok)}
+.maptile{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:11px 10px 10px;border-radius:16px;border:1px solid #E4E1F1;background:radial-gradient(120% 60% at 100% 0%,rgba(255,255,255,.95),rgba(255,255,255,0) 60%),radial-gradient(90% 55% at 0% 100%,rgba(255,255,255,.9),rgba(255,255,255,0) 65%),linear-gradient(165deg,#F3F1FB,#E9E6F6);text-align:left;cursor:pointer;min-height:104px;font-family:inherit;color:var(--ink);transition:transform .15s,box-shadow .15s}.maptile:active{transform:scale(.97)}.maptile:not(.lit):not(.fog):hover{box-shadow:0 4px 14px rgba(75,63,199,.12)}.mt-badge{width:34px;height:34px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.85);box-shadow:inset 0 0 0 1px #E4E1F1;margin-bottom:3px}.mt-ico{font-size:19px;line-height:1;filter:grayscale(1);opacity:.45}.mt-area{font-size:11px;font-weight:600;letter-spacing:.02em;color:#8A87A6}.mt-name{font-size:14px;line-height:1.3;font-weight:800;color:#2A2C45;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}html:not([lang=ko]) .mt-name{font-size:13px}.mt-meta{margin-top:auto;padding-top:4px;font-size:11.5px;font-weight:700;color:var(--acc-d);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.maptile.lit{border:1.5px solid #CFC9F5;background:#fff;box-shadow:0 2px 10px rgba(75,63,199,.07)}.maptile.lit .mt-badge{background:#F1EFFD;box-shadow:none}.maptile.lit .mt-ico{filter:none;opacity:1}.maptile.lit .mt-area{color:var(--acc-d)}.maptile.lit .mt-meta{color:var(--ok)}.maptile.fog{cursor:default;border:1px dashed #D9D6E8;background:repeating-linear-gradient(135deg,#F6F5FA 0 8px,#F1F0F7 8px 16px)}.maptile.fog .mt-name,.maptile.fog .mt-area{color:#A3A1B8}.maptile.fog .mt-meta{color:#A3A1B8;font-weight:600}
 .serif{font-family:'Noto Serif KR',serif}
 h1,h2,h3{margin:0}
 h1{font-family:'Noto Serif KR',serif;font-weight:700;font-size:28px;line-height:1.35;letter-spacing:-.4px}
@@ -173,7 +173,7 @@ body:has(.bnav){padding-bottom:72px}.bnav{position:fixed;left:50%;transform:tran
 </style>
 </head>
 <body>
-<div class="app"><main id="root" class="col" style="flex:1"></main><div id="foot"></div></div>
+<div class="app"><main id="root" class="col" style="flex:1"></main><div id="foot"><a href="/blog/" hreflang="en" style="display:block;padding:18px 24px;font-size:12px;color:#8A8DA3">English Journal</a></div></div>
 <section id="seo" style="max-width:440px;margin:0 auto;padding:8px 20px 40px;background:#F7F5F0;color:#1E2140;font-family:'Noto Sans KR',sans-serif">
 <div style="background:#fff;border:1px solid #E8E3D8;border-radius:18px;padding:18px 16px">
 <h2 style="font-size:16px;margin:0 0 4px">MyMyMe 더 알아보기</h2>
@@ -8983,7 +8983,7 @@ var CHALLENGE = [[{"d":"N","kind":"series","q":[20,26,32,38,44],"o":[50,51,49,52
 if (typeof module !== 'undefined') module.exports = CHALLENGE;
 </script>
 <script>
-var MM_PACKS = {"en": "lang-en.9b206f74.js", "ja": "lang-ja.c92ed4a1.js", "zh-CN": "lang-zh-CN.3e4aad46.js", "zh-TW": "lang-zh-TW.6b581fd7.js"};
+var MM_PACKS = {"en": "lang-en.ff23f7ad.js", "ja": "lang-ja.c0fe7614.js", "zh-CN": "lang-zh-CN.488b433a.js", "zh-TW": "lang-zh-TW.7a526db6.js"};
 var MM_LANGS = ['ko'].concat(Object.keys(MM_PACKS));
 var MM_LANG = (function () {
   var q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
@@ -9089,7 +9089,7 @@ if (DEMO) { try { Storage.prototype.setItem = function () {}; Storage.prototype.
 var PUBLIC = true;
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbx2G0QG_yhq32sInKS2ScJDQsfuMxgpo4yIwiy5BEvhhK5LCy239wUOnT-Dz-FZsfGE/exec";
 var SITE_URL = "https://mymyme.app/";
-var BUILD = "1796383411";
+var BUILD = "1796449275";
 var SID = (function () { try { var v = localStorage.getItem('mymyme_sid'); if (!v) { v = Math.random().toString(36).slice(2, 12); localStorage.setItem('mymyme_sid', v); } return v; } catch (e) { return 'anon'; } })();
 function post(body) { if (!ENDPOINT || DEMO) return Promise.resolve(null); body.sid = SID; if (body.kind === 'hello' || body.kind === 'secret') body.lang = LANG; return fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
 function track(type, data) { post({ kind: 'event', type: type, data: data || {} }); if (REF_FINISH.indexOf(type) >= 0) refDone(); }
@@ -9890,10 +9890,10 @@ function meMap() {
   var tile = function (r) {
     var attr = r.act ? 'data-act="' + r.go + '"' : 'data-go="' + r.go + '"';
     return '<button ' + attr + ' class="maptile' + (r.done ? ' lit' : '') + '" aria-label="' + esc(r.area + ' · ' + r.name + (r.done ? T(' · 밝혀짐') : T(' · 아직 안개'))) + '">' +
-      '<span class="mt-ico" aria-hidden="true">' + (r.done ? r.ico : '🌫️') + '</span><span class="mt-area">' + esc(r.area) + '</span><b class="mt-name">' + esc(r.name) + '</b>' +
-      '<span class="mt-meta">' + (r.done ? (r.note ? esc(r.note) : T('밝혀짐 ✓')) : T('약 ') + r.min + T('분')) + '</span></button>';
+      '<span class="mt-badge" aria-hidden="true"><span class="mt-ico">' + r.ico + '</span></span><span class="mt-area">' + esc(r.area) + '</span><b class="mt-name">' + esc(r.name) + '</b>' +
+      '<span class="mt-meta">' + (r.done ? (r.note ? esc(r.note) : T('밝혀짐 ✓')) : T('약 ') + r.min + T('분') + (LANG === 'ko' ? ' ›' : '')) + '</span></button>';
   };
-  var nf = (3 - n % 3) % 3 || MAP_FOG, fog = ''; for (var i = 0; i < nf; i++) fog += T('<div class="maptile fog" aria-label="준비 중인 지역"><span class="mt-ico" aria-hidden="true">☁️</span><span class="mt-area">???</span><b class="mt-name">곧 열려요</b><span class="mt-meta">새 지역 준비 중</span></div>');
+  var nf = (3 - n % 3) % 3 || MAP_FOG, fog = ''; for (var i = 0; i < nf; i++) fog += T('<div class="maptile fog" aria-label="준비 중인 지역"><span class="mt-badge" aria-hidden="true"><span class="mt-ico" style="filter:none;opacity:.6">☁️</span></span><span class="mt-area">???</span><b class="mt-name">곧 열려요</b><span class="mt-meta">새 지역 준비 중</span></div>');
   return '<section class="card col" id="mymap" style="gap:12px;padding:18px 16px">' +
     T('<div class="col" style="gap:4px"><span class="serif" style="font-size:13px;color:var(--sub)">“너 자신을 알라” — 소크라테스</span>') +
     T('<div class="row between" style="align-items:baseline"><b style="font-size:19px">나의 지도</b><b style="font-size:15px;color:var(--acc-d)">') + pct + T('% 밝혀짐</b></div>') +
@@ -11163,7 +11163,7 @@ function walletModal() {
   var row = function (k, desc, act) { return '<div class="row between" style="gap:10px;padding:10px 0;border-top:1px solid var(--line)"><span class="col" style="flex:1;gap:2px"><b class="small">' + esc(itemName(k)) + '</b><span class="xs muted">' + desc + '</span></span>' + (act ? act : '') + '<b class="small" style="flex:none">' + COIN_ICON + ' ' + PRICE[k] + '</b></div>'; };
   openModal('<div class="row between"><h2>' + T('마마미코인') + '</h2><button class="btn btn-ghost" data-act="closeModal">' + T('닫기') + '</button></div>' +
     '<div class="hero" style="align-items:center;text-align:center;gap:4px"><span class="small" style="color:#C9C7E8">' + T('내 코인') + '</span><span class="serif" style="font-size:46px;font-weight:700;line-height:1.1">' + COIN_ICON + ' ' + COIN.bal + '</span></div>' +
-    inviteCard() + earnCard() +
+    (typeof accountCard === 'function' ? accountCard() : '') + inviteCard() + earnCard() +
     '<div class="card col" style="gap:0;padding:6px 16px"><b class="small" style="padding:8px 0">' + T('코인으로 열 수 있는 것') + '</b>' +
     (homeNew() ? walletRows(row) : walletLegacy(row)) +
     row('consult', homeNew() ? '<span class="xs" style="font-weight:700;color:var(--acc-d)">자동 차감</span> · 고민 상담은 3회까지 무료, 4회차부터 보낼 때 3코인이 빠져요 (버튼 없이 상담 화면에서 사용)' : T('무료 3회 이후 1회당'), '') + '</div>' +
@@ -12167,7 +12167,8 @@ var BIZ = { reg: '543-81-01280', mail: '제2025-서울영등포-1666호', email:
 var BIZ_OPEN = false;
 function footer() {
   return T('<div class="foot" style="padding-bottom:14px"><div class="row" style="gap:12px;flex-wrap:wrap;font-size:11.5px"><button data-legal="terms">이용약관</button><button data-legal="privacy">개인정보처리방침</button><button data-legal="refund">환불 규정</button>') +
-    '<button data-act="bizToggle" aria-expanded="' + BIZ_OPEN + '">' + T('사업자 정보') + (BIZ_OPEN ? ' ▴' : ' ▾') + '</button></div>' +
+    '<button data-act="bizToggle" aria-expanded="' + BIZ_OPEN + '">' + T('사업자 정보') + (BIZ_OPEN ? ' ▴' : ' ▾') + '</button>' +
+    '<a href="/blog/" hreflang="en" style="color:var(--muted)">English Journal</a></div>' +   // 해외(영문) 블로그: 피클 팀이 운영, 홈에서 내부 링크(색인용)
     (BIZ_OPEN ? '<span style="font-size:10.5px;line-height:1.6;opacity:.8">' + T('㈜칼렛바이오 · 대표 권영삼 · 서울특별시 영등포구 선유서로25길 28, 디스테이트 10층') +
       (BIZ.reg ? '<br>' + T('사업자등록번호') + ' ' + BIZ.reg : '') + (BIZ.mail ? ' · ' + T('통신판매업 신고') + ' ' + BIZ.mail : '') + (BIZ.email ? '<br>' + T('고객센터') + ' ' + BIZ.email : '') + '</span>' : '') + '</div>';
 }
@@ -12251,6 +12252,7 @@ document.addEventListener('click', function (ev) {
   var el = ev.target.closest('button,[data-act]'); if (!el) return;
   var d = el.dataset;
   if (d.go) { go(d.go); return; }
+  if (typeof auClick === 'function' && auClick(el, d)) return;
   if (typeof tpClick === 'function' && tpClick(el, d)) return;
   if (typeof pmClick === 'function' && pmClick(el, d)) return;
   if (typeof adClick === 'function' && adClick(el, d)) return;
@@ -12717,6 +12719,7 @@ document.addEventListener('click', function (ev) {
 });
 document.addEventListener('change', function (ev) {
   if (ev.target.id === 'agree') document.getElementById('payBtn').disabled = !ev.target.checked;
+  if (ev.target.dataset && ev.target.dataset.au === 'age' && typeof auClick === 'function') auClick(ev.target, ev.target.dataset);
 });
 load(); S.lang = LANG; applyOrder();
 /* 재방문: 문항을 풀던 중 30분 넘게 떠나 있었다면 바로 문항으로 들이지 않고 '이어서 하기' 화면부터 보여 준다 */
@@ -13585,6 +13588,125 @@ function demoStay() {
   var a = {}; STAY_DATA.items.forEach(function (id) { a[id] = Math.floor(Math.random() * 4); });
   ST = { last: { ans: a, at: Date.now() }, city: 'seoul', time: 'one' };
 }
+
+/* ---------- 간단 로그인 (구글 · 카카오 · 이메일 링크) ----------
+   서버(_worker/auth.js)가 켜져 있을 때만 보인다(/api/auth/config on:true). 꺼져 있으면 아무것도 그리지 않는다.
+   로그인은 결제(충전·구독·기업 초대)에만 필수. 지금은 지갑 맨 위 '내 계정' 카드에서 권하기만 한다.
+   테스트 답은 서버로 보내지 않는다. 처음 로그인 때 이 기기의 코인·열람권만 계정에 담을지 묻는다. */
+var AUTH = { cfg: null, me: null, age14: false, sent: '' };
+function auOn() { return !!(AUTH.cfg && AUTH.cfg.on); }
+function auApi(path, body) {
+  return fetch(path, body ? { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : { credentials: 'same-origin' })
+    .then(function (r) { return r.json(); }).catch(function () { return { ok: false, reason: 'net' }; });
+}
+function auMe() { return auApi('/api/auth/me').then(function (j) { AUTH.me = j && j.ok ? j : null; return AUTH.me; }); }
+function auOwned() { return Object.keys(COIN.own || {}).filter(function (k) { return COIN.own[k]; }); }
+function auBoot() {
+  if (DEMO || !window.fetch) return;
+  var q = new URLSearchParams(location.search), back = q.get('auth'), mt = q.get('t');
+  auApi('/api/auth/config').then(function (c) {
+    AUTH.cfg = c && c.ok ? c : null; if (!auOn()) return;
+    auMe().then(function () {
+      if (back) {
+        history.replaceState(null, '', location.pathname);
+        if (back === 'merge' && mt) auMergeModal(mt);
+        else if (back === 'ok' || back === 'new') { toast(T('로그인했어요')); auAfterLogin(); }
+        else if (back === 'expired') toast(T('로그인 링크가 만료됐어요. 다시 받아 주세요.'));
+        else if (back === 'age') toast(T('만 14세 이상만 가입할 수 있어요.'));
+        else toast(T('로그인하지 못했어요. 다시 시도해 주세요.'));
+      }
+    });
+  });
+}
+function auAfterLogin() {
+  var m = AUTH.me; if (!m || m.wallet.migrated) return;
+  var own = auOwned();
+  if (!(COIN.bal > 0 || own.length)) { auApi('/api/wallet/skip', {}); m.wallet.migrated = true; return; }
+  openModal('<div class="row between"><h2>' + T('이 기기 기록을 계정에 담을까요?') + '</h2></div>' +
+    '<p class="small muted">' + T('담아 두면 다른 폰·PC에서 로그인해도 그대로 이어져요.') + '</p>' +
+    '<div class="card col" style="gap:8px"><div class="row between small"><span>🎁 ' + T('무료 코인 (베타·출석·초대)') + '</span><b>' + COIN.bal + '</b></div>' +
+    '<div class="row between small"><span>📖 ' + T('열어 둔 심층 리포트') + '</span><b>' + own.length + '</b></div></div>' +
+    '<p class="xs muted">' + T('테스트 답은 옮기지 않아요. 결과는 이 기기에 그대로 있어요.') + '</p>' +
+    '<button class="btn btn-pri" data-au="migrate">' + T('계정에 담기') + '</button><button class="btn btn-ghost" data-au="skip">' + T('담지 않고 새로 시작') + '</button>');
+}
+function auMergeModal(t) {
+  AUTH.mergeT = t;
+  openModal('<div class="row between"><h2>' + T('같은 이메일로 가입한 계정이 있어요') + '</h2></div>' +
+    '<p class="small muted" style="line-height:1.7">' + T('다른 로그인 방법으로 이미 가입한 계정이 있어요. 하나로 합치면 어느 방법으로 로그인해도 같은 코인·구독을 써요.') + '</p>' +
+    '<button class="btn btn-pri" data-au="mergeYes">' + T('한 계정으로 합치기') + '</button><button class="btn btn-ghost" data-au="mergeNo">' + T('따로 새 계정 만들기') + '</button>');
+}
+function auSheet(why) {
+  if (!auOn()) return;
+  var c = AUTH.cfg, a = AUTH.age14;
+  var g = c.google ? '<div id="auGoogle" style="min-height:44px;display:flex;justify-content:center;' + (a ? '' : 'opacity:.4;pointer-events:none') + '"></div>' : '';
+  var k = c.kakao ? '<button class="btn" data-au="kakao"' + (a ? '' : ' disabled') + ' style="background:#FEE500;color:#191919;border:0;font-weight:700">' + T('카카오로 계속하기') + '</button>' : '';
+  var e = c.email ? (AUTH.sent ? '<div class="card col" style="gap:6px;align-items:center;text-align:center"><span style="font-size:30px">📬</span><b>' + T('메일을 보냈어요') + '</b><span class="xs muted" style="line-height:1.6">' + esc(AUTH.sent) + ' · ' + T('받은 메일의 버튼을 누르면 로그인돼요. 링크는 15분 동안만 쓸 수 있어요. 안 보이면 스팸함도 확인해 주세요.') + '</span></div>'
+      : '<div class="col" style="gap:6px"><label class="xs muted" for="auMail">' + T('이메일로 로그인 링크 받기') + '</label><input id="auMail" class="inp" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com"' + (a ? '' : ' disabled') + '><button class="btn btn-sec" data-au="mail"' + (a ? '' : ' disabled') + '>' + T('로그인 링크 보내기') + '</button></div>') : '';
+  var order = LANG === 'zh-CN' ? [e, g, k] : [g, k, e];
+  openModal('<div class="row between"><h2>' + (why === 'pay' ? T('결제하려면 로그인이 필요해요') : T('로그인하고 어디서든 이어 쓰기')) + '</h2><button class="btn btn-ghost" data-act="closeModal">' + T('닫기') + '</button></div>' +
+    '<p class="small muted" style="line-height:1.7">' + T('산 코인과 구독이 폰을 바꿔도 사라지지 않게 지켜 드려요. 테스트와 결과는 로그인 없이 계속 쓸 수 있어요.') + '</p>' +
+    '<label class="row" style="gap:8px;align-items:center;font-size:14px;cursor:pointer"><input type="checkbox" data-au="age"' + (a ? ' checked' : '') + ' style="width:18px;height:18px">' + T('만 14세 이상이에요') + ' <span class="xs" style="color:#C0392B">' + T('(필수)') + '</span></label>' +
+    order.join('') +
+    '<p class="xs muted" style="line-height:1.6">' + T('받는 정보: 구글은 고유번호·이메일, 카카오는 회원번호만, 이메일 링크는 이메일만. 이름·사진·전화번호는 받지 않아요. 대나무숲 닉네임과 연결되지 않아요.') + '</p>');
+  if (c.google) auGoogle();
+}
+function auGoogle() {
+  var draw = function () {
+    var box = document.getElementById('auGoogle'); if (!box || !window.google || !google.accounts) return;
+    google.accounts.id.initialize({ client_id: AUTH.cfg.google, callback: function (r) {
+      auApi('/api/auth/google', { credential: r.credential, age14: AUTH.age14, lang: LANG }).then(function (j) {
+        if (j && j.merge) { auMergeModal(j.merge); return; }
+        if (!j || !j.ok) { toast(j && j.reason === 'age' ? T('만 14세 이상만 가입할 수 있어요.') : T('로그인하지 못했어요. 다시 시도해 주세요.')); return; }
+        closeModal(); toast(T('로그인했어요')); auMe().then(function () { render(); auAfterLogin(); });
+      });
+    } });
+    google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', width: Math.min(320, box.clientWidth || 320), locale: LANG });
+  };
+  if (window.google && google.accounts) return draw();
+  if (!document.getElementById('gsiJs')) { var s = document.createElement('script'); s.id = 'gsiJs'; s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = draw; document.head.appendChild(s); }
+}
+/* 지갑 맨 위 '내 계정' 카드 */
+function accountCard() {
+  if (!auOn()) return '';
+  var m = AUTH.me;
+  if (!m) return '<div class="card col" style="gap:8px;border:1.5px solid #D9D5F5"><b class="small">' + T('내 계정') + '</b><span class="xs muted" style="line-height:1.6">' + T('로그인하면 폰을 바꿔도 코인과 열어 둔 리포트가 그대로 이어져요.') + '</span><button class="btn btn-sec" data-au="open">' + T('로그인 · 구글 · 카카오 · 이메일') + '</button></div>';
+  var pv = { google: 'Google', kakao: T('카카오'), email: T('이메일') };
+  return '<div class="card col" style="gap:8px"><div class="row between"><b class="small">' + T('내 계정') + '</b><span class="xs muted">' + m.user.providers.map(function (p) { return pv[p] || p; }).join(' · ') + '</span></div>' +
+    (m.user.email ? '<span class="small">' + esc(m.user.email) + '</span>' : '') +
+    '<div class="row" style="gap:8px"><button class="btn btn-ghost" style="flex:1;min-height:40px" data-au="logout">' + T('로그아웃') + '</button><button class="btn btn-ghost" style="flex:1;min-height:40px;color:#C0392B" data-au="delete">' + T('회원 탈퇴') + '</button></div></div>';
+}
+function auClick(el, d) {
+  if (!d.au) return false;
+  switch (d.au) {
+    case 'open': auSheet(''); break;
+    case 'age': AUTH.age14 = !!el.checked; auSheet(AUTH.reason || ''); break;
+    case 'kakao': if (AUTH.age14) location.href = '/auth/kakao/start?age14=1&lang=' + encodeURIComponent(LANG); break;
+    case 'mail':
+      var inp = document.getElementById('auMail'), v = inp ? inp.value.trim() : '';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { toast(T('이메일 주소를 확인해 주세요')); break; }
+      el.disabled = true;
+      auApi('/api/auth/email/send', { email: v, lang: LANG, age14: AUTH.age14 }).then(function (j) {
+        if (j && j.ok) { AUTH.sent = v; auSheet(''); return; }
+        el.disabled = false; toast(j && j.reason === 'limit' ? T('잠시 후 다시 보내 주세요') : T('메일을 보내지 못했어요. 다시 시도해 주세요.'));
+      }); break;
+    case 'migrate': auApi('/api/wallet/migrate', { free: COIN.bal, own: auOwned() }).then(function (j) { closeModal(); if (j && j.ok) { AUTH.me = j; toast(T('계정에 담았어요')); } render(); }); break;
+    case 'skip': auApi('/api/wallet/skip', {}); if (AUTH.me) AUTH.me.wallet.migrated = true; closeModal(); break;
+    case 'mergeYes': case 'mergeNo':
+      auApi('/api/auth/merge', { t: AUTH.mergeT, yes: d.au === 'mergeYes', age14: true }).then(function (j) {
+        closeModal(); if (!j || !j.ok) { toast(T('시간이 지나 다시 로그인해 주세요.')); return; }
+        toast(T('로그인했어요')); auMe().then(function () { render(); auAfterLogin(); });
+      }); break;
+    case 'logout': auApi('/api/auth/logout', {}).then(function () { AUTH.me = null; closeModal(); toast(T('로그아웃했어요')); render(); }); break;
+    case 'delete':
+      openModal('<div class="row between"><h2>' + T('회원 탈퇴') + '</h2><button class="btn btn-ghost" data-act="closeModal">' + T('닫기') + '</button></div>' +
+        '<p class="small" style="line-height:1.7">' + T('계정·로그인 정보·계정에 담은 코인과 열람권이 바로 지워지고 되돌릴 수 없어요. 법으로 보관해야 하는 결제 기록만 계정과 끊어서 따로 남아요. 이 기기의 테스트 결과는 그대로 있어요.') + '</p>' +
+        '<button class="btn" style="background:#C0392B;color:#fff;border:0" data-au="deleteYes">' + T('탈퇴하기') + '</button>'); break;
+    case 'deleteYes': auApi('/api/auth/delete', {}).then(function (j) { closeModal(); if (j && j.ok) { AUTH.me = null; toast(T('탈퇴했어요. 그동안 고마웠어요.')); } else toast(T('지금은 처리하지 못했어요. 다시 시도해 주세요.')); render(); }); break;
+  }
+  return true;
+}
+
+setTimeout(auBoot, 300);   // 첫 화면을 그린 뒤 조용히 설정 확인(서버가 꺼져 있으면 아무것도 안 보임)
 
 /* ---------- 손금 도감 (그림 카드 8문항 · 사진 없음) ----------
    데이터: PD()(content/ko/palm.json). 손 사진은 받지 않는다. 서버에는 고른 보기 번호와 결과만 보낸다(palm_finish).
