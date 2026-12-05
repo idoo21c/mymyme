@@ -9090,7 +9090,7 @@ if (DEMO) { try { Storage.prototype.setItem = function () {}; Storage.prototype.
 var PUBLIC = true;
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbx2G0QG_yhq32sInKS2ScJDQsfuMxgpo4yIwiy5BEvhhK5LCy239wUOnT-Dz-FZsfGE/exec";
 var SITE_URL = "https://mymyme.app/";
-var BUILD = "1796465583";
+var BUILD = "1796467531";
 var SID = (function () { try { var v = localStorage.getItem('mymyme_sid'); if (!v) { v = Math.random().toString(36).slice(2, 12); localStorage.setItem('mymyme_sid', v); } return v; } catch (e) { return 'anon'; } })();
 function post(body) { if (!ENDPOINT || DEMO) return Promise.resolve(null); body.sid = SID; if (body.kind === 'hello' || body.kind === 'secret') body.lang = LANG; return fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
 function track(type, data) { post({ kind: 'event', type: type, data: data || {} }); if (REF_FINISH.indexOf(type) >= 0) refDone(); }
@@ -15077,7 +15077,7 @@ V.nameMy = function () {
   var form = '<div class="card col" style="gap:10px"><label class="small" for="nmFull" style="font-weight:700">이름 (성 포함, 한글)</label>' +
     '<input id="nmFull" class="inp" maxlength="5" placeholder="예: 한서윤" value="' + esc(my.full || '') + '" autocomplete="off">' +
     (sp ? '<span class="small" style="font-weight:700">한자 (알면 골라 주세요)</span>' + nmHjSelects(sp) : '<button class="btn btn-sec" data-nm="hjNext">한자 고르러 가기</button>') +
-    '<label class="small" for="nmB" style="font-weight:700">생년월일 (선택 · 사주에 모자란 기운을 이름이 채우는지 봐요)</label><input id="nmB" class="inp" type="date" min="1920-01-01" max="2030-12-31" value="' + esc(my.b || '') + '">' +
+    '<label class="small" for="nmBy" style="font-weight:700">생년월일 (선택 · 사주에 모자란 기운을 이름이 채우는지 봐요)</label>' + nmDateSel(my.b, 1940, 2026) + '' +
     '<p class="xs" id="nmErr" style="color:#C0392B;margin:0"></p><button class="btn btn-pri" data-nm="read">내 이름 풀어 보기</button></div>';
   if (!R) return '<div class="screen">' + topbar('nameIntro') + '<h1 style="font-size:24px;margin:4px 0 0">내 이름 풀이</h1><span class="small muted">한자를 모르면 소리만으로도 풀어 드려요</span>' + form + '</div>';
   return '<div class="screen">' + topbar('nameIntro') + nmReadView(R) + '<details class="card"><summary class="small" style="font-weight:700;cursor:pointer">다른 이름으로 다시 풀기</summary>' + form + '</details></div>';
@@ -15171,7 +15171,7 @@ V.nameMake = function () {
   var form = '<div class="card col" style="gap:10px">' +
     (kind === 'baby' ? '<label class="small" for="nmSur" style="font-weight:700">성 (한글)</label><input id="nmSur" class="inp" maxlength="2" placeholder="예: 김" value="' + esc(mk.sur || '') + '" autocomplete="off">' : '') +
     '<span class="small" style="font-weight:700">' + (kind === 'baby' ? '성별' : '원하는 느낌') + '</span>' + nmGForm(kind, mk.g || 'any') +
-    '<label class="small" for="nmB" style="font-weight:700">' + (kind === 'baby' ? '아기 생년월일 (예정일도 괜찮아요)' : '내 생년월일') + '</label><input id="nmB" class="inp" type="date" min="1920-01-01" max="2030-12-31" value="' + esc(mk.b || '') + '">' +
+    '<label class="small" for="nmBy" style="font-weight:700">' + (kind === 'baby' ? '아기 생년월일 (예정일도 괜찮아요)' : '내 생년월일') + '</label>' + (kind === 'baby' ? nmDateSel(mk.b, 2015, 2028) : nmDateSel(mk.b, 1940, 2026)) + '' +
     '<span class="xs muted">생일로 사주에서 모자란 기운을 찾고, 그 기운의 소리로 시작하는 이름을 골라요. 생일은 이 기기에만 저장해요.</span>' +
     '<p class="xs" id="nmErr" style="color:#C0392B;margin:0"></p><button class="btn btn-pri" data-nm="make">이름 후보 보기</button></div>';
   if (!R) return '<div class="screen">' + topbar('nameIntro') + '<h1 style="font-size:24px;margin:4px 0 0">' + title + '</h1>' + form + '</div>';
@@ -15208,6 +15208,21 @@ function nmDraw() {
   };
   if (document.fonts && document.fonts.load) Promise.all(['900 110px "Noto Sans KR"', '500 40px "Noto Sans KR"'].map(function (f) { return document.fonts.load(f, '내 이름에 담긴 키워드#'); })).then(draw, draw); else draw();
 }
+function nmDateSel(cur, y0, y1) {   // 생년월일: 년·월·일 고르기(달력 대신)
+  var d = nmDate(cur) || [], o = function (a, b, sel, unit, rev) { var h = '<option value="">' + unit + '</option>', i;
+    if (rev) for (i = b; i >= a; i--) h += '<option value="' + i + '"' + (sel === i ? ' selected' : '') + '>' + i + unit + '</option>';
+    else for (i = a; i <= b; i++) h += '<option value="' + i + '"' + (sel === i ? ' selected' : '') + '>' + i + unit + '</option>';
+    return h; };
+  return '<div class="grid3"><select class="inp" id="nmBy" aria-label="년" style="padding:10px 6px">' + o(y0, y1, d[0], '년', 1) + '</select>' +
+    '<select class="inp" id="nmBm" aria-label="월" style="padding:10px 6px">' + o(1, 12, d[1], '월') + '</select>' +
+    '<select class="inp" id="nmBd" aria-label="일" style="padding:10px 6px">' + o(1, 31, d[2], '일') + '</select></div>';
+}
+function nmDateVal() {
+  var g = function (id) { var x = document.getElementById(id); return x ? +x.value : 0; }, y = g('nmBy'), m = g('nmBm'), d = g('nmBd');
+  if (!y || !m || !d) return '';
+  var dt = new Date(y, m - 1, d); if (dt.getMonth() !== m - 1) return '';   // 2월 30일 같은 날짜는 거른다
+  return y + '-' + (m < 10 ? '0' : '') + m + '-' + (d < 10 ? '0' : '') + d;
+}
 function nmErr(t) { var e = document.getElementById('nmErr'); if (e) e.textContent = t; }
 function nmClick(el, d) {
   if (!d.nm) return false;
@@ -15218,12 +15233,12 @@ function nmClick(el, d) {
     case 'goNick': case 'goBaby': NM.kind = d.nm === 'goBaby' ? 'baby' : 'nick'; nmSave(); track('name_view', { mode: NM.kind }); if (NM.kind === 'baby') nmLoadHj(); go('nameMake'); break;
     case 'hjNext':
       var f0 = v('nmFull'); if (!nmSplit(f0)) { nmErr('이름을 한글로 2~5글자 넣어 주세요.'); break; }
-      NM.my = { full: f0.replace(/\s/g, ''), hj: [], b: v('nmB') }; nmSave(); render(); break;
+      NM.my = { full: f0.replace(/\s/g, ''), hj: [], b: nmDateVal() }; nmSave(); render(); break;
     case 'read':
       var f = v('nmFull').replace(/\s/g, ''), sp = nmSplit(f); if (!sp) { nmErr('이름을 한글로 2~5글자 넣어 주세요.'); break; }
       var hj = []; document.querySelectorAll('[data-nmhj]').forEach(function (s) { hj[+s.getAttribute('data-nmhj')] = s.value; });
       if (NM.my && NM.my.full !== f) hj = [];
-      NM.my = { full: f, hj: hj, b: v('nmB'), done: 1 }; NM.seen = 1; nmSave(); track('name_finish', { mode: 'my', hj: hj.filter(Boolean).length ? 1 : 0, b: NM.my.b ? 1 : 0 }); render(); window.scrollTo(0, 0); break;
+      NM.my = { full: f, hj: hj, b: nmDateVal(), done: 1 }; NM.seen = 1; nmSave(); track('name_finish', { mode: 'my', hj: hj.filter(Boolean).length ? 1 : 0, b: NM.my.b ? 1 : 0 }); render(); window.scrollTo(0, 0); break;
     case 'pair':
       var a = v('nmPa'), b = v('nmPb'); if (!nmSplit(a) || !nmSplit(b)) { nmErr('두 사람 이름을 한글로 2~5글자씩 넣어 주세요.'); break; }
       NM.pair = { a: a.replace(/\s/g, ''), b: b.replace(/\s/g, ''), done: 1 }; NM.seen = 1; nmSave(); track('name_finish', { mode: 'pair' }); render(); window.scrollTo(0, 0); break;
@@ -15232,9 +15247,9 @@ function nmClick(el, d) {
       var P = NM.pair, R = nmPairCalc(nmSplit(P.a), nmSplit(P.b)); track('name_share', { mode: 'pair' });
       shareTextOut('우리 이름 궁합은 \'' + NAME_DATA.pair[R.rel][0] + '\'래! 너랑 나는 어떤 사이일까? #MyMyMe 이름궁합', 'name', url); break;
     case 'make':
-      var kind = NM.kind === 'baby' ? 'baby' : 'nick', g = (document.querySelector('input[name=nmG]:checked') || {}).value || 'any', bb = v('nmB'), sur = v('nmSur').replace(/\s/g, '');
+      var kind = NM.kind === 'baby' ? 'baby' : 'nick', g = (document.querySelector('input[name=nmG]:checked') || {}).value || 'any', bb = nmDateVal(), sur = v('nmSur').replace(/\s/g, '');
       if (kind === 'baby' && !/^[가-힣]{1,2}$/.test(sur)) { nmErr('성을 한글로 넣어 주세요.'); break; }
-      if (!nmSaju(bb)) { nmErr('생년월일을 넣어 주세요.'); break; }
+      if (!nmSaju(bb)) { nmErr('생년월일을 년·월·일 모두 골라 주세요.'); break; }
       NM.mk = NM.mk || {}; NM.mk[kind] = { sur: sur, g: g, b: bb, done: 1 }; NM.seen = 1; nmSave(); track('name_finish', { mode: kind }); render(); window.scrollTo(0, 0); break;
     case 'buy': var key = NM.kind === 'baby' ? 'babyx' : 'nickx'; buy(key, key, function () { closeModal(); render(); }); break;
     case 'share': track('name_share', { mode: 'link' }); var RR = nmRead(NM.my.full, NM.my.hj, NM.my.b); shareTextOut('내 이름 키워드는 ' + RR.kws.map(function (k) { return '#' + k; }).join(' ') + '! 네 이름엔 어떤 뜻이 숨어 있을까? #MyMyMe 이름풀이', 'name', url); break;
