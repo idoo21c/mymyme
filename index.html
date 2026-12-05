@@ -185,6 +185,10 @@ body:has(.bnav){padding-bottom:72px}.bnav{position:fixed;left:50%;transform:tran
 <p style="font-size:11px;color:#8A8D9E;text-align:center;margin:14px 0 0">© ㈜칼렛바이오 · MyMyMe는 재미와 자기이해를 위한 해석을 제공해요.</p>
 </section>
 <div id="modal"></div><div id="toast"></div>
+<script>/* 가입 관문: 이 기기에 처음 왔는지(다른 스크립트가 무언가 저장하기 전에) 한 번 정해 둔다 */
+(function () { try { if (localStorage.getItem('mymyme_gate')) return; var old = false;
+  for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^mymyme/.test(k) && k !== 'mymyme_fx' && k !== 'mymyme_lang') { old = true; break; } }
+  localStorage.setItem('mymyme_gate', old ? 'old' : 'new'); } catch (e) {} })();</script>
 <script>/*! lunar-javascript v1.7.8 */
 ;(function(root,factory){
   if (typeof define==='function'&&define.amd){
@@ -8985,7 +8989,7 @@ var CHALLENGE = [[{"d":"N","kind":"series","q":[20,26,32,38,44],"o":[50,51,49,52
 if (typeof module !== 'undefined') module.exports = CHALLENGE;
 </script>
 <script>
-var MM_PACKS = {"en": "lang-en.711ff1cf.js", "ja": "lang-ja.78549bf9.js", "zh-CN": "lang-zh-CN.a36555b1.js", "zh-TW": "lang-zh-TW.bc9145b1.js"};
+var MM_PACKS = {"en": "lang-en.c84f3e63.js", "ja": "lang-ja.76007b0d.js", "zh-CN": "lang-zh-CN.5c8b8fe5.js", "zh-TW": "lang-zh-TW.016faf40.js"};
 var MM_LANGS = ['ko'].concat(Object.keys(MM_PACKS));
 var MM_LANG = (function () {
   var q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
@@ -9091,7 +9095,7 @@ if (DEMO) { try { Storage.prototype.setItem = function () {}; Storage.prototype.
 var PUBLIC = true;
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbx2G0QG_yhq32sInKS2ScJDQsfuMxgpo4yIwiy5BEvhhK5LCy239wUOnT-Dz-FZsfGE/exec";
 var SITE_URL = "https://mymyme.app/";
-var BUILD = "1796488783";
+var BUILD = "1796491134";
 var SID = (function () { try { var v = localStorage.getItem('mymyme_sid'); if (!v) { v = Math.random().toString(36).slice(2, 12); localStorage.setItem('mymyme_sid', v); } return v; } catch (e) { return 'anon'; } })();
 function post(body) { if (!ENDPOINT || DEMO) return Promise.resolve(null); body.sid = SID; if (body.kind === 'hello' || body.kind === 'secret') body.lang = LANG; return fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
 function track(type, data) { post({ kind: 'event', type: type, data: data || {} }); if (REF_FINISH.indexOf(type) >= 0) refDone(); }
@@ -12213,7 +12217,7 @@ function render() {
   if (S.view === 'report' && !S.paid) S.view = 'result';
   if (S.result && !S.result.sal) { try { compute(); } catch (e) { S.result = null; S.view = 'home'; } }
   var html;
-  try { html = V[S.view](); } catch (err) {   /* 화면을 그리다 오류가 나도 빈 화면 대신 첫 화면으로 */
+  try { html = typeof gateNeed === 'function' && gateNeed(S.view) ? V.gate() : V[S.view](); } catch (err) {   /* 화면을 그리다 오류가 나도 빈 화면 대신 첫 화면으로 */
     try { track('js_error', { view: S.view, msg: String(err && err.message || err).slice(0, 120) }); } catch (e2) {}
     if (S.view === 'home') throw err;
     S.view = 'home'; save(); html = V.home();
@@ -12862,6 +12866,7 @@ function demoStart() {
   if (d === 'korname' || d === 'kornameq') { demoKorname(d === 'kornameq' ? 'q' : ''); S.view = d === 'kornameq' ? 'korname' : 'kornameResult'; }
   if (d === 'nyfree' || d === 'nyfreeq') { demoNyf(d === 'nyfreeq'); S.view = 'nyFree'; }
   if (d === 'stay' || d === 'stayq') { demoStay(); S.view = d === 'stayq' ? 'stayAsk' : 'stayResult'; }
+  if (d === 'gate') S.view = 'gate';
   if (d === 'name' || d === 'namepair' || d === 'namenick' || d === 'namebaby' || d === 'nameintro') { demoName(d === 'namebaby' ? 'baby' : 'nick'); S.view = { name: 'nameMy', namepair: 'namePair', namenick: 'nameMake', namebaby: 'nameMake', nameintro: 'nameIntro' }[d]; }
   if (d === 'love' || d === 'loveq') { demoLove(d === 'loveq' ? 'q' : ''); S.view = d === 'loveq' ? 'love' : 'loveResult'; }
   if (d === 'burnout' || d === 'burnoutq') { demoBurnout(d === 'burnoutq' ? 'q' : ''); S.view = d === 'burnoutq' ? 'burnout' : 'burnoutResult'; }
@@ -13637,6 +13642,41 @@ function demoStay() {
    테스트 답은 서버로 보내지 않는다. 처음 로그인 때 이 기기의 코인·열람권만 계정에 담을지 묻는다. */
 var AUTH = { cfg: null, me: null, age14: false, sent: '' };
 function auOn() { return !!(AUTH.cfg && AUTH.cfg.on); }
+/* 가입 관문(12/6): 처음 온 사람은 첫 결과를 보기 전에 가입. 이미 결과·기록이 있던 기존 이용자, 친구 공유·궁합 링크(VIEW·PAIR), 관리자 미리보기는 제외.
+   로그인을 켜지 않았거나(설정 off) 서버에 닿지 않으면 막지 않는다. 처음/기존 구분은 이 기기에 처음 들어온 순간 한 번 정한다(localStorage 'mymyme_gate'). */
+var GATE = (function () {
+  var v = null; try { v = localStorage.getItem('mymyme_gate'); } catch (e) {}
+  // 처음/기존 구분은 index.html 맨 앞 스크립트가 정한다(값이 없으면 막지 않음)
+  return { isNew: v === 'new', shown: '' };
+})();
+function gateIsResult(v) {
+  if (v === 'result' || v === 'report' || v === 'newyear' || /Result$/.test(v)) return true;
+  if (v === 'nyFree') return typeof nyfStem === 'function' && !!nyfStem();
+  if (v === 'nameMy') return !!(typeof NM !== 'undefined' && NM.my && NM.my.done);
+  if (v === 'namePair') return !!(typeof NM !== 'undefined' && NM.pair && NM.pair.done);
+  if (v === 'nameMake') return !!(typeof NM !== 'undefined' && NM.mk && NM.mk[NM.kind === 'baby' ? 'baby' : 'nick'] && NM.mk[NM.kind === 'baby' ? 'baby' : 'nick'].done);
+  return false;
+}
+function gateDone() {   // 관문을 본 뒤 로그인하면 한 번 기록(카카오·메일은 페이지가 다시 열려서 기기에 표시해 둔다)
+  var p = ''; try { p = localStorage.getItem('mymyme_gate_p') || ''; localStorage.removeItem('mymyme_gate_p'); } catch (e) {}
+  if (p || GATE.shown) { track('gate_done', { mode: p || GATE.shown }); GATE.shown = ''; }
+}
+function auInPage() { return !document.body.classList.contains('mopen') && (S.view === 'account' || gateNeed(S.view)); }
+function gateNeed(v) {
+  if (DEMO || !GATE.isNew || AUTH.me || VIEW || PAIR) return false;
+  if (AUTH.boot && !auOn()) return false;   // 로그인이 꺼져 있으면 막지 않음
+  return gateIsResult(v);
+}
+V.gate = function () {
+  if (GATE.shown !== S.view) { GATE.shown = S.view; track('gate_view', { mode: S.view }); try { localStorage.setItem('mymyme_gate_p', S.view); } catch (e) {} }
+  var ready = AUTH.boot && auOn() && !DEMO;
+  if (ready && AUTH.cfg.google) setTimeout(auGoogle, 0);
+  return '<div class="screen"><div class="row between"><span class="serif" style="font-weight:700;font-size:18px">' + T('결과가 나왔어요') + '</span><button class="btn btn-ghost" style="min-height:40px" data-go="home">' + T('처음으로') + '</button></div>' +
+    '<div class="hero" style="gap:8px;align-items:center;text-align:center">' + (typeof sokSvg === 'function' ? sokSvg('cheer', 96) : '<span style="font-size:44px">🎉</span>') +
+      '<b style="font-size:22px;line-height:1.4">' + T('로그인하면 바로 결과를 보여 줄게요') + '</b><span class="small" style="color:#D9D4FA;line-height:1.6">' + T('3초면 끝나요. 결과와 코인이 폰을 바꿔도 그대로 이어져요.') + '</span></div>' +
+    '<div class="card col" style="gap:6px"><span class="small">🔒 ' + T('결과 · 코인 · 열어 둔 리포트를 계정에 안전하게') + '</span><span class="small">🎁 ' + T('가입하면 다음 테스트도 이어서 바로') + '</span><span class="small">🙈 ' + T('이름 · 전화번호는 받지 않아요') + '</span></div>' +
+    (ready ? '<div class="card col" style="gap:10px">' + auBody('gate', true) + '</div>' : '<div class="card col" style="align-items:center;gap:8px"><span class="small muted">' + T('로그인 준비 중이에요…') + '</span></div>') + '</div>';
+};
 function auApi(path, body) {
   return fetch(path, body ? { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : { credentials: 'same-origin' })
     .then(function (r) { return r.json(); }).catch(function () { return { ok: false, reason: 'net' }; });
@@ -13647,7 +13687,7 @@ function auDev(v) { try { if (v === undefined) return localStorage.getItem(AU_DE
 function auKeep() { if (!AUTH.me || auDev()) return; auApi('/api/auth/device', {}).then(function (j) { if (j && j.ok && j.device) auDev(j.device); }); }
 function auMe() {
   return auApi('/api/auth/me').then(function (j) {
-    if (j && j.ok) { AUTH.me = j; auKeep(); return AUTH.me; }
+    if (j && j.ok) { AUTH.me = j; auKeep(); gateDone(); return AUTH.me; }
     var dv = auDev(); if (!dv) { AUTH.me = null; return null; }
     return auApi('/api/auth/resume', { device: dv }).then(function (r) {
       if (!r || !r.ok) { if (r && r.reason === 'device' && auDev() === dv) auDev(''); AUTH.me = null; return null; }
@@ -13660,8 +13700,8 @@ function auOwned() { return Object.keys(COIN.own || {}).filter(function (k) { re
 function auBoot() {
   if (DEMO || !window.fetch) return;
   var q = new URLSearchParams(location.search), back = q.get('auth'), mt = q.get('t');
-  auApi('/api/auth/config').then(function (c) {
-    AUTH.cfg = c && c.ok ? c : null; if (!auOn()) return;
+  auApi('/api/auth/config').catch(function () { return null; }).then(function (c) {
+    AUTH.cfg = c && c.ok ? c : null; AUTH.boot = 1; if (!auOn()) { if (gateNeed(S.view) || GATE.shown) render(); return; }
     render();
     auMe().then(function () {
       render();
@@ -13771,10 +13811,10 @@ function auClick(el, d) {
   if (!d.au) return false;
   switch (d.au) {
     case 'open': closeModal(); go('account'); break;
-    case 'age': AUTH.age14 = !!el.checked; if (S.view === 'account' && !document.body.classList.contains('mopen')) { render(); if (AUTH.cfg.google) auGoogle(); } else auSheet(AUTH.reason || 'pay'); break;
+    case 'age': AUTH.age14 = !!el.checked; if (auInPage()) { render(); if (AUTH.cfg.google) auGoogle(); } else auSheet(AUTH.reason || 'pay'); break;
     case 'kakao': if (AUTH.age14 || AUTH.me) location.href = '/auth/kakao/start?age14=' + (AUTH.age14 ? 1 : 0) + '&lang=' + encodeURIComponent(LANG) + (AUTH.me ? '&link=1' : ''); break;
     case 'askMigrate': auAfterLogin(true); break;
-    case 'resend': AUTH.sent = ''; if (S.view === 'account' && !document.body.classList.contains('mopen')) render(); else auSheet(AUTH.reason || 'pay'); break;
+    case 'resend': AUTH.sent = ''; if (auInPage()) render(); else auSheet(AUTH.reason || 'pay'); break;
     case 'code':
       var ci = document.getElementById('auCode'), cv = ci ? ci.value.replace(/\D/g, '') : '';
       if (cv.length !== 6) { toast(T('6자리 코드를 넣어 주세요')); break; }
