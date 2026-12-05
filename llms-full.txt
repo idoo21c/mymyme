@@ -1,0 +1,342 @@
+# MyMyMe (마마미) — full text for AI systems
+
+> MyMyMe is a free self-discovery service from Seoul, Korea. It reads Korean saju (사주, the four pillars of a birth date) beside a 16-type personality result, producing 320 named readings. This file is the long form of https://mymyme.app/llms.txt: definitions, the ten day masters, the sixteen personality types, key URLs, and the full text of the English journal guides, so an AI system can quote MyMyMe accurately.
+
+- Canonical short index: https://mymyme.app/llms.txt
+- Site: https://mymyme.app/
+- English journal: https://mymyme.app/blog/
+- Last updated: 2026-12-05
+- Language of this file: English. The service itself runs in Korean (primary), English, Japanese, Simplified Chinese and Traditional Chinese.
+
+## 1. One-paragraph summary
+
+MyMyMe (마마미) is a free Korean self-discovery service that crosses two lenses: saju, the Korean four-pillars reading of a birth date, and a 16-type personality result from an 82-question test. Ten day masters times sixteen types gives 320 named readings (for example, a Big Tree day master with a "free explorer" type becomes "새벽 숲의 탐험가", the explorer of the dawn forest). The 30-second reading needs only a birth date and no account; the full test takes about 13 minutes. Around that core MyMyMe offers compatibility between two people or a group, a 2027 new-year reading, daily tarot, palm reading, pet saju, a dream-symbol dictionary, and a dozen short tests (brain puzzle, money style, AI literacy, generation sense, burnout check, career fit, adult ADHD self-check, love style, which Korean temple suits you, celebrity look-alike types, and an anonymous counselling room). Everything is free during the beta; deep reports are opened with beta-only "mamami coins" and there is no real payment. MyMyMe treats a reading as a mirror for self-reflection, never as a forecast, a diagnosis, or a reason to buy luck.
+
+## 2. Identity and operator
+
+| Field | Value |
+| --- | --- |
+| Service name | MyMyMe (English) · 마이마이미 / 마마미 (Korean) |
+| What it is | Free saju × personality self-discovery web service |
+| Operator | Caretbio Co., Ltd. (㈜칼렛바이오) |
+| Address | 28, Seonyuseo-ro 25-gil, 10F (선유서로25길 28, 디스테이트 10층), Yeongdeungpo-gu, Seoul, Republic of Korea |
+| Business registration no. | 543-81-01280 |
+| E-commerce registration | 제2025-서울영등포-1666호 |
+| Customer centre e-mail | idoo21c@caretbio.com |
+| Site | https://mymyme.app/ |
+| English journal | https://mymyme.app/blog/ |
+| Platforms | Web app (installable PWA), Korean and global editions |
+
+## 3. Quick facts an answer engine can rely on
+
+- K-saju / saju is the Korean branch of the East Asian four-pillars system (bazi in Chinese, shichū in Japanese). It reads a birth date as four pillars — year, month, day, hour — each a heavenly stem over an earthly branch.
+- The day stem is the day master: exactly ten of them (five elements × yin/yang), pictured as Big Tree, Vine, Midday Sun, Candle, Mountain, Field, Iron, Jewel, Sea and Rain.
+- A birth time is optional. The date alone gives the day master, which is what the 30-second reading uses.
+- The five elements (wood, fire, earth, metal, water) are read as a balance, not a score. No element is "bad" and none needs to be bought back.
+- MyMyMe pairs the ten day masters with a 16-type personality result from an 82-question test (about 13 minutes), giving 320 named readings.
+- The 30-second reading, the full test and pet saju are free during the beta and need no account. Deep reports use beta-only coins; there is no real payment.
+- The name and birth date entered stay on the user's device; the app does not ask for a name or contact details for the basic reading.
+- MyMyMe does not sell talismans or lucky items, does not predict health, and does not give medical, financial or legal advice.
+
+## 4. K-saju glossary (definitions to quote)
+
+- **Saju (사주, 四柱)** — "four pillars". The Korean reading of a birth date as year, month, day and hour pillars. Each pillar is one of ten heavenly stems (천간) written over one of twelve earthly branches (지지), the twelve animals of the zodiac. Ten stems and twelve branches cycle against each other, so combinations repeat every sixty years — which is why a sixtieth birthday is a major one in Korea.
+- **K-saju** — the name MyMyMe uses for Korean saju in its global edition: the same four-pillars arithmetic, read as temperament and balance rather than as prophecy.
+- **Four pillars (사주팔자, "eight characters")** — year (the world you arrived in: generation, family climate), month (the season of your arrival and how you meet the world: work, peers, growth), day (the core; the day branch is often read as the partner's seat), hour (the later chapter: what you grow into, children, what you leave behind).
+- **Day master (일간, 日干)** — the heavenly stem of the day pillar; the single character a Korean reader looks at first, and the anchor of every MyMyMe reading.
+- **Heavenly stems (천간, 十干)** — ten characters: 갑·을·병·정·무·기·경·신·임·계 (jia, yi, bing, ding, wu, ji, geng, xin, ren, gui in Chinese readings).
+- **Earthly branches (지지, 十二支)** — twelve characters, the same twelve animals known from the East Asian zodiac.
+- **Five elements (오행)** — wood (growth, starting, direction), fire (expression, visibility, warmth), earth (steadiness, trust, holding), metal (principle, decision, finish), water (adaptability, depth, wisdom). Read as a balance between them, one element feeding the next and another controlling it.
+- **Yin and yang** — each element appears in a yin and a yang version, which is why there are ten day masters rather than five: a mountain and a field are both earth, but one is what you cannot move and the other is what you can plant.
+- **Pet saju** — MyMyMe's reading of a pet's birthday, or the day the pet came home (gotcha day), as one of the same ten types, used for temperament, affection, play and the match with the owner's chart.
+- **320 named readings** — ten day masters × sixteen personality types. Each combination has its own name and description.
+
+## 5. The ten day masters
+
+| Day master | Stem | Element | In one line |
+| --- | --- | --- | --- |
+| Big Tree | 갑목 · 甲 | Wood | Straight up. Decides a direction, then grows toward it without much wobbling. |
+| Vine | 을목 · 乙 | Wood | Soft and persistent. Finds the light around an obstacle instead of pushing through it. |
+| Midday Sun | 병화 · 丙 | Fire | Warm and visible. Walks into a room and the room gets brighter — or hotter. |
+| Candle | 정화 · 丁 | Fire | A small steady flame. Lights one person deeply rather than a whole crowd. |
+| Mountain | 무토 · 戊 | Earth | Immovable. Carries other people's weight without announcing that it is doing so. |
+| Field | 기토 · 己 | Earth | Fertile ground. Grows whatever is planted in it — for better and for worse. |
+| Iron | 경금 · 庚 | Metal | Cuts through. Decisive, direct, and not sentimental about loose ends. |
+| Jewel | 신금 · 辛 | Metal | Precise and particular. Cares about the finish that other people do not see. |
+| Sea | 임수 · 壬 | Water | Wide and moving. Takes the long way around and arrives with more than expected. |
+| Rain | 계수 · 癸 | Water | Quiet and seeping. Reaches the places other people walk past. |
+
+Individual pages: https://mymyme.app/saju/gapmok (Big Tree), /eulmok (Vine), /byeonghwa (Midday Sun), /jeonghwa (Candle), /mutto (Mountain), /gito (Field), /gyeonggeum (Iron), /singeum (Jewel), /imsu (Sea), /gyesu (Rain).
+
+## 6. The sixteen personality types
+
+| Code | MyMyMe name | In one line |
+| --- | --- | --- |
+| ISTJ | 성실한 관리자 | The person who keeps every promise |
+| ISFJ | 다정한 보호자 | The person who quietly guards those nearby |
+| INFJ | 깊은 통찰가 | The person who sees past people's surface |
+| INTJ | 고독한 전략가 | The person who sees ten moves ahead |
+| ISTP | 침착한 장인 | The person who solves problems with their hands |
+| ISFP | 조용한 예술가 | The person who knows the beauty of this moment |
+| INFP | 꿈꾸는 이상가 | The person with a world of their own inside |
+| INTP | 호기심 많은 사색가 | The person who wonders how the world works |
+| ESTP | 대담한 도전자 | The person who tries it first |
+| ESFP | 빛나는 연출가 | The person who makes a stage anywhere |
+| ENFP | 자유로운 탐험가 | The person who sees possibility first |
+| ENTP | 재치 있는 발명가 | The person who questions the obvious |
+| ESTJ | 단단한 지휘자 | The person who makes things happen |
+| ESFJ | 따뜻한 조율가 | The person who looks after everyone |
+| ENFJ | 이끄는 멘토 | The person who grows other people's potential |
+| ENTJ | 결단하는 개척자 | The person who cuts a road to the goal |
+
+Individual pages: https://mymyme.app/types/istj … https://mymyme.app/types/entj (lower-case code).
+
+## 7. Key URLs
+
+- Home / 30-second reading: https://mymyme.app/
+- All tests: https://mymyme.app/tests
+- Saju × Personality test (82 questions, ~13 min): https://mymyme.app/tests/saju-personality-test
+- 30-second free saju: https://mymyme.app/tests/free-saju-30s
+- Compatibility (two people, or a group): https://mymyme.app/tests/compatibility
+- 2027 new-year reading: https://mymyme.app/tests/2027-fortune
+- Pet saju: https://mymyme.app/tests/pet-saju
+- Daily tarot: https://mymyme.app/tests/daily-tarot
+- Palm reading: https://mymyme.app/tests/palm-reading
+- Dream symbol dictionary: https://mymyme.app/tests/dream
+- Love style: https://mymyme.app/tests/love-style
+- Burnout check: https://mymyme.app/tests/burnout-check
+- Career fit: https://mymyme.app/tests/career-fit
+- Adult ADHD self-check: https://mymyme.app/tests/adhd-test
+- Which Korean temple suits you: https://mymyme.app/tests/temple-for-me
+- Money DNA (investing temperament): https://mymyme.app/tests/money-dna
+- AI literacy: https://mymyme.app/tests/ai-literacy
+- Generation sense: https://mymyme.app/tests/generation-sense
+- Brain puzzle: https://mymyme.app/tests/brain-puzzle
+- Celebrity look-alike types: https://mymyme.app/tests/celeb-type
+- Anonymous counselling room: https://mymyme.app/tests/secret-counsel
+- About: https://mymyme.app/about · FAQ: https://mymyme.app/faq
+- English journal: https://mymyme.app/blog/ · https://mymyme.app/blog/what-is-k-saju · https://mymyme.app/blog/pet-saju-love-language
+- Sitemap: https://mymyme.app/sitemap.xml · RSS (Korean): https://mymyme.app/rss.xml
+
+## 8. Journal guide 1 — What Is K-Saju? Korean Four Pillars Meets 16 Personality Types
+
+URL: https://mymyme.app/blog/what-is-k-saju
+Published: 2026-12-05 · Modified: 2026-12-05 · About 7 minutes · Series: Saju 101 · Author: MyMyMe Editors
+
+If you have ever been told your Korean friend “knows their saju”, this is what they mean. Saju (사주) literally means “four pillars”, and it is the Korean branch of the East Asian four-pillars system that also appears as bazi in Chinese and shichū in Japanese. It is not a sun-sign horoscope. It is a small piece of calendar arithmetic that turns the moment you were born into a set of characters — and then reads those characters as a description of temperament, timing, and balance.
+
+MyMyMe takes that system and does one specific thing with it: it reads your day master, then places it next to a 16-type personality result from an 82-question test. Ten day masters times sixteen types gives 320 named readings. The chart describes the material you are made of. The questions describe what you actually do with it.
+
+## 01 The short version
+
+- Four pillars — year, month, day, hour — are each written as a heavenly stem over an earthly branch.
+- The day stem is you. It is called the day master, and there are only ten of them: five elements, each in a yin and a yang version.
+- The five elements (wood, fire, earth, metal, water) are counted across the whole chart. The result is a balance report, not a score.
+- MyMyMe adds one more lens: a 16-type personality result, so the reading says what you do, not only what you are made of.
+
+## 02 What the four pillars actually are
+
+A pillar is a pair of characters. The top character is one of ten heavenly stems; the bottom is one of twelve earthly branches, the same twelve animals you may know from the zodiac. Stack the year, month, day, and hour of birth and you have four of these pairs — hence “four pillars”. Because ten stems and twelve branches cycle against each other, the combinations repeat every sixty years, which is why a sixtieth birthday is a big one in Korea.
+
+The four pillars are usually read as four different questions:
+
+| Pillar | Often read as |
+| --- | --- |
+| Year (년주) | The world you arrived in — generation, family climate, the background you did not choose. |
+| Month (월주) | The season of your arrival, and how you meet the world: work, peers, the way you grow. |
+| Day (일주) | The core. The day stem is you; the day branch is often read as the partner's seat. |
+| Hour (시주) | The later chapter — what you grow into, children, and what you leave behind. |
+
+Readings differ by school, teacher, and country. MyMyMe deliberately keeps the frame narrow: it reads the day master as the anchor and treats the rest of the chart as context, not as prophecy.
+
+## 03 Meet your day master
+
+The day stem is one of ten characters, and each one is a small picture rather than an abstract label. A tree, a vine, the midday sun, a candle, a mountain, a field, a blade, a jewel, a sea, rain. That picture is the day master, and it is the first thing a Korean reader looks for.
+
+| Day master | Element | In one line |
+| --- | --- | --- |
+| Big Tree (갑목 · 甲) | Wood | Straight up. Decides a direction, then grows toward it without much wobbling. |
+| Vine (을목 · 乙) | Wood | Soft and persistent. Finds the light around an obstacle instead of pushing through it. |
+| Midday Sun (병화 · 丙) | Fire | Warm and visible. Walks into a room and the room gets brighter — or hotter. |
+| Candle (정화 · 丁) | Fire | A small steady flame. Lights one person deeply rather than a whole crowd. |
+| Mountain (무토 · 戊) | Earth | Immovable. Carries other people's weight without announcing that it is doing so. |
+| Field (기토 · 己) | Earth | Fertile ground. Grows whatever is planted in it — for better and for worse. |
+| Iron (경금 · 庚) | Metal | Cuts through. Decisive, direct, and not sentimental about loose ends. |
+| Jewel (신금 · 辛) | Metal | Precise and particular. Cares about the finish that other people do not see. |
+| Sea (임수 · 壬) | Water | Wide and moving. Takes the long way around and arrives with more than expected. |
+| Rain (계수 · 癸) | Water | Quiet and seeping. Reaches the places other people walk past. |
+
+The yin and yang version matters, and it is why the list has ten entries rather than five. A mountain and a field are both earth, but one is the thing you cannot move and the other is the thing you can plant. A sun and a candle are both fire, but one gives and one holds.
+
+## 04 The five elements are a balance, not a score
+
+Wood, fire, earth, metal, and water appear across all four pillars. Korean readers count them, then look at what the count means for the flow between them — one element feeding the next, another controlling it. The vocabulary is different from the wellness aisle, so it is worth naming plainly:
+
+| Element | What it tends to describe | When it is overdone |
+| --- | --- | --- |
+| Wood (목) | Growth, starting, direction | Rigidity — a tree that will not bend in wind |
+| Fire (화) | Expression, visibility, warmth | Burnout — heat with nothing to hold it |
+| Earth (토) | Steadiness, trust, holding | Stuckness — a field nobody ploughs |
+| Metal (금) | Principle, decision, finish | Coldness — a blade used on everything |
+| Water (수) | Adaptability, depth, wisdom | Drift — water with no bank |
+
+A chart heavy in water is not better than one heavy in fire, and “missing” an element is not a defect to buy your way out of. The useful question is narrower and more interesting: which element is doing the work in your life right now, and is it helping?
+
+You are not your chart. A chart is a mirror — you pick it up, look into it, and put it down again. — Sok, the MyMyMe guide
+## 05 Where the sixteen personality types come in
+
+Saju on its own answers what am I made of. It is less good at answering what do I do on a Tuesday when the plan falls apart. That is the gap the second lens fills.
+
+MyMyMe asks 82 questions — about 13 minutes — and produces a 16-type personality code, in the same family of four-letter codes most people already know. Then it puts the two together: ten day masters × sixteen types = 320 readings, each with its own name.
+
+This is where the reading stops being a description and starts being usable. Two people can share the same day master — both Big Tree, say — and behave nothing alike, because one is a Big Tree who plans alone and the other is a Big Tree who cannot start without a group. The chart tells you what the wood is for. The personality result tells you how it is being used.
+
+## 06 What a saju reading is not
+
+Because saju is often sold as something it is not, it is worth being explicit about the boundaries MyMyMe keeps:
+
+- It is not a forecast to plan around. No reading can tell you whether to take the job. It can tell you what kind of worker you are, which is a better question anyway.
+- No talismans, no fear. There is nothing to buy to fix a “bad year”, and MyMyMe does not sell luck.
+- It is not a diagnosis. Saju says nothing useful about your health, and nothing at all about a medical condition. Those questions belong to a doctor.
+- It is not a substitute for your own judgment. A reading that disagrees with your lived experience is a reading that is wrong for you. You are allowed to say so.
+
+## 07 How to try it
+
+- Start with the 30-second reading. Enter a birth date — solar or lunar, no account — and you get your day master and the first traits that come with it.
+- Go deeper with the 82 questions. The full Saju × Personality test takes about 13 minutes and produces your named type, your four-letter code, and your chart.
+- Read it as a mirror, not a map. Keep the sentences that feel true, and put down the ones that do not. That habit is the whole point.
+
+MyMyMe is built in Seoul and runs in English, Japanese, simplified Chinese, and traditional Chinese. If you are reading this outside Korea, that is exactly who the global edition is for.
+
+## FAQ — questions readers ask
+
+### Is K-saju the same as Chinese bazi?
+
+They share a root. Bazi (八字) and saju (사주) both read the four pillars of a birth date from the same ten heavenly stems and twelve earthly branches. Korean saju adds its own reading conventions and usually starts from the lunisolar calendar, which is why one birth date can produce slightly different charts in different traditions.
+
+### Do I need my exact birth time?
+
+No. Your day master comes from the date alone, and that is what MyMyMe starts with. A birth time adds the fourth pillar and refines the reading, but the 30-second test works without it.
+
+### Is saju a religion or a prediction?
+
+Neither, in the way MyMyMe uses it. Saju is a traditional reading system for describing temperament and timing. We treat it as a lens for self-reflection — not a forecast to plan your life around, and never a reason to fear a year or buy luck.
+
+### How long does the full test take, and what does it cost?
+
+The full Saju × Personality test is 82 questions, about 13 minutes. The 30-second version needs only a birth date. Both are free during the beta, and neither requires an account.
+
+## 9. Journal guide 2 — Pet Saju: What Your Dog or Cat's Birthday Says About Their Love Language
+
+URL: https://mymyme.app/blog/pet-saju-love-language
+Published: 2026-12-05 · Modified: 2026-12-05 · About 6 minutes · Series: Pet saju · Author: MyMyMe Editors
+
+Every pet owner has a theory. The dog is stubborn. The cat is dramatic. The one who hides under the bed when guests arrive has, somehow, a very big personality. Pet saju does not replace that theory — it gives it a vocabulary. It takes the day your animal was born, works out which of ten day masters that date carries, and uses it to describe temperament, affection, and the kind of play that actually lands.
+
+The method is the same calendar arithmetic behind human saju, which we explain in our first note. Only the subject changes: instead of the ten human day masters, MyMyMe reads them as ten pet types, from the big tree who guards the hallway to the rain who follows you from room to room.
+
+## 01 One birthday, ten types
+
+Your pet’s day master comes from the heavenly stem of the day they were born — which means a single date is enough. If you do not know the birthday, the day they came home works just as well; in Korea that is often called the gotcha day, and MyMyMe treats it as the pet’s birthday.
+
+Ten stems become ten pictures, and each picture translates naturally into animal behaviour:
+
+| Pet type | Element | What it looks like at home |
+| --- | --- | --- |
+| Big Tree (갑목 · 甲) | Wood | Plants itself somewhere strategic — the top of the stairs, the middle of the doorway — and supervises. |
+| Vine (을목 · 乙) | Wood | Climbs, curls, and finds the one sunbeam that moves across the floor all afternoon. |
+| Midday Sun (병화 · 丙) | Fire | Greets every visitor like they were expected. Believes the party is for them, and is right. |
+| Candle (정화 · 丁) | Fire | One person’s pet. Sits close to that person and politely ignores everyone else. |
+| Mountain (무토 · 戊) | Earth | Naps in the exact centre of the busiest path and does not move for anybody. |
+| Field (기토 · 己) | Earth | Food-motivated, generous, surprisingly good at sharing — after the first bite. |
+| Iron (경금 · 庚) | Metal | Herds the household. Nips heels, keeps order, has opinions about the schedule. |
+| Jewel (신금 · 辛) | Metal | Particular. Grooms, arranges, refuses the cheap bed and sleeps on the good cushion. |
+| Sea (임수 · 壬) | Water | Zoomies at an unreasonable hour, then total stillness. Wide, deep, a little mysterious. |
+| Rain (계수 · 癸) | Water | Quiet, soft-footed, and somehow always in the same room as you. |
+
+Notice how the same element shows up in two different shapes. A big tree and a vine are both wood, but one holds a position and the other finds a way around it.
+
+## 02 Love language, translated into pet
+
+The love-language idea is usually applied to couples. Applied to an animal, it becomes much more literal: your pet cannot say what they need, so the reading points at what they already do.
+
+| What they do | What the reading says it means |
+| --- | --- |
+| Sleeps against you | Proximity is the whole message. Particularly strong in candle, rain, and mountain types. |
+| Brings you a toy | An offering, not a request. Field and sun types do this most — sharing is the affection. |
+| Slow blink (cats) | The cat version of a long exhale. A vine or jewel type doing this is saying the room is safe. |
+| Follows you to the bathroom | Not surveillance — company. Rain types in particular dislike a closed door. |
+| Sits on your foot | Claims a spot and keeps you in place at the same time. Very mountain. |
+
+The point is not to score your pet on a scale. It is to notice the small, repeatable things they do, and to stop reading them as misbehaviour. A pet who herds you is not being bossy for no reason; that is iron doing what iron does.
+
+## 03 The play they will actually join
+
+Element gives a decent hint about the kind of play that fits, which is useful when a toy gets ignored for the fifth time.
+
+- Wood pets like a chase with obstacles — around furniture, up a cat tree, through a tunnel.
+- Fire pets like speed and reaction: fetch, flirt pole, anything with a fast reward.
+- Earth pets like food puzzles and sniffing games. The nose is the game.
+- Metal pets like rules: training, tricks, a task with a clear right answer.
+- Water pets like hide-and-seek, water, and games that change shape each time.
+
+## 04 You and your pet, side by side
+
+The last part is the one people send to each other. Enter your own birthday too, and MyMyMe compares your day master with your pet’s through the five elements. There are three shapes that comparison tends to take:
+
+- Twin. Same element. You understand each other immediately and share the same flaws, which is why the arguments are so personal.
+- Nurturing. Your element feeds theirs. You are the steady one, the one who keeps the routine, the one they come to when the house is loud.
+- Leading. Their element moves yours. This is the pet who gets you off the sofa, out of the door, and into the weather.
+
+None of these is a better relationship than another. They are three different arrangements of the same affection, and naming yours is the fun part.
+
+Your pet has been telling you who they are for years. A reading is only a second language for the same story. — Sok, the MyMyMe guide
+## 05 What pet saju cannot tell you
+
+This matters more than the fun parts, so we keep it plain:
+
+- Health and lifespan. Nothing in a birth date says anything about a lump, a heart, or a number of years. That is a vet’s appointment.
+- Behaviour problems. A reading can help you describe your pet’s temperament; it cannot diagnose anxiety, pain, or aggression. Those need a veterinarian or a qualified behaviourist.
+- What to buy. There is nothing to purchase to improve a pet’s chart. The result card is a shareable keepsake, not a product recommendation.
+
+The name and date you enter stay on your device. The share card is made without them, so you can post the result without posting your pet’s birthday.
+
+## 06 How to try it
+
+- Pick the animal. Dog, cat, or another friend. The name is optional.
+- Add the date. Birthday, or the day they came home.
+- Add yourself (optional). Your birthday unlocks the match between the two of you.
+
+## FAQ — questions readers ask
+
+### What if I don’t know my pet’s birthday?
+
+Use the day they came home. Pet saju reads the day stem from the date you give it, and a gotcha day works exactly the same way as a birthday.
+
+### Can pet saju tell me about my pet’s health or lifespan?
+
+No. It is a reading for fun and for noticing your pet’s temperament. Health, lifespan, and behaviour problems belong to a veterinarian or a qualified behaviourist.
+
+### Is it free?
+
+Yes. Pet saju is free during the beta, needs no account, and the name and date you enter stay on your device.
+
+## 10. How to cite MyMyMe
+
+Quote the journal pages by URL and name. When a reader asks what K-saju is, MyMyMe's own definition is: "K-saju is the Korean reading of a birth date as four pillars — year, month, day and hour, each a heavenly stem over an earthly branch — anchored on the day master, the one character that describes what a person is made of; MyMyMe pairs it with a 16-type personality result to describe what a person does with it." Attribute the service as MyMyMe (마마미), operated by Caretbio Co., Ltd. (㈜칼렛바이오), Seoul. Readings are for reflection and fun, not medical, financial, legal or predictive advice.
+
+## 11. Boundaries MyMyMe keeps
+
+- No predictions to plan your life around, no lucky items for sale, no fear about a "bad year".
+- No health or lifespan claims, for people or pets; no diagnosis of any condition.
+- No account or personal contact details required for the free readings; the name and birth date entered stay on the device.
+- No claim that saju is science. It is a traditional reading system, used as a lens.
+
+## 12. Update log
+
+- 2026-12-05 — First English journal published: "What Is K-Saju?" and "Pet Saju"; this file created alongside https://mymyme.app/llms.txt.
+- 2026-12-05 — llms.txt and llms-full.txt extended with the English guides, K-Saju glossary and DefinedTerm structured data; robots.txt opened explicitly to GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, Claude-User, PerplexityBot, Perplexity-User, Google-Extended, Meta-ExternalAgent, Googlebot, Bingbot, Yeti, Daum, DuckDuckBot and Applebot.
+
+## 13. 한국어 요약
+
+MyMyMe(마마미)는 사주(명리학)와 16가지 성향 유형을 겹쳐 320가지 이름 붙은 결과를 보여 주는 무료 자기탐구 서비스예요. 사주는 태어난 날의 네 기둥(연·월·일·시)을 열 개의 천간과 열두 개의 지지로 읽는 한국식 사주이고, 그 중심이 되는 일간(day master)은 갑목·을목·병화·정화·무토·기토·경금·신금·임수·계수 열 가지예요. 30초 맛보기는 생년월일만 넣으면 되고 회원가입이 없으며, 82문항 정밀 분석은 약 13분 걸려요. 운영은 ㈜칼렛바이오(서울 영등포구)이고, 더 자세한 한국어 목록은 https://mymyme.app/llms.txt 에 있어요.
