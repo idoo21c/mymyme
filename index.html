@@ -8984,7 +8984,7 @@ var CHALLENGE = [[{"d":"N","kind":"series","q":[20,26,32,38,44],"o":[50,51,49,52
 if (typeof module !== 'undefined') module.exports = CHALLENGE;
 </script>
 <script>
-var MM_PACKS = {"en": "lang-en.d4ff288e.js", "ja": "lang-ja.ef1979ba.js", "zh-CN": "lang-zh-CN.e50c2e63.js", "zh-TW": "lang-zh-TW.cd247c45.js"};
+var MM_PACKS = {"en": "lang-en.ef1e503c.js", "ja": "lang-ja.879575bb.js", "zh-CN": "lang-zh-CN.b728051c.js", "zh-TW": "lang-zh-TW.602b9d66.js"};
 var MM_LANGS = ['ko'].concat(Object.keys(MM_PACKS));
 var MM_LANG = (function () {
   var q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
@@ -9090,7 +9090,7 @@ if (DEMO) { try { Storage.prototype.setItem = function () {}; Storage.prototype.
 var PUBLIC = true;
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbx2G0QG_yhq32sInKS2ScJDQsfuMxgpo4yIwiy5BEvhhK5LCy239wUOnT-Dz-FZsfGE/exec";
 var SITE_URL = "https://mymyme.app/";
-var BUILD = "1796456643";
+var BUILD = "1796459138";
 var SID = (function () { try { var v = localStorage.getItem('mymyme_sid'); if (!v) { v = Math.random().toString(36).slice(2, 12); localStorage.setItem('mymyme_sid', v); } return v; } catch (e) { return 'anon'; } })();
 function post(body) { if (!ENDPOINT || DEMO) return Promise.resolve(null); body.sid = SID; if (body.kind === 'hello' || body.kind === 'secret') body.lang = LANG; return fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
 function track(type, data) { post({ kind: 'event', type: type, data: data || {} }); if (REF_FINISH.indexOf(type) >= 0) refDone(); }
@@ -11063,6 +11063,7 @@ function buy(item, key, then) {
     track('coin', { op: 'short', item: item, amt: price, bal: COIN.bal });
     openModal('<div class="row between"><h2>' + T('코인이 부족해요') + '</h2><button class="btn btn-ghost" data-act="closeModal">' + T('닫기') + '</button></div>' +
       '<div class="card col" style="gap:8px;align-items:center;text-align:center"><span style="font-size:34px">🪙</span><b>' + esc(itemName(item)) + ' · ' + price + T('코인') + '</b><span class="small muted">' + T('지금 가진 코인') + ' ' + COIN.bal + '</span></div>' +
+      (typeof payShortCta === 'function' ? payShortCta(item, key) : '') +
       ((COIN.coupons || 0) > 0 ? '<button class="btn btn-pri" data-act="couponUse">🎟️ ' + T('충전 쿠폰 쓰고 20코인 채우기') + ' (' + COIN.coupons + T('장') + ')</button>' : '') +
       (homeNew() ? earnCard() : '') +
       '<div class="card col" style="gap:6px;border:1.5px solid var(--acc);background:#F6F5FE"><b class="small">🎟️ ' + T('친구 초대하고 충전 쿠폰 받기') + '</b><span class="xs" style="color:#33364F">' + T('내 초대 링크로 들어온 친구가 테스트를 하나 끝내면 쿠폰 1장! 쿠폰 1장 = +' + COUPON_FILL + '코인이에요.') + '</span><button class="btn ' + ((COIN.coupons || 0) > 0 ? 'btn-sec' : 'btn-pri') + '" data-act="invite">' + T('친구 초대하기') + '</button></div>' +
@@ -11165,10 +11166,12 @@ function walletModal() {
   var row = function (k, desc, act) { return '<div class="row between" style="gap:10px;padding:10px 0;border-top:1px solid var(--line)"><span class="col" style="flex:1;gap:2px"><b class="small">' + esc(itemName(k)) + '</b><span class="xs muted">' + desc + '</span></span>' + (act ? act : '') + '<b class="small" style="flex:none">' + COIN_ICON + ' ' + PRICE[k] + '</b></div>'; };
   openModal('<div class="row between"><h2>' + T('마마미코인') + '</h2><button class="btn btn-ghost" data-act="closeModal">' + T('닫기') + '</button></div>' +
     '<div class="hero" style="align-items:center;text-align:center;gap:4px"><span class="small" style="color:#C9C7E8">' + T('내 코인') + '</span><span class="serif" style="font-size:46px;font-weight:700;line-height:1.1">' + COIN_ICON + ' ' + COIN.bal + '</span></div>' +
+    (typeof payWalletTop === 'function' ? payWalletTop() : '') +
     (typeof accountCard === 'function' ? accountCard() : '') + inviteCard() + earnCard() +
     '<div class="card col" style="gap:0;padding:6px 16px"><b class="small" style="padding:8px 0">' + T('코인으로 열 수 있는 것') + '</b>' +
     (homeNew() ? walletRows(row) : walletLegacy(row)) +
     row('consult', homeNew() ? '<span class="xs" style="font-weight:700;color:var(--acc-d)">자동 차감</span> · 고민 상담은 3회까지 무료, 4회차부터 보낼 때 3코인이 빠져요 (버튼 없이 상담 화면에서 사용)' : T('무료 3회 이후 1회당'), '') + '</div>' +
+    (typeof payHistoryCard === 'function' ? payHistoryCard() : '') +
     (COIN.log.length ? '<div class="card col" style="gap:0;padding:6px 16px"><b class="small" style="padding:8px 0">' + T('사용 내역') + '</b>' + COIN.log.slice(0, 12).map(function (l) {
       var plus = l.op === 'grant' || l.op === 'refund' || l.op === 'gift' || l.op === 'coupon' || l.op === 'refbonus', d = new Date(l.t);
       return '<div class="row between small" style="padding:8px 0;border-top:1px solid var(--line)"><span>' + esc(itemName(l.item)) + (l.op === 'refund' ? T(' (돌려받음)') : '') + ' <span class="xs muted">' + (d.getMonth() + 1) + '/' + d.getDate() + '</span></span><b style="color:' + (plus ? 'var(--ok)' : 'var(--coral-d)') + '">' + (plus ? '+' : '−') + l.amt + '</b></div>';
@@ -12257,6 +12260,7 @@ document.addEventListener('click', function (ev) {
   var d = el.dataset;
   if (d.go) { go(d.go); return; }
   if (typeof auClick === 'function' && auClick(el, d)) return;
+  if (typeof payClick === 'function' && payClick(el, d)) return;
   if (typeof tpClick === 'function' && tpClick(el, d)) return;
   if (typeof pmClick === 'function' && pmClick(el, d)) return;
   if (typeof adClick === 'function' && adClick(el, d)) return;
@@ -12725,6 +12729,7 @@ document.addEventListener('click', function (ev) {
 document.addEventListener('change', function (ev) {
   if (ev.target.id === 'agree') document.getElementById('payBtn').disabled = !ev.target.checked;
   if (ev.target.dataset && ev.target.dataset.au === 'age' && typeof auClick === 'function') auClick(ev.target, ev.target.dataset);
+  if (ev.target.dataset && (ev.target.dataset.pay === 'agree' || ev.target.dataset.pay === 'adult') && typeof payClick === 'function') payClick(ev.target, ev.target.dataset);
 });
 load(); S.lang = LANG; applyOrder();
 /* 재방문: 문항을 풀던 중 30분 넘게 떠나 있었다면 바로 문항으로 들이지 않고 '이어서 하기' 화면부터 보여 준다 */
@@ -13853,6 +13858,116 @@ function nyfClick(el, d) {
 }
 function nyfEnter() { var s = nyfStem(); if (s && !NYF.seen) { NYF.seen = true; nyfSave(); track('nyf_view', { from: s.from }); } }
 function demoNyf(q) { NYF = q ? {} : { stem: '甲', seen: true }; }
+
+/* ---------- 코인 충전 · 마마미 플러스 (화면만, 결제는 꺼짐) ----------
+   설계: 1코인 = 100원, 충전 1,000/5,000(+10%)/10,000(+20%), 플러스 월 4,900원·연 49,000원.
+   PAY.open = false 인 동안(결제사 연동 전, 2026-12-31까지 베타) 결제 버튼은 "1월 1일부터 열려요"로만 보이고 아무 결제도 하지 않는다.
+   결제사가 붙으면 PAY.open = true + payStart()에서 결제창을 연다. 결제는 로그인한 계정에만 붙는다(카드 정보는 결제사만).
+   입구: ① 코인 부족 창 ② 지갑의 충전·플러스 ③ (예정) 심층 리포트 카드의 '플러스면 무료' */
+var PAY = { open: false, opensOn: '2027-01-01', pick: 'p55', plan: 'm', method: 'card', agree: false, adult: false, next: null };
+var PAY_PACKS = [
+  { id: 'p10', coin: 10, won: 1000, tag: '', sub: '맛보기' },
+  { id: 'p55', coin: 55, won: 5000, tag: '+10% 보너스', sub: '심층 리포트 11개' },
+  { id: 'p120', coin: 120, won: 10000, tag: '+20% 보너스', sub: '가장 많이 남는 상품' }
+];
+var PAY_PLANS = [{ id: 'm', name: '월간', won: 4900, per: '/월', sub: '언제든 해지' }, { id: 'y', name: '연간', won: 49000, per: '/년', sub: '두 달 값 무료 · 한 번에 결제' }];
+var PAY_METHODS = [['card', '신용·체크카드'], ['kakao', '카카오페이'], ['naver', '네이버페이'], ['toss', '토스페이'], ['intl', '해외 카드 (Visa·Master·JCB)']];
+function won(n) { return n.toLocaleString('ko-KR') + T('원'); }
+function payPack(id) { return PAY_PACKS.filter(function (p) { return p.id === id; })[0] || PAY_PACKS[1]; }
+function payClosedNote() {
+  return PAY.open ? '' : '<p class="xs" style="margin:0;padding:9px 12px;border-radius:10px;background:#FFF6E0;color:#8A5A00;line-height:1.6">' + T('베타 기간이라 결제는 2027년 1월 1일부터 열려요. 지금 가진 베타 코인은 무료 코인으로 그대로 남아요.') + '</p>';
+}
+function payHero() {
+  return '<div class="hero" style="gap:4px"><span class="small" style="color:#C9C7E8">' + T('내 코인') + '</span><b class="serif" style="font-size:34px;line-height:1.1">' + COIN_ICON + ' ' + COIN.bal + '</b><span class="xs" style="color:#C9C7E8">' + T('유상') + ' 0 · ' + T('무료') + ' ' + COIN.bal + ' · ' + T('무료 코인부터 써요') + '</span></div>';
+}
+/* ② 충전 화면 */
+V.charge = function () {
+  var head = '<div class="row" style="gap:4px"><button class="iconbtn" data-pay="back" aria-label="' + T('뒤로') + '">' + ICON.back + '</button><span style="font-weight:700;font-size:17px">' + T('코인 충전') + '</span></div>';
+  var nx = PAY.next ? '<div class="card row between" style="gap:8px;border:1.5px solid var(--acc)"><span class="small">' + T('충전하면 바로 열려요') + ' · <b>' + esc(itemName(PAY.next.item)) + '</b></span><b class="small">' + COIN_ICON + ' ' + PRICE[PAY.next.item] + '</b></div>' : '';
+  return '<div class="screen">' + head + payHero() + nx +
+    '<div class="col" style="gap:8px">' + PAY_PACKS.map(function (p) { var on = PAY.pick === p.id;
+      return '<button class="card row between" data-pay="pick" data-id="' + p.id + '" aria-pressed="' + on + '" style="text-align:left;width:100%;cursor:pointer;border:1.5px solid ' + (on ? 'var(--acc)' : 'var(--line)') + ';background:' + (on ? '#F6F5FE' : '#fff') + '">' +
+        '<span class="col" style="gap:2px"><b>' + COIN_ICON + ' ' + p.coin + (p.tag ? ' <span class="pill" style="font-size:11px;background:#FDECE6;color:#C0553A">' + T(p.tag) + '</span>' : '') + '</b><span class="xs muted">' + T(p.sub) + '</span></span><b>' + won(p.won) + '</b></button>'; }).join('') + '</div>' +
+    '<button class="card row between" data-go="plus" style="text-align:left;width:100%;cursor:pointer;background:#FFFBEA;border-color:#F0DFA0"><span class="col" style="gap:2px"><b>✨ ' + T('마마미 플러스') + '</b><span class="xs muted">' + T('모든 심층 리포트 + 비밀상담소 + 매달 보너스 20코인') + '</span></span><b class="small" style="white-space:nowrap;flex:none">' + T('월') + ' ' + won(4900) + ' ›</b></button>' +
+    payClosedNote() +
+    '<button class="btn btn-pri" data-pay="checkout">' + won(payPack(PAY.pick).won) + ' ' + T('충전하기') + '</button>' +
+    '<button class="btn btn-ghost" data-pay="earn">' + T('무료로 모으기 (출석·초대·지도)') + '</button></div>';
+};
+/* ⑤ 마마미 플러스 */
+V.plus = function () {
+  var head = '<div class="row" style="gap:4px"><button class="iconbtn" data-pay="back" aria-label="' + T('뒤로') + '">' + ICON.back + '</button><span style="font-weight:700;font-size:17px">' + T('마마미 플러스') + '</span></div>';
+  return '<div class="screen">' + head +
+    '<div class="hero" style="gap:6px;background:linear-gradient(160deg,#B8862D,#5E3F12)"><b style="font-size:24px">✨ ' + T('마마미 플러스') + '</b><span class="small" style="color:#F6E7C8">' + T('하나씩 다 열면 8,500원 → 한 달 4,900원') + '</span></div>' +
+    '<div class="card col" style="gap:8px">' + [T('지금 있는 심층 리포트 모두 열림'), T('새로 나오는 서비스 리포트도 자동으로'), T('비밀상담소 상담을 코인 없이 (하루 상한)'), T('매달 보너스 20코인 (신년운세·단체 궁합용)')].map(function (x) { return '<span class="small" style="color:#33364F">✓ ' + x + '</span>'; }).join('') + '</div>' +
+    '<div class="col" style="gap:8px">' + PAY_PLANS.map(function (p) { var on = PAY.plan === p.id;
+      return '<button class="card row between" data-pay="plan" data-id="' + p.id + '" aria-pressed="' + on + '" style="text-align:left;width:100%;cursor:pointer;border:1.5px solid ' + (on ? '#C9A227' : 'var(--line)') + ';background:' + (on ? '#FFFBEA' : '#fff') + '"><span class="col" style="gap:2px"><b>' + T(p.name) + '</b><span class="xs muted">' + T(p.sub) + '</span></span><b>' + won(p.won) + T(p.per) + '</b></button>'; }).join('') + '</div>' +
+    payClosedNote() +
+    '<button class="btn" data-pay="checkout" data-kind="plus" style="background:#FFD75E;color:#2B2370;border:0;font-weight:800">' + T('플러스 시작하기') + '</button>' +
+    '<p class="xs muted" style="text-align:center;margin:0">' + T('갱신 3일 전에 알려 드려요 · 해지해도 그 기간 끝까지 이용') + '</p></div>';
+};
+/* ③ 결제 확인 (결제창 전) */
+function payCheckout(kind) {
+  if (PAY.open && typeof auOn === 'function' && auOn() && !AUTH.me) { auSheet('pay'); return; }   // 결제는 로그인한 계정에만
+  var isPlus = kind === 'plus', pk = payPack(PAY.pick), pl = PAY.plan === 'y' ? PAY_PLANS[1] : PAY_PLANS[0];
+  var name = isPlus ? T('마마미 플러스') + ' · ' + T(pl.name) : COIN_ICON + ' ' + pk.coin + ' ' + T('코인'), price = isPlus ? pl.won : pk.won;
+  var acct = typeof AUTH !== 'undefined' && AUTH.me ? (AUTH.me.user.email ? esc(AUTH.me.user.email) : T('카카오 계정')) : T('로그인 필요');
+  var ok = PAY.agree && PAY.adult;
+  openModal('<div class="row between"><h2>' + T('결제 확인') + '</h2><button class="btn btn-ghost" data-act="closeModal">' + T('닫기') + '</button></div>' +
+    '<div class="card col" style="gap:6px"><div class="row between small"><span>' + T('상품') + '</span><b>' + name + '</b></div><div class="row between small"><span>' + T('결제 금액') + '</span><b>' + won(price) + (isPlus ? T(pl.per) : '') + '</b></div><div class="row between xs muted"><span>' + T('계정') + '</span><span>' + acct + '</span></div></div>' +
+    '<div class="card col" style="gap:8px"><b class="small">' + T('결제 수단') + '</b><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">' + PAY_METHODS.map(function (m, i) { var on = PAY.method === m[0];
+      return '<button class="chip" data-pay="method" data-id="' + m[0] + '" aria-pressed="' + on + '" style="justify-content:center;min-height:40px;' + (i === PAY_METHODS.length - 1 ? 'grid-column:span 2;' : '') + (on ? 'border-color:var(--acc);color:var(--acc);font-weight:700;background:#F6F5FE' : '') + '">' + T(m[1]) + '</button>'; }).join('') + '</div></div>' +
+    '<div class="card col" style="gap:10px">' +
+      '<label class="row" style="gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.55;cursor:pointer"><input type="checkbox" data-pay="agree"' + (PAY.agree ? ' checked' : '') + ' style="width:18px;height:18px;flex:none;margin-top:1px;accent-color:var(--acc)"><span><b>' + T('[필수] 구매 조건·환불 규정 동의') + '</b><br>' +
+        (isPlus ? T('언제든 해지할 수 있고, 해지해도 이미 결제한 기간 끝까지 쓸 수 있어요. 자동 갱신 3일 전에 알려 드려요.') : T('쓰지 않은 유상 코인은 결제 후 7일 안에 전액 환불돼요. 연 리포트는 디지털 콘텐츠라 환불되지 않아요. 유상 코인 유효기간은 5년이에요.')) + ' <button class="xs" data-legal="refund" style="background:none;border:0;padding:0;color:var(--acc);text-decoration:underline">' + T('환불 규정') + '</button></span></label>' +
+      '<label class="row" style="gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.55;cursor:pointer"><input type="checkbox" data-pay="adult"' + (PAY.adult ? ' checked' : '') + ' style="width:18px;height:18px;flex:none;margin-top:1px;accent-color:var(--acc)"><span><b>' + T('[필수] 만 19세 이상이거나 법정대리인 동의를 받았어요') + '</b></span></label></div>' +
+    payClosedNote() +
+    '<button class="btn btn-pri" data-pay="go" data-kind="' + (isPlus ? 'plus' : 'coin') + '"' + (ok ? '' : ' disabled') + '>' + (PAY.open ? won(price) + ' ' + T('결제하기') : T('1월 1일부터 결제할 수 있어요')) + '</button>' +
+    '<p class="xs muted" style="text-align:center;margin:0">' + T('결제는 결제사 화면에서 진행돼요. 카드 정보는 마마미가 저장하지 않아요.') + '</p>');
+  PAY.kind = kind || 'coin';
+}
+/* ④ 결제 완료 (결제사 연동 뒤 결제 완료 알림을 받은 다음 부른다) */
+function payDone(coins) {
+  var nx = PAY.next;
+  openModal('<div class="card col" style="gap:8px;align-items:center;text-align:center;padding:24px 16px"><span style="font-size:48px">🪙</span><h2 style="margin:0">' + T('충전 완료!') + ' +' + coins + T('코인') + '</h2><span class="small muted">' + T('지금 코인') + ' ' + COIN.bal + ' · ' + T('영수증은 결제 내역에서') + '</span></div>' +
+    (nx ? '<div class="card col" style="gap:8px;border:1.5px solid var(--acc)"><b class="small">' + T('하던 거 이어서') + '</b><div class="row between small"><span>' + esc(itemName(nx.item)) + '</span><b>' + COIN_ICON + ' ' + PRICE[nx.item] + '</b></div><button class="btn btn-pri" data-pay="resume">' + T('바로 열기') + '</button></div>' : '') +
+    '<button class="btn btn-ghost" data-act="wallet">' + T('지갑으로') + '</button>');
+}
+/* ⑥ 지갑 위쪽: 충전·플러스 버튼 + 결제 내역 */
+function payWalletTop() {
+  return '<div class="row" style="gap:8px"><button class="btn btn-pri" style="flex:1" data-pay="openCharge">' + T('충전하기') + '</button><button class="btn" style="flex:1;background:#FFD75E;color:#2B2370;border:0;font-weight:800" data-pay="openPlus">✨ ' + T('플러스') + '</button></div>' +
+    '<p class="xs muted" style="margin:0;text-align:center">' + T('유상') + ' 0 · ' + T('무료') + ' ' + COIN.bal + ' · ' + T('무료 코인부터 써요') + '</p>';
+}
+function payHistoryCard() {
+  return '<div class="card col" style="gap:6px"><b class="small">' + T('결제 내역') + '</b><span class="xs muted">' + (PAY.open ? T('아직 결제 내역이 없어요.') : T('2027년 1월 1일부터 결제 내역과 환불 요청을 여기서 볼 수 있어요.')) + '</span></div>';
+}
+/* ① 코인 부족 창에 넣는 길 3가지 */
+function payShortCta(item, key) {
+  var lack = Math.max(0, PRICE[item] - COIN.bal);
+  return '<b style="font-size:17px;text-align:center">' + T('코인이') + ' ' + lack + T('개 모자라요') + '</b>' +
+    '<button class="btn btn-pri" data-pay="shortCharge" data-item="' + item + '" data-key="' + (key || '') + '">' + T('충전하고 바로 열기 · 1,000원부터') + '</button>' +
+    '<button class="btn" data-pay="openPlus" style="background:#FFD75E;color:#2B2370;border:0;font-weight:800">✨ ' + T('마마미 플러스면 모든 심층 리포트 무료') + '</button>';
+}
+function payClick(el, d) {
+  if (!d.pay) return false;
+  switch (d.pay) {
+    case 'openCharge': closeModal(); PAY.next = null; PAY.from = S.view; go('charge'); break;
+    case 'openPlus': closeModal(); PAY.from = S.view === 'charge' ? PAY.from : S.view; go('plus'); break;
+    case 'shortCharge': closeModal(); PAY.next = { item: d.item, key: d.key || null }; PAY.from = S.view; track('pay', { op: 'short_charge', item: d.item }); go('charge'); break;
+    case 'back': go(PAY.from && PAY.from !== 'charge' && PAY.from !== 'plus' ? PAY.from : 'home'); break;
+    case 'pick': PAY.pick = d.id; render(); break;
+    case 'plan': PAY.plan = d.id; render(); break;
+    case 'earn': go('home'); setTimeout(function () { if (typeof walletModal === 'function') walletModal(); }, 50); break;
+    case 'checkout': track('pay', { op: 'checkout', kind: d.kind || 'coin', item: d.kind === 'plus' ? PAY.plan : PAY.pick, open: PAY.open }); payCheckout(d.kind); break;
+    case 'method': PAY.method = d.id; payCheckout(PAY.kind); break;
+    case 'agree': case 'adult': PAY[d.pay] = !!el.checked; payCheckout(PAY.kind); break;
+    case 'go':
+      if (!PAY.open) { track('pay', { op: 'closed_tap', kind: d.kind }); toast(T('베타 기간이라 결제는 2027년 1월 1일부터 열려요')); break; }
+      /* 결제사 연동 자리: payStart(d.kind) — 결제 완료 알림을 서버가 받은 뒤에만 코인·구독을 준다 */
+      break;
+    case 'resume': closeModal(); var nx = PAY.next; PAY.next = null; if (nx && PENDING && PENDING.item === nx.item) buy(nx.item, nx.key, PENDING.then); break;
+  }
+  return true;
+}
 
 /* ---------- 손금 도감 (그림 카드 8문항 · 사진 없음) ----------
    데이터: PD()(content/ko/palm.json). 손 사진은 받지 않는다. 서버에는 고른 보기 번호와 결과만 보낸다(palm_finish).
@@ -15382,7 +15497,7 @@ function sokSay(k, html, size) {
 
 if (DEMO) demoStart(); else render();
 /* 검색엔진 소개 페이지에서 바로 시작: ?go=brainIntro 등 (허용 목록만) */
-try { var GOM = location.search.match(/[?&]go=(brainIntro|moneyIntro|aiqIntro|genIntro|templeIntro|palmIntro|adhdIntro|careerIntro|burnoutIntro|loveIntro|stayIntro|nyFree|account|kornameIntro|dreamIntro|petIntro|celeb|birth|forest)\b/); if (GOM && V[GOM[1]] && (GOM[1] !== 'genIntro' || gnOn()) && (GOM[1] !== 'templeIntro' || tpOn()) && (GOM[1] !== 'palmIntro' || pmOn()) && (GOM[1] !== 'adhdIntro' || adOn()) && (GOM[1] !== 'loveIntro' || lvOn()) && (GOM[1] !== 'stayIntro' || stOn()) && (GOM[1] !== 'nyFree' || nyfOn())) { S.view = GOM[1]; history.replaceState(history.state, '', location.pathname); render(); } } catch (e) {}
+try { var GOM = location.search.match(/[?&]go=(brainIntro|moneyIntro|aiqIntro|genIntro|templeIntro|palmIntro|adhdIntro|careerIntro|burnoutIntro|loveIntro|stayIntro|nyFree|account|charge|plus|kornameIntro|dreamIntro|petIntro|celeb|birth|forest)\b/); if (GOM && V[GOM[1]] && (GOM[1] !== 'genIntro' || gnOn()) && (GOM[1] !== 'templeIntro' || tpOn()) && (GOM[1] !== 'palmIntro' || pmOn()) && (GOM[1] !== 'adhdIntro' || adOn()) && (GOM[1] !== 'loveIntro' || lvOn()) && (GOM[1] !== 'stayIntro' || stOn()) && (GOM[1] !== 'nyFree' || nyfOn())) { S.view = GOM[1]; history.replaceState(history.state, '', location.pathname); render(); } } catch (e) {}
 setTimeout(claimGifts, 1200);
 setTimeout(cpendRun, 700);
 </script>
