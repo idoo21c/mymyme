@@ -8,7 +8,7 @@
  * 카카오 리다이렉트 URI는 [앱] > [플랫폼 키] > 쓰는 REST API 키 상세 > '카카오 로그인 리다이렉트 URI'에 https://mymyme.app/auth/kakao/callback (2025-12-03 개편 위치).
  * 하나라도 없으면 그 방법은 꺼진 채로(config에 false) 응답한다. */
 const SITE = 'https://mymyme.app';
-const DAY = 864e5, SESSION_DAYS = 90, EMAIL_MIN = 15, MIGRATE_MAX = 500;
+const DAY = 864e5, SESSION_DAYS = 90, DEVICE_DAYS = 365, EMAIL_MIN = 15, MIGRATE_MAX = 500;
 const ITEMS = ['ny2027', 'group', 'brainx', 'moneyx', 'aix', 'genx', 'templex', 'palmx', 'adhdx', 'careerx', 'burnoutx', 'lovex'];
 const enc = new TextEncoder();
 const J = (o, s, h) => new Response(JSON.stringify(o), { status: s || 200, headers: Object.assign({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }, h || {}) });
@@ -36,6 +36,8 @@ async function schema(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS idx_ident_email ON identities (email)'),
     db.prepare('CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, user_id TEXT, expires INTEGER)'),
     db.prepare('CREATE TABLE IF NOT EXISTS email_tokens (id TEXT PRIMARY KEY, email TEXT, lang TEXT, expires INTEGER, used INTEGER DEFAULT 0, created INTEGER)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS email_codes (email TEXT PRIMARY KEY, code TEXT, lang TEXT, expires INTEGER, tries INTEGER DEFAULT 0)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS devices (id TEXT PRIMARY KEY, user_id TEXT, expires INTEGER, created INTEGER)'),
     db.prepare('CREATE TABLE IF NOT EXISTS pending (id TEXT PRIMARY KEY, provider TEXT, sub TEXT, email TEXT, user_id TEXT, lang TEXT, expires INTEGER)'),
     db.prepare('CREATE TABLE IF NOT EXISTS wallet (user_id TEXT PRIMARY KEY, free INTEGER DEFAULT 0, paid INTEGER DEFAULT 0, own TEXT DEFAULT \'[]\', migrated INTEGER DEFAULT 0, updated INTEGER)'),
     db.prepare('CREATE TABLE IF NOT EXISTS ledger (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT, at INTEGER, op TEXT, pool TEXT, amt INTEGER, item TEXT)')
@@ -108,7 +110,7 @@ async function me(env, uid) {
   const w = await env.DB.prepare('SELECT free, paid, own, migrated FROM wallet WHERE user_id = ?').bind(uid).first() || { free: 0, paid: 0, own: '[]', migrated: 0 };
   return { user: { email: mask(u.email), providers: ids, since: u.created }, wallet: { free: w.free, paid: w.paid, own: JSON.parse(w.own || '[]'), migrated: !!w.migrated } };
 }
-async function sendMail(env, to, link, lang) {
+async function sendMail(env, to, link, lang, code) {
   const T = {
     ko: ['마이마이미 로그인', '아래 버튼을 누르면 로그인돼요. 링크는 15분 동안만 쓸 수 있어요.', '로그인하기', '직접 요청하지 않았다면 이 메일은 무시해 주세요.'],
     en: ['Sign in to MyMyMe', 'Tap the button to sign in. The link works for 15 minutes.', 'Sign in', "If you didn't ask for this, you can ignore this email."],
@@ -117,8 +119,9 @@ async function sendMail(env, to, link, lang) {
     'zh-TW': ['登入 MyMyMe', '點擊下方按鈕即可登入。連結15分鐘內有效。', '登入', '如果不是你本人操作，請忽略這封郵件。']
   }[lang] || null;
   const t = T || ['마이마이미 로그인', '아래 버튼을 누르면 로그인돼요. 링크는 15분 동안만 쓸 수 있어요.', '로그인하기', '직접 요청하지 않았다면 이 메일은 무시해 주세요.'];
-  const html = '<div style="font-family:sans-serif;max-width:440px;margin:0 auto;padding:24px;color:#1E2033"><h2 style="margin:0 0 12px">' + t[0] + '</h2><p>' + t[1] + '</p><p><a href="' + link + '" style="display:inline-block;background:#4B3FC7;color:#fff;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:700">' + t[2] + '</a></p><p style="color:#8A8DA3;font-size:12px">' + t[3] + '</p></div>';
-  if (env.MAIL_API_KEY === 'dev-log') { console.log('[dev-log] login link for ' + to + ': ' + link); return true; }   // 로컬 시험 전용(실제 발송 안 함)
+  const C = { ko: '앱에서 로그인 중이라면 이 코드를 넣어 주세요', en: 'Signing in from the app? Enter this code', ja: 'アプリでログイン中ならこのコードを入力してください', 'zh-CN': '如果在应用中登录，请输入此验证码', 'zh-TW': '如果在應用程式中登入，請輸入此驗證碼' }[lang] || '앱에서 로그인 중이라면 이 코드를 넣어 주세요';
+  const html = '<div style="font-family:sans-serif;max-width:440px;margin:0 auto;padding:24px;color:#1E2033"><h2 style="margin:0 0 12px">' + t[0] + '</h2><p>' + t[1] + '</p>' + (code ? '<p style="margin:16px 0 4px;color:#5B5E73;font-size:13px">' + C + '</p><p style="font-size:30px;font-weight:800;letter-spacing:6px;margin:0 0 16px">' + code + '</p>' : '') + '<p><a href="' + link + '" style="display:inline-block;background:#4B3FC7;color:#fff;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:700">' + t[2] + '</a></p><p style="color:#8A8DA3;font-size:12px">' + t[3] + '</p></div>';
+  if (env.MAIL_API_KEY === 'dev-log') { console.log('[dev-log] login link for ' + to + ': ' + link + ' code ' + code); return true; }   // 로컬 시험 전용(실제 발송 안 함)
   const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + env.MAIL_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: 'MyMyMe <login@mymyme.app>', to: [to], subject: t[0], html }) });
   return r.ok;
 }
@@ -178,7 +181,9 @@ export async function authApi(req, env, url) {
     if (recent && recent.n >= 3) return J({ ok: false, reason: 'limit' }, 429);   // 같은 주소로 한 시간에 3번까지
     const t = rand(32);
     await env.DB.prepare('INSERT INTO email_tokens (id, email, lang, expires, created) VALUES (?, ?, ?, ?, ?)').bind(await hmac(env, t), email, lang + (body.age14 ? '|14' : ''), now() + EMAIL_MIN * 6e4, now()).run();
-    const ok = await sendMail(env, email, SITE + '/auth/email?t=' + t, lang).catch(() => false);
+    const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');   // 앱(설치한 웹앱) 안에서 넣는 6자리 코드: 메일 링크가 브라우저로 열려도 앱에서 로그인되게
+    await env.DB.prepare('INSERT OR REPLACE INTO email_codes (email, code, lang, expires, tries) VALUES (?, ?, ?, ?, 0)').bind(email, await hmac(env, email + ':' + code), lang + (body.age14 ? '|14' : ''), now() + EMAIL_MIN * 6e4).run();
+    const ok = await sendMail(env, email, SITE + '/auth/email?t=' + t, lang, code).catch(() => false);
     return ok ? J({ ok: true }) : J({ ok: false, reason: 'mail' }, 502);
   }
   if (p === '/auth/email' && c.email) {
@@ -190,6 +195,26 @@ export async function authApi(req, env, url) {
     return landing(env, await finish(env, 'email', row.email, row.email, lg, a14 === '14'));
   }
 
+  if (p === '/api/auth/email/code' && post && c.email) {   // 6자리 코드로 로그인 (5번 틀리면 그 코드는 끝)
+    const email = String(body.email || '').trim().toLowerCase(), code = String(body.code || '').replace(/\D/g, '');
+    const row = await env.DB.prepare('SELECT code, lang, expires, tries FROM email_codes WHERE email = ?').bind(email).first();
+    if (!row || row.expires < now() || row.tries >= 5) return J({ ok: false, reason: 'expired' }, 400);
+    if (row.code !== await hmac(env, email + ':' + code)) { await env.DB.prepare('UPDATE email_codes SET tries = tries + 1 WHERE email = ?').bind(email).run(); return J({ ok: false, reason: 'code' }, 400); }
+    await env.DB.prepare('DELETE FROM email_codes WHERE email = ?').bind(email).run();
+    const [lg, a14] = String(row.lang || 'ko').split('|');
+    const r = await finish(env, 'email', email, email, lg, a14 === '14');
+    if (r.err) return J({ ok: false, reason: 'age' }, 400);
+    if (r.merge) return J({ ok: true, merge: r.merge });
+    return J({ ok: true, fresh: !!r.fresh }, 200, { 'Set-Cookie': await newSession(env, r.uid) });
+  }
+  if (p === '/api/auth/resume' && post) {   // 이 기기 열쇠로 다시 로그인: 쿠키가 지워져도(앱 재실행·기기 정리) 로그인 유지. 쓸 때마다 새 열쇠로 바꾼다
+    const id = await hmac(env, String(body.device || ''));
+    const d = await env.DB.prepare('SELECT user_id, expires FROM devices WHERE id = ?').bind(id).first();
+    if (!d || d.expires < now()) return J({ ok: false, reason: 'device' }, 401);
+    const nt = rand(32);
+    await env.DB.batch([env.DB.prepare('DELETE FROM devices WHERE id = ?').bind(id), env.DB.prepare('INSERT INTO devices (id, user_id, expires, created) VALUES (?, ?, ?, ?)').bind(await hmac(env, nt), d.user_id, now() + DEVICE_DAYS * DAY, now())]);
+    return J({ ok: true, device: nt }, 200, { 'Set-Cookie': await newSession(env, d.user_id) });
+  }
   if (p === '/api/auth/merge' && post) {   // 같은 이메일 계정과 합칠지: yes → 기존 계정에 이 로그인 방법을 붙임 / no → 따로 새 계정
     const pid = await hmac(env, String(body.t || ''));
     const pe = await env.DB.prepare('SELECT provider, sub, email, user_id, lang, expires FROM pending WHERE id = ?').bind(pid).first();
@@ -212,14 +237,20 @@ export async function authApi(req, env, url) {
   const uid = await sessionUser(req, env);
   if (!uid) return J({ ok: false, reason: 'login' }, 401);
 
+  if (p === '/api/auth/device' && post) {   // 로그인한 기기에 열쇠 하나 발급(기기에만 저장, 1년)
+    const nt = rand(32);
+    await env.DB.prepare('INSERT INTO devices (id, user_id, expires, created) VALUES (?, ?, ?, ?)').bind(await hmac(env, nt), uid, now() + DEVICE_DAYS * DAY, now()).run();
+    return J({ ok: true, device: nt });
+  }
   if (p === '/api/auth/logout' && post) {
+    if (body.device) await env.DB.prepare('DELETE FROM devices WHERE id = ?').bind(await hmac(env, String(body.device))).run();
     await env.DB.prepare('DELETE FROM sessions WHERE id = ?').bind(await hmac(env, cookie(req, 'mm_s'))).run();
     return J({ ok: true }, 200, { 'Set-Cookie': setCookie('mm_s', '', 0) });
   }
   if (p === '/api/auth/delete' && post) {   // 탈퇴: 계정·로그인·세션·지갑 즉시 삭제. 결제 기록(op='pay'·'refund-pay')만 법정 보관을 위해 남기고 계정과 끊는다
     const db = env.DB;
     await db.batch([
-      db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(uid), db.prepare('DELETE FROM identities WHERE user_id = ?').bind(uid),
+      db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(uid), db.prepare('DELETE FROM devices WHERE user_id = ?').bind(uid), db.prepare('DELETE FROM identities WHERE user_id = ?').bind(uid),
       db.prepare('DELETE FROM wallet WHERE user_id = ?').bind(uid), db.prepare('DELETE FROM pending WHERE user_id = ?').bind(uid),
       db.prepare("DELETE FROM ledger WHERE user_id = ? AND op NOT IN ('pay', 'refund-pay')").bind(uid),
       db.prepare("UPDATE ledger SET user_id = 'deleted' WHERE user_id = ?").bind(uid), db.prepare('DELETE FROM users WHERE id = ?').bind(uid)
