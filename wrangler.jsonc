@@ -6,6 +6,8 @@
   "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/api/*", "/c/*", "/auth/*"] },
   "kv_namespaces": [{ "binding": "PUSH", "id": "8fa2025c4b7640ccb6431a8ec535b96f" }],
   // 구글 로그인 클라이언트 ID(공개값). 로그인은 D1 바인딩 DB + 비밀 SESSION_SECRET이 들어오기 전엔 꺼져 있다
+  // 간단 로그인·서버 지갑 데이터베이스 (Cloudflare D1, 이름 mymyme-db). 표는 첫 요청 때 Worker가 직접 만든다
+  "d1_databases": [{ "binding": "DB", "database_name": "mymyme-db", "database_id": "5dde837a-e36d-4102-95aa-5453d4e8ccb1" }],
   "keep_vars": true,   // 대시보드에서 넣은 변수를 배포 때 지우지 않음
   "vars": { "GOOGLE_CLIENT_ID": "142947777004-ek8hsao3o6h4uk3hdikg6cqf4g4lot72.apps.googleusercontent.com" }
 }
