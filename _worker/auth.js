@@ -94,6 +94,14 @@ async function googleVerify0(env, idt) {
   return { sub: String(body.sub), email: body.email_verified ? String(body.email || '').toLowerCase() : '' };
 }
 
+/* 이미 로그인한 계정에 다른 로그인 방법을 붙인다. 그 방법이 다른 계정에 이미 쓰이고 있으면 붙이지 않는다(taken) */
+async function linkTo(env, uid, provider, sub, email) {
+  const hit = await env.DB.prepare('SELECT user_id FROM identities WHERE provider = ? AND sub = ?').bind(provider, sub).first();
+  if (hit) return hit.user_id === uid ? { ok: true } : { ok: false, reason: 'taken' };
+  await env.DB.prepare('INSERT INTO identities (provider, sub, user_id, email, created) VALUES (?, ?, ?, ?, ?)').bind(provider, sub, uid, email || null, now()).run();
+  if (email) await env.DB.prepare('UPDATE users SET email = COALESCE(email, ?) WHERE id = ?').bind(email, uid).run();
+  return { ok: true };
+}
 async function me(env, uid) {
   const u = await env.DB.prepare('SELECT id, email, created FROM users WHERE id = ?').bind(uid).first(); if (!u) return null;
   const ids = (await env.DB.prepare('SELECT provider FROM identities WHERE user_id = ?').bind(uid).all()).results.map((r) => r.provider);
@@ -135,6 +143,7 @@ export async function authApi(req, env, url) {
 
   if (p === '/api/auth/google' && post && c.google) {
     const g = await googleVerify(env, body.credential); if (!g) return J({ ok: false, reason: 'token' }, 401);
+    if (body.link) { const lu = await sessionUser(req, env); if (!lu) return J({ ok: false, reason: 'login' }, 401); return J(await linkTo(env, lu, 'google', g.sub, g.email)); }
     const r = await finish(env, 'google', g.sub, g.email, lang, !!body.age14);
     if (r.err) return J({ ok: false, reason: 'age' }, 400);
     if (r.merge) return J({ ok: true, merge: r.merge });
@@ -142,7 +151,7 @@ export async function authApi(req, env, url) {
   }
 
   if (p === '/auth/kakao/start' && c.kakao) {
-    const st = rand(16) + '.' + (url.searchParams.get('age14') === '1' ? 1 : 0) + '.' + lang;
+    const st = rand(16) + '.' + (url.searchParams.get('age14') === '1' ? 1 : 0) + '.' + lang + (url.searchParams.get('link') === '1' ? '.link' : '');
     const to = 'https://kauth.kakao.com/oauth/authorize?response_type=code&client_id=' + encodeURIComponent(env.KAKAO_REST_KEY) + '&redirect_uri=' + encodeURIComponent(SITE + '/auth/kakao/callback') + '&state=' + encodeURIComponent(st);
     return new Response(null, { status: 302, headers: { Location: to, 'Set-Cookie': setCookie('mm_k', st, 600, '/auth/kakao'), 'cache-control': 'no-store' } });
   }
@@ -154,7 +163,11 @@ export async function authApi(req, env, url) {
     if (!tk.access_token) return back('err');
     const u = await (await fetch('https://kapi.kakao.com/v2/user/me', { headers: { Authorization: 'Bearer ' + tk.access_token } })).json().catch(() => ({}));
     if (!u.id) return back('err');
-    const [, a14, lg] = st.split('.');
+    const [, a14, lg, lk] = st.split('.');
+    if (lk === 'link') {   // 로그인한 계정에 카카오를 '연결'
+      const lu = await sessionUser(req, env); if (!lu) return back('err');
+      const r = await linkTo(env, lu, 'kakao', String(u.id), ''); return back(r.ok ? 'linked' : r.reason === 'taken' ? 'taken' : 'err');
+    }
     return landing(env, await finish(env, 'kakao', String(u.id), '', LANGS.includes(lg) ? lg : 'ko', a14 === '1'));   // 카카오는 회원번호만(이메일 동의 안 받음)
   }
 

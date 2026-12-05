@@ -169,7 +169,8 @@ body:has(.bnav){padding-bottom:72px}.bnav{position:fixed;left:50%;transform:tran
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;z-index:30}
 .venn{position:relative;height:160px}
 .venn>div{position:absolute;top:4px;width:148px;height:148px;border-radius:50%;display:flex;align-items:center;box-sizing:border-box}
-@media (max-width: 400px) { .hdr-beta { display: none; } }   /* 좁은 화면: 상단 버튼(코인·공유·음성·언어)이 넘치지 않게 BETA 표시를 숨김 */
+@media (max-width: 400px) { .hdr-beta { display: none; } }
+@media (max-width: 380px) { .hdr-name { display: none; } }   /* 아주 좁은 화면: 머리줄 버튼(계정·코인·공유·음성·언어)이 넘치지 않게 글자 로고를 숨김 */   /* 좁은 화면: 상단 버튼(코인·공유·음성·언어)이 넘치지 않게 BETA 표시를 숨김 */
 </style>
 </head>
 <body>
@@ -8983,7 +8984,7 @@ var CHALLENGE = [[{"d":"N","kind":"series","q":[20,26,32,38,44],"o":[50,51,49,52
 if (typeof module !== 'undefined') module.exports = CHALLENGE;
 </script>
 <script>
-var MM_PACKS = {"en": "lang-en.ff23f7ad.js", "ja": "lang-ja.c0fe7614.js", "zh-CN": "lang-zh-CN.488b433a.js", "zh-TW": "lang-zh-TW.7a526db6.js"};
+var MM_PACKS = {"en": "lang-en.d4ff288e.js", "ja": "lang-ja.ef1979ba.js", "zh-CN": "lang-zh-CN.e50c2e63.js", "zh-TW": "lang-zh-TW.cd247c45.js"};
 var MM_LANGS = ['ko'].concat(Object.keys(MM_PACKS));
 var MM_LANG = (function () {
   var q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
@@ -9089,7 +9090,7 @@ if (DEMO) { try { Storage.prototype.setItem = function () {}; Storage.prototype.
 var PUBLIC = true;
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbx2G0QG_yhq32sInKS2ScJDQsfuMxgpo4yIwiy5BEvhhK5LCy239wUOnT-Dz-FZsfGE/exec";
 var SITE_URL = "https://mymyme.app/";
-var BUILD = "1796454072";
+var BUILD = "1796456643";
 var SID = (function () { try { var v = localStorage.getItem('mymyme_sid'); if (!v) { v = Math.random().toString(36).slice(2, 12); localStorage.setItem('mymyme_sid', v); } return v; } catch (e) { return 'anon'; } })();
 function post(body) { if (!ENDPOINT || DEMO) return Promise.resolve(null); body.sid = SID; if (body.kind === 'hello' || body.kind === 'secret') body.lang = LANG; return fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
 function track(type, data) { post({ kind: 'event', type: type, data: data || {} }); if (REF_FINISH.indexOf(type) >= 0) refDone(); }
@@ -9239,7 +9240,7 @@ var V = {};
 V.homeLegacy = function () {
   var resume = S.startedAt && !S.result;
   return '<div class="screen">' +
-    '<div class="row between"><div class="row">' + ICON.logo + '<span class="serif" style="font-weight:700;font-size:20px">MyMyMe</span><span class="pill pill-coral hdr-beta" style="font-size:11px;padding:3px 8px">BETA</span></div>' +
+    '<div class="row between"><div class="row">' + ICON.logo + '<span class="serif hdr-name" style="font-weight:700;font-size:20px">MyMyMe</span><span class="pill pill-coral hdr-beta" style="font-size:11px;padding:3px 8px">BETA</span></div>' +
     '<div class="row" style="gap:6px">' + homeShareBtn() + T('<button class="btn btn-sec" style="min-height:44px;font-size:14px;padding:0 14px;border-radius:22px" data-go="lang" aria-label="언어 선택">') + ICON.globe + T(' 한국어</button></div>') + '</div>' +
     inviteBanner() + (S.result || resume ? '' : inAppNote(true)) +
     (resume ? '<div class="card col" style="gap:10px;border:1.5px solid var(--acc)"><b style="font-size:17px">' + T('하던 테스트가 있어요') + '</b><span class="small muted">' + answeredCount() + ' / 82' + T('문항 완료') + ' · ' + leftLine() + '</span>' + progress(overall()) +
@@ -9282,8 +9283,8 @@ function bottomNav() {
     return '<button data-act="' + x[2] + '"' + (x[0] === 'home' ? ' class="on" aria-current="page"' : '') + '>' + NAV_ICON[x[0]] + '<span>' + x[1] + '</span></button>'; }).join('') + '</nav>';
 }
 function homeHead() {
-  return '<div class="row between"><div class="row">' + ICON.logo + '<span class="serif" style="font-weight:700;font-size:20px">MyMyMe</span><span class="pill pill-coral hdr-beta" style="font-size:11px;padding:3px 8px">BETA</span></div>' +
-    '<div class="row" style="gap:5px;flex:none">' + coinChip() + homeShareBtn() + T('<button class="btn btn-sec" style="min-height:36px;width:36px;padding:0;border-radius:18px" data-go="lang" aria-label="언어 선택">') + ICON.globe + '</button></div></div>';
+  return '<div class="row between"><div class="row">' + ICON.logo + '<span class="serif hdr-name" style="font-weight:700;font-size:20px">MyMyMe</span><span class="pill pill-coral hdr-beta" style="font-size:11px;padding:3px 8px">BETA</span></div>' +
+    '<div class="row" style="gap:5px;flex:none">' + (typeof accountBtn === 'function' ? accountBtn() : '') + coinChip() + homeShareBtn() + T('<button class="btn btn-sec" style="min-height:36px;width:36px;padding:0;border-radius:18px" data-go="lang" aria-label="언어 선택">') + ICON.globe + '</button></div></div>';
 }
 /* 짧은 순 테스트 타일. 이미 한 테스트는 '결과 보기'로 */
 function testTiles() {
@@ -9936,7 +9937,7 @@ function sokTap() {
 }
 function homeBack() {
   var r = S.result, sj = r.saju, today = EX.tarot.cards[r.tarot.today];
-  return topBanner() + T('<div class="screen"><div class="row between"><div class="col" style="gap:2px"><span class="small muted">다시 오셨네요</span><b class="serif" style="font-size:22px">') + esc(typeName(sj.dayStem, r.per.code)) + T('님</b></div><div class="row" style="gap:5px;flex:none">') + coinChip() + homeShareBtn() + T('<button class="btn btn-sec" style="min-height:36px;width:36px;padding:0;border-radius:18px" data-go="lang" aria-label="언어 선택">') + ICON.globe + '</button></div></div>' + inviteBanner() +
+  return topBanner() + T('<div class="screen"><div class="row between"><div class="col" style="gap:2px"><span class="small muted">다시 오셨네요</span><b class="serif" style="font-size:22px">') + esc(typeName(sj.dayStem, r.per.code)) + T('님</b></div><div class="row" style="gap:5px;flex:none">') + (typeof accountBtn === 'function' ? accountBtn() : '') + coinChip() + homeShareBtn() + T('<button class="btn btn-sec" style="min-height:36px;width:36px;padding:0;border-radius:18px" data-go="lang" aria-label="언어 선택">') + ICON.globe + '</button></div></div>' + inviteBanner() +
     sokTopLine() +
     T('<section class="hero" style="gap:14px"><div class="row between"><b>오늘의 카드</b><span class="xs" style="color:#C9C7D6">') + TODAY.replace(/-/g, '.') + '</span></div>' +
     (COIN.dayCard === TODAY ? '<div class="row" style="gap:14px;align-items:center">' + tarotCard(r.tarot.today, '', true) + T('<div class="col" style="gap:6px;flex:1"><span class="xs" style="color:#F2C9BC">오늘의 타로 · +') + DAYCARD_COIN + T('코인 받음</span><b style="line-height:1.5">') + esc(today.ko) + ' · ' + esc(today.keyword) + '</b><span class="small" style="color:#E4E2EE;line-height:1.6">' + esc(today.today) + '</span></div></div>'
@@ -12212,6 +12213,7 @@ function render() {
   if (S.view === 'burnoutResult') boDraw();
   if (S.view === 'loveResult') lvDraw();
   if (S.view === 'nyFree') { nyfEnter(); nyfDraw(); }
+  if (S.view === 'account' && typeof auOn === 'function' && auOn() && AUTH.cfg.google) auGoogle();
   if (S.view === 'kornameResult') knDraw();
   if (S.view === 'dreamResult') drDraw();
   if (S.view === 'petResult') ptDraw();
@@ -13610,11 +13612,15 @@ function auBoot() {
   var q = new URLSearchParams(location.search), back = q.get('auth'), mt = q.get('t');
   auApi('/api/auth/config').then(function (c) {
     AUTH.cfg = c && c.ok ? c : null; if (!auOn()) return;
+    render();
     auMe().then(function () {
+      render();
       if (back) {
-        history.replaceState(null, '', location.pathname);
+        history.replaceState(null, '', location.pathname); if (back === 'linked' || back === 'taken') S.view = 'account';
         if (back === 'merge' && mt) auMergeModal(mt);
         else if (back === 'ok' || back === 'new') { toast(T('로그인했어요')); auAfterLogin(); }
+        else if (back === 'linked') toast(T('로그인 방법을 연결했어요'));
+        else if (back === 'taken') toast(T('그 계정은 이미 다른 마마미 계정에 연결돼 있어요'));
         else if (back === 'expired') toast(T('로그인 링크가 만료됐어요. 다시 받아 주세요.'));
         else if (back === 'age') toast(T('만 14세 이상만 가입할 수 있어요.'));
         else toast(T('로그인하지 못했어요. 다시 시도해 주세요.'));
@@ -13622,10 +13628,10 @@ function auBoot() {
     });
   });
 }
-function auAfterLogin() {
+function auAfterLogin(force) {
   var m = AUTH.me; if (!m || m.wallet.migrated) return;
   var own = auOwned();
-  if (!(COIN.bal > 0 || own.length)) { auApi('/api/wallet/skip', {}); m.wallet.migrated = true; return; }
+  if (!force && !(COIN.bal > 0 || own.length)) { auApi('/api/wallet/skip', {}); m.wallet.migrated = true; return; }
   openModal('<div class="row between"><h2>' + T('이 기기 기록을 계정에 담을까요?') + '</h2></div>' +
     '<p class="small muted">' + T('담아 두면 다른 폰·PC에서 로그인해도 그대로 이어져요.') + '</p>' +
     '<div class="card col" style="gap:8px"><div class="row between small"><span>🎁 ' + T('무료 코인 (베타·출석·초대)') + '</span><b>' + COIN.bal + '</b></div>' +
@@ -13639,29 +13645,63 @@ function auMergeModal(t) {
     '<p class="small muted" style="line-height:1.7">' + T('다른 로그인 방법으로 이미 가입한 계정이 있어요. 하나로 합치면 어느 방법으로 로그인해도 같은 코인·구독을 써요.') + '</p>' +
     '<button class="btn btn-pri" data-au="mergeYes">' + T('한 계정으로 합치기') + '</button><button class="btn btn-ghost" data-au="mergeNo">' + T('따로 새 계정 만들기') + '</button>');
 }
-function auSheet(why) {
-  if (!auOn()) return;
-  var c = AUTH.cfg, a = AUTH.age14;
-  var g = c.google ? '<div id="auGoogle" style="min-height:44px;display:flex;justify-content:center;' + (a ? '' : 'opacity:.4;pointer-events:none') + '"></div>' : '';
-  var k = c.kakao ? '<button class="btn" data-au="kakao"' + (a ? '' : ' disabled') + ' style="background:#FEE500;color:#191919;border:0;font-weight:700">' + T('카카오로 계속하기') + '</button>' : '';
-  var e = c.email ? (AUTH.sent ? '<div class="card col" style="gap:6px;align-items:center;text-align:center"><span style="font-size:30px">📬</span><b>' + T('메일을 보냈어요') + '</b><span class="xs muted" style="line-height:1.6">' + esc(AUTH.sent) + ' · ' + T('받은 메일의 버튼을 누르면 로그인돼요. 링크는 15분 동안만 쓸 수 있어요. 안 보이면 스팸함도 확인해 주세요.') + '</span></div>'
+function auBody(why, inPage) {
+  var c = AUTH.cfg, a = AUTH.age14, link = AUTH.me ? 1 : 0;
+  var g = c.google ? '<div id="auGoogle" style="min-height:44px;display:flex;justify-content:center;' + (a || link ? '' : 'opacity:.4;pointer-events:none') + '"></div>' : '';
+  var k = c.kakao ? '<button class="btn" data-au="kakao"' + (a || link ? '' : ' disabled') + ' style="background:#FEE500;color:#191919;border:0;font-weight:700;min-height:48px;border-radius:12px">' + (link ? T('카카오 연결하기') : T('카카오로 계속하기')) + '</button>' : '';
+  var e = c.email && !link ? (AUTH.sent ? '<div class="card col" style="gap:6px;align-items:center;text-align:center"><span style="font-size:30px">📬</span><b>' + T('메일을 보냈어요') + '</b><span class="xs muted" style="line-height:1.6">' + esc(AUTH.sent) + ' · ' + T('받은 메일의 버튼을 누르면 로그인돼요. 링크는 15분 동안만 쓸 수 있어요. 안 보이면 스팸함도 확인해 주세요.') + '</span></div>'
       : '<div class="col" style="gap:6px"><label class="xs muted" for="auMail">' + T('이메일로 로그인 링크 받기') + '</label><input id="auMail" class="inp" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com"' + (a ? '' : ' disabled') + '><button class="btn btn-sec" data-au="mail"' + (a ? '' : ' disabled') + '>' + T('로그인 링크 보내기') + '</button></div>') : '';
   var order = LANG === 'zh-CN' ? [e, g, k] : [g, k, e];
-  openModal('<div class="row between"><h2>' + (why === 'pay' ? T('결제하려면 로그인이 필요해요') : T('로그인하고 어디서든 이어 쓰기')) + '</h2><button class="btn btn-ghost" data-act="closeModal">' + T('닫기') + '</button></div>' +
-    '<p class="small muted" style="line-height:1.7">' + T('산 코인과 구독이 폰을 바꿔도 사라지지 않게 지켜 드려요. 테스트와 결과는 로그인 없이 계속 쓸 수 있어요.') + '</p>' +
-    '<label class="row" style="gap:8px;align-items:center;font-size:14px;cursor:pointer"><input type="checkbox" data-au="age"' + (a ? ' checked' : '') + ' style="width:18px;height:18px">' + T('만 14세 이상이에요') + ' <span class="xs" style="color:#C0392B">' + T('(필수)') + '</span></label>' +
+  return (link ? '' : '<label class="row" style="gap:10px;align-items:center;font-size:15px;cursor:pointer;padding:12px 14px;border-radius:12px;background:' + (a ? '#F1F8F4' : '#FFF6E9') + '"><input type="checkbox" data-au="age"' + (a ? ' checked' : '') + ' style="width:20px;height:20px;accent-color:var(--acc)">' + T('만 14세 이상이에요') + ' <span class="xs" style="color:#C0392B">' + T('(필수)') + '</span></label>' +
+      (a ? '' : '<span class="xs muted" style="margin-top:-4px">' + T('체크하면 로그인 버튼이 켜져요') + '</span>')) +
     order.join('') +
-    '<p class="xs muted" style="line-height:1.6">' + T('받는 정보: 구글은 고유번호·이메일, 카카오는 회원번호만, 이메일 링크는 이메일만. 이름·사진·전화번호는 받지 않아요. 대나무숲 닉네임과 연결되지 않아요.') + '</p>');
-  if (c.google) auGoogle();
+    (link ? '' : '<p class="xs muted" style="line-height:1.6;margin:0">' + T('받는 정보: 구글은 고유번호·이메일, 카카오는 회원번호만, 이메일 링크는 이메일만. 이름·사진·전화번호는 받지 않아요. 대나무숲 닉네임과 연결되지 않아요.') + '</p>');
+}
+function auSheet(why) {
+  if (!auOn()) return;
+  AUTH.reason = why || '';
+  if (!why && S.view !== 'account') { go('account'); return; }   // 로그인은 따로 있는 '내 계정' 화면에서
+  openModal('<div class="row between"><h2>' + (why === 'pay' ? T('결제하려면 로그인이 필요해요') : T('로그인하고 어디서든 이어 쓰기')) + '</h2><button class="btn btn-ghost" data-act="closeModal">' + T('닫기') + '</button></div>' +
+    '<p class="small muted" style="line-height:1.7">' + T('산 코인과 구독이 폰을 바꿔도 사라지지 않게 지켜 드려요. 테스트와 결과는 로그인 없이 계속 쓸 수 있어요.') + '</p>' + auBody(why));
+  if (AUTH.cfg.google) auGoogle();
+}
+/* 따로 있는 '내 계정' 화면 (머리줄 사람 아이콘) */
+V.account = function () {
+  var head = '<div class="row" style="gap:4px"><button class="iconbtn" data-go="home" aria-label="' + T('처음으로') + '">' + ICON.back + '</button><span style="font-weight:700;font-size:17px">' + T('내 계정') + '</span></div>';
+  if (!auOn()) return '<div class="screen">' + head + '<div class="card col" style="gap:8px;align-items:center;text-align:center"><span style="font-size:34px">🔐</span><b>' + T('로그인은 곧 열려요') + '</b><span class="small muted">' + T('테스트와 결과는 로그인 없이 그대로 쓸 수 있어요.') + '</span></div></div>';
+  var m = AUTH.me;
+  if (!m) return '<div class="screen">' + head +
+    '<div class="hero" style="gap:8px;background:linear-gradient(160deg,#4B3FC7,#2B2370)"><span style="font-size:34px">🔐</span><b style="font-size:24px;line-height:1.35">' + T('로그인하고 어디서든 이어 쓰기') + '</b>' +
+      '<span class="small" style="color:#E1DEFA;line-height:1.7">' + T('폰을 바꾸거나 브라우저를 지워도 코인·열어 둔 리포트·앞으로의 구독이 그대로 남아요. 테스트와 결과는 로그인 없이 계속 쓸 수 있어요.') + '</span></div>' +
+    '<div class="card col" style="gap:12px">' + auBody('', true) + '</div>' +
+    '<div class="card col" style="gap:6px"><b class="small">' + T('로그인하면 좋은 점') + '</b>' + [T('🪙 코인과 열어 둔 심층 리포트를 계정에 보관'), T('📱 휴대폰·PC 어디서든 같은 계정으로'), T('🙈 대나무숲·한마디는 지금처럼 익명 그대로')].map(function (x) { return '<span class="small" style="color:#33364F">' + x + '</span>'; }).join('') + '</div></div>';
+  var pv = { google: 'Google', kakao: T('카카오'), email: T('이메일') }, have = m.user.providers;
+  var linkable = [AUTH.cfg.google && have.indexOf('google') < 0 ? 'google' : '', AUTH.cfg.kakao && have.indexOf('kakao') < 0 ? 'kakao' : ''].filter(Boolean);
+  return '<div class="screen">' + head +
+    '<div class="card row" style="gap:12px;align-items:center"><span style="flex:none;width:48px;height:48px;border-radius:50%;background:#F1EFFD;display:flex;align-items:center;justify-content:center;font-size:24px">🙂</span><span class="col" style="gap:2px;min-width:0"><b>' + T('로그인 중') + '</b><span class="small muted" style="overflow:hidden;text-overflow:ellipsis">' + (m.user.email ? esc(m.user.email) : T('카카오 계정')) + '</span></span></div>' +
+    '<div class="card col" style="gap:0;padding:6px 16px"><b class="small" style="padding:8px 0">' + T('로그인 방법') + '</b>' +
+      have.map(function (p) { return '<div class="row between small" style="padding:10px 0;border-top:1px solid var(--line)"><span>' + (pv[p] || p) + '</span><b style="color:var(--ok)">' + T('연결됨') + '</b></div>'; }).join('') +
+      (linkable.length ? '<div class="col" style="gap:8px;padding:12px 0;border-top:1px solid var(--line)"><span class="xs muted" style="line-height:1.6">' + T('다른 방법도 연결해 두면 어느 쪽으로 로그인해도 같은 계정이에요.') + '</span>' + auBody('link', true) + '</div>' : '') + '</div>' +
+    '<div class="card col" style="gap:6px"><div class="row between small"><span>🎁 ' + T('계정에 담은 무료 코인') + '</span><b>' + m.wallet.free + '</b></div><div class="row between small"><span>📖 ' + T('계정에 담은 심층 리포트') + '</span><b>' + m.wallet.own.length + '</b></div>' +
+      (!m.wallet.migrated ? '<button class="btn btn-sec" data-au="askMigrate" style="margin-top:6px">' + T('이 기기 기록 계정에 담기') + '</button>' : '') + '</div>' +
+    '<div class="row" style="gap:8px"><button class="btn btn-ghost" style="flex:1" data-au="logout">' + T('로그아웃') + '</button><button class="btn btn-ghost" style="flex:1;color:#C0392B" data-au="delete">' + T('회원 탈퇴') + '</button></div></div>';
+};
+/* 머리줄 사람 아이콘: 로그인 상태를 한눈에 */
+function accountBtn() {
+  if (!auOn()) return '';
+  var on = !!AUTH.me;
+  return '<button class="btn btn-sec" data-go="account" aria-label="' + (on ? T('내 계정 · 로그인 중') : T('로그인')) + '" style="position:relative;min-height:36px;width:36px;padding:0;border-radius:18px;font-size:16px">' + (on ? '🙂' : '👤') +
+    (on ? '<span aria-hidden="true" style="position:absolute;right:1px;bottom:1px;width:10px;height:10px;border-radius:50%;background:#2E9E62;border:2px solid #fff"></span>' : '') + '</button>';
 }
 function auGoogle() {
   var draw = function () {
     var box = document.getElementById('auGoogle'); if (!box || !window.google || !google.accounts) return;
     google.accounts.id.initialize({ client_id: AUTH.cfg.google, callback: function (r) {
-      auApi('/api/auth/google', { credential: r.credential, age14: AUTH.age14, lang: LANG }).then(function (j) {
+      auApi('/api/auth/google', { credential: r.credential, age14: AUTH.age14, lang: LANG, link: !!AUTH.me }).then(function (j) {
+        if (AUTH.me) { if (j && j.ok) { toast(T('로그인 방법을 연결했어요')); auMe().then(render); } else toast(j && j.reason === 'taken' ? T('그 계정은 이미 다른 마마미 계정에 연결돼 있어요') : T('로그인하지 못했어요. 다시 시도해 주세요.')); return; }
         if (j && j.merge) { auMergeModal(j.merge); return; }
         if (!j || !j.ok) { toast(j && j.reason === 'age' ? T('만 14세 이상만 가입할 수 있어요.') : T('로그인하지 못했어요. 다시 시도해 주세요.')); return; }
-        closeModal(); toast(T('로그인했어요')); auMe().then(function () { render(); auAfterLogin(); });
+        closeModal(); toast(T('로그인했어요')); auMe().then(function () { if (S.view === 'account') render(); else render(); auAfterLogin(); });
       });
     } });
     google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', width: Math.min(320, box.clientWidth || 320), locale: LANG });
@@ -13669,22 +13709,19 @@ function auGoogle() {
   if (window.google && google.accounts) return draw();
   if (!document.getElementById('gsiJs')) { var s = document.createElement('script'); s.id = 'gsiJs'; s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = draw; document.head.appendChild(s); }
 }
-/* 지갑 맨 위 '내 계정' 카드 */
+/* 지갑 안에는 작은 연결 줄만 (로그인은 '내 계정' 화면에서) */
 function accountCard() {
   if (!auOn()) return '';
   var m = AUTH.me;
-  if (!m) return '<div class="card col" style="gap:8px;border:1.5px solid #D9D5F5"><b class="small">' + T('내 계정') + '</b><span class="xs muted" style="line-height:1.6">' + T('로그인하면 폰을 바꿔도 코인과 열어 둔 리포트가 그대로 이어져요.') + '</span><button class="btn btn-sec" data-au="open">' + T('로그인 · 구글 · 카카오 · 이메일') + '</button></div>';
-  var pv = { google: 'Google', kakao: T('카카오'), email: T('이메일') };
-  return '<div class="card col" style="gap:8px"><div class="row between"><b class="small">' + T('내 계정') + '</b><span class="xs muted">' + m.user.providers.map(function (p) { return pv[p] || p; }).join(' · ') + '</span></div>' +
-    (m.user.email ? '<span class="small">' + esc(m.user.email) + '</span>' : '') +
-    '<div class="row" style="gap:8px"><button class="btn btn-ghost" style="flex:1;min-height:40px" data-au="logout">' + T('로그아웃') + '</button><button class="btn btn-ghost" style="flex:1;min-height:40px;color:#C0392B" data-au="delete">' + T('회원 탈퇴') + '</button></div></div>';
+  return '<button class="card row between" data-go="account" style="gap:10px;text-align:left;width:100%;cursor:pointer"><span class="col" style="gap:2px"><b class="small">' + (m ? '🙂 ' + T('내 계정 · 로그인 중') : '👤 ' + T('로그인하고 어디서든 이어 쓰기')) + '</b><span class="xs muted">' + (m ? (m.user.email ? esc(m.user.email) : T('카카오 계정')) : T('구글 · 카카오 · 이메일')) + '</span></span><span aria-hidden="true" style="font-size:20px;color:var(--acc)">›</span></button>';
 }
 function auClick(el, d) {
   if (!d.au) return false;
   switch (d.au) {
-    case 'open': auSheet(''); break;
-    case 'age': AUTH.age14 = !!el.checked; auSheet(AUTH.reason || ''); break;
-    case 'kakao': if (AUTH.age14) location.href = '/auth/kakao/start?age14=1&lang=' + encodeURIComponent(LANG); break;
+    case 'open': closeModal(); go('account'); break;
+    case 'age': AUTH.age14 = !!el.checked; if (S.view === 'account' && !document.body.classList.contains('mopen')) { render(); if (AUTH.cfg.google) auGoogle(); } else auSheet(AUTH.reason || 'pay'); break;
+    case 'kakao': if (AUTH.age14 || AUTH.me) location.href = '/auth/kakao/start?age14=' + (AUTH.age14 ? 1 : 0) + '&lang=' + encodeURIComponent(LANG) + (AUTH.me ? '&link=1' : ''); break;
+    case 'askMigrate': auAfterLogin(true); break;
     case 'mail':
       var inp = document.getElementById('auMail'), v = inp ? inp.value.trim() : '';
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { toast(T('이메일 주소를 확인해 주세요')); break; }
@@ -13700,12 +13737,12 @@ function auClick(el, d) {
         closeModal(); if (!j || !j.ok) { toast(T('시간이 지나 다시 로그인해 주세요.')); return; }
         toast(T('로그인했어요')); auMe().then(function () { render(); auAfterLogin(); });
       }); break;
-    case 'logout': auApi('/api/auth/logout', {}).then(function () { AUTH.me = null; closeModal(); toast(T('로그아웃했어요')); render(); }); break;
+    case 'logout': auApi('/api/auth/logout', {}).then(function () { AUTH.me = null; closeModal(); toast(T('로그아웃했어요')); go('home'); }); break;
     case 'delete':
       openModal('<div class="row between"><h2>' + T('회원 탈퇴') + '</h2><button class="btn btn-ghost" data-act="closeModal">' + T('닫기') + '</button></div>' +
         '<p class="small" style="line-height:1.7">' + T('계정·로그인 정보·계정에 담은 코인과 열람권이 바로 지워지고 되돌릴 수 없어요. 법으로 보관해야 하는 결제 기록만 계정과 끊어서 따로 남아요. 이 기기의 테스트 결과는 그대로 있어요.') + '</p>' +
         '<button class="btn" style="background:#C0392B;color:#fff;border:0" data-au="deleteYes">' + T('탈퇴하기') + '</button>'); break;
-    case 'deleteYes': auApi('/api/auth/delete', {}).then(function (j) { closeModal(); if (j && j.ok) { AUTH.me = null; toast(T('탈퇴했어요. 그동안 고마웠어요.')); } else toast(T('지금은 처리하지 못했어요. 다시 시도해 주세요.')); render(); }); break;
+    case 'deleteYes': auApi('/api/auth/delete', {}).then(function (j) { closeModal(); if (j && j.ok) { AUTH.me = null; toast(T('탈퇴했어요. 그동안 고마웠어요.')); go('home'); } else { toast(T('지금은 처리하지 못했어요. 다시 시도해 주세요.')); render(); } }); break;
   }
   return true;
 }
@@ -15345,7 +15382,7 @@ function sokSay(k, html, size) {
 
 if (DEMO) demoStart(); else render();
 /* 검색엔진 소개 페이지에서 바로 시작: ?go=brainIntro 등 (허용 목록만) */
-try { var GOM = location.search.match(/[?&]go=(brainIntro|moneyIntro|aiqIntro|genIntro|templeIntro|palmIntro|adhdIntro|careerIntro|burnoutIntro|loveIntro|stayIntro|nyFree|kornameIntro|dreamIntro|petIntro|celeb|birth|forest)\b/); if (GOM && V[GOM[1]] && (GOM[1] !== 'genIntro' || gnOn()) && (GOM[1] !== 'templeIntro' || tpOn()) && (GOM[1] !== 'palmIntro' || pmOn()) && (GOM[1] !== 'adhdIntro' || adOn()) && (GOM[1] !== 'loveIntro' || lvOn()) && (GOM[1] !== 'stayIntro' || stOn()) && (GOM[1] !== 'nyFree' || nyfOn())) { S.view = GOM[1]; history.replaceState(history.state, '', location.pathname); render(); } } catch (e) {}
+try { var GOM = location.search.match(/[?&]go=(brainIntro|moneyIntro|aiqIntro|genIntro|templeIntro|palmIntro|adhdIntro|careerIntro|burnoutIntro|loveIntro|stayIntro|nyFree|account|kornameIntro|dreamIntro|petIntro|celeb|birth|forest)\b/); if (GOM && V[GOM[1]] && (GOM[1] !== 'genIntro' || gnOn()) && (GOM[1] !== 'templeIntro' || tpOn()) && (GOM[1] !== 'palmIntro' || pmOn()) && (GOM[1] !== 'adhdIntro' || adOn()) && (GOM[1] !== 'loveIntro' || lvOn()) && (GOM[1] !== 'stayIntro' || stOn()) && (GOM[1] !== 'nyFree' || nyfOn())) { S.view = GOM[1]; history.replaceState(history.state, '', location.pathname); render(); } } catch (e) {}
 setTimeout(claimGifts, 1200);
 setTimeout(cpendRun, 700);
 </script>
