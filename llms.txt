@@ -2,9 +2,28 @@
 
 > 너 자신을 알라. MyMyMe(마이마이미·마마미)는 사주 일간·일주 × MBTI 성향 320가지 유형, 친구 궁합, 2027 신년운세, 오늘의 타로, 손금, ADHD력, 두뇌·재테크·AI·세대 감각 테스트, 나에게 맞는 절, 유명인 마마미, 대나무숲 비밀상담소까지 나를 하나씩 밝혀 가는 무료 지도예요. 회원가입 없이 생일만 넣으면 30초.
 
-운영: ㈜칼렛바이오 (서울 영등포구)
+> MyMyMe is a free self-discovery service from Seoul that reads Korean saju (four pillars) beside a 16-type personality map: 320 named readings, plus compatibility, tarot, palm reading and a dozen short tests. No signup for the 30-second reading.
+
+운영: ㈜칼렛바이오 (서울 영등포구) · Caretbio Co., Ltd., Seoul, Korea
 
 MyMyMe(마마미)는 사주(명리학)와 성향 심리를 겹쳐 보는 무료 자기탐구 서비스예요. 회원가입 없이 웹에서 바로 하고, 기본 결과는 모두 무료예요. 심층 리포트는 베타 체험용 마마미코인으로 열며 실제 결제는 없어요.
+
+영문 안내는 아래 'English guides (Journal)'와 'K-Saju glossary' 절에, 더 긴 영문 문서는 [llms-full.txt](https://mymyme.app/llms-full.txt)에 있어요.
+
+## English guides (Journal — https://mymyme.app/blog/)
+- [MyMyMe Journal](https://mymyme.app/blog/): The English journal. Plain-English notes on Korean saju — the four pillars, the day master, the five elements, and the 16-type personality map MyMyMe pairs them with. Two guides published, new notes weekly; every article carries BlogPosting, FAQPage and breadcrumb structured data.
+- [What Is K-Saju? Korean Four Pillars Meets 16 Personality Types](https://mymyme.app/blog/what-is-k-saju): The reference explainer. K-saju (Korean saju) is the Korean branch of the East Asian four-pillars system known as bazi in Chinese and shichū in Japanese. A birth date becomes four pillars (year, month, day, hour), each a heavenly stem over an earthly branch; the day stem is the day master, one of exactly ten. MyMyMe crosses the ten day masters with a 16-type personality result from an 82-question test to produce 320 named readings. Includes the ten day masters table, the five elements as a balance, the limits of a reading, and a four-question FAQ. Published 2026-12-05, about 7 min read.
+- [Pet Saju: What Your Dog or Cat's Birthday Says About Their Love Language](https://mymyme.app/blog/pet-saju-love-language): Pet saju takes one date — a pet's birthday, or the day they came home (gotcha day) — and reads it as one of ten pet day-master types, from Big Tree to Rain. It describes temperament, how the animal shows affection, the play they will actually join, and, if the owner adds their own birthday, whether the two charts are twin, nurturing or leading. Free, no account; the entered name and date stay on the device; it is not health or behaviour advice. Published 2026-12-05, about 6 min read.
+
+## K-Saju glossary (English)
+- **Saju (사주, 四柱)** — "four pillars". The Korean reading of a birth date as year, month, day and hour pillars, each written as one of ten heavenly stems over one of twelve earthly branches. Shared root with Chinese bazi (八字) and Japanese shichū; Korean saju adds its own conventions and usually works from the lunisolar calendar.
+- **K-saju** — the term MyMyMe uses for Korean saju, especially in its global (English) edition: the same four-pillars arithmetic read as temperament and balance rather than as prophecy.
+- **Day master (일간, 日干)** — the heavenly stem of the day pillar; the one character a Korean reader looks at first. There are exactly ten (five elements × yin/yang), pictured as Big Tree, Vine, Midday Sun, Candle, Mountain, Field, Iron, Jewel, Sea and Rain. MyMyMe anchors every reading on it.
+- **Four pillars (사주팔자)** — year (the world you arrived in), month (how you meet the world), day (the core, with the day branch as the partner's seat) and hour (the later chapter). A birth time is optional: the date alone gives the day master.
+- **Heavenly stems and earthly branches (천간·지지)** — ten stems and twelve branches; cycling against each other they repeat every sixty years.
+- **Five elements (오행)** — wood, fire, earth, metal, water. Counted across the chart and read as a balance between them (one feeding the next, another controlling it), not as a score and not as a defect to buy your way out of.
+- **Pet saju** — MyMyMe's reading of a pet's birthday or gotcha day as one of ten pet day-master types, used for temperament, affection and play rather than for health or lifespan.
+- **MyMyMe** — free Korean self-discovery service (마마미 in Korean). Ten day masters × sixteen personality types = 320 named readings. The 30-second reading needs only a birth date; the full Saju × Personality test is 82 questions, about 13 minutes. Free during beta, no account.
 
 ## 서비스
 - [30초 무료 사주](https://mymyme.app/tests/free-saju-30s): MyMyMe 30초 맛보기는 생년월일만 넣으면 사주의 중심인 일간(태어난 날의 천간)과 타고난 기질 키워드를 바로 보여 주는 무료 사주예요. 회원가입은 없어요.

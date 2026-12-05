@@ -1,83 +1,157 @@
+# MyMyMe — search engines and AI crawlers are welcome.
+# The English journal (/blog/) and /llms.txt are open to every crawler listed below.
+# Only admin, API and push endpoints are closed.
+
 User-agent: Googlebot
 Allow: /
-Disallow: /admin.html
-Disallow: /admin
-Disallow: /api/
-
-User-agent: Yeti
-Allow: /
+Allow: /blog/
+Allow: /llms.txt
+Allow: /llms-full.txt
 Disallow: /admin.html
 Disallow: /admin
 Disallow: /api/
 
 User-agent: Bingbot
 Allow: /
+Allow: /blog/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /admin.html
+Disallow: /admin
+Disallow: /api/
+
+User-agent: Yeti
+Allow: /
+Allow: /blog/
+Allow: /llms.txt
+Allow: /llms-full.txt
 Disallow: /admin.html
 Disallow: /admin
 Disallow: /api/
 
 User-agent: Daum
 Allow: /
+Allow: /blog/
+Allow: /llms.txt
+Allow: /llms-full.txt
 Disallow: /admin.html
 Disallow: /admin
 Disallow: /api/
 
-User-agent: GPTBot
+User-agent: DuckDuckBot
 Allow: /
-Disallow: /admin.html
-Disallow: /admin
-Disallow: /api/
-
-User-agent: OAI-SearchBot
-Allow: /
-Disallow: /admin.html
-Disallow: /admin
-Disallow: /api/
-
-User-agent: ChatGPT-User
-Allow: /
-Disallow: /admin.html
-Disallow: /admin
-Disallow: /api/
-
-User-agent: ClaudeBot
-Allow: /
-Disallow: /admin.html
-Disallow: /admin
-Disallow: /api/
-
-User-agent: Claude-SearchBot
-Allow: /
-Disallow: /admin.html
-Disallow: /admin
-Disallow: /api/
-
-User-agent: Claude-User
-Allow: /
-Disallow: /admin.html
-Disallow: /admin
-Disallow: /api/
-
-User-agent: PerplexityBot
-Allow: /
-Disallow: /admin.html
-Disallow: /admin
-Disallow: /api/
-
-User-agent: Google-Extended
-Allow: /
+Allow: /blog/
+Allow: /llms.txt
+Allow: /llms-full.txt
 Disallow: /admin.html
 Disallow: /admin
 Disallow: /api/
 
 User-agent: Applebot
 Allow: /
+Allow: /blog/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /admin.html
+Disallow: /admin
+Disallow: /api/
+
+# ---- AI answer engines and assistants ----
+User-agent: GPTBot
+Allow: /
+Allow: /blog/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /admin.html
+Disallow: /admin
+Disallow: /api/
+
+User-agent: OAI-SearchBot
+Allow: /
+Allow: /blog/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /admin.html
+Disallow: /admin
+Disallow: /api/
+
+User-agent: ChatGPT-User
+Allow: /
+Allow: /blog/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /admin.html
+Disallow: /admin
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /
+Allow: /blog/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /admin.html
+Disallow: /admin
+Disallow: /api/
+
+User-agent: Claude-SearchBot
+Allow: /
+Allow: /blog/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /admin.html
+Disallow: /admin
+Disallow: /api/
+
+User-agent: Claude-User
+Allow: /
+Allow: /blog/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /admin.html
+Disallow: /admin
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Allow: /blog/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /admin.html
+Disallow: /admin
+Disallow: /api/
+
+User-agent: Perplexity-User
+Allow: /
+Allow: /blog/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /admin.html
+Disallow: /admin
+Disallow: /api/
+
+User-agent: Google-Extended
+Allow: /
+Allow: /blog/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /admin.html
+Disallow: /admin
+Disallow: /api/
+
+User-agent: Meta-ExternalAgent
+Allow: /
+Allow: /blog/
+Allow: /llms.txt
+Allow: /llms-full.txt
 Disallow: /admin.html
 Disallow: /admin
 Disallow: /api/
 
 User-agent: *
 Allow: /
+Allow: /blog/
+Allow: /llms.txt
+Allow: /llms-full.txt
 Disallow: /admin.html
 Disallow: /admin
 Disallow: /api/
