@@ -73,7 +73,7 @@ button,input,select{font-family:inherit;color:inherit}
 .app{max-width:440px;min-height:100vh;margin:0 auto;background:var(--bg);display:flex;flex-direction:column}
 .screen{flex:1;display:flex;flex-direction:column;gap:20px;padding:20px 24px 28px}
 .mapgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hrb{background:#F6F4EE;border:1px solid #ECE7DB;border-radius:14px;min-height:30px;padding:0 9px;cursor:pointer;color:#3A3D55;line-height:1}.hrb.on,.hrb[aria-pressed=true]{background:#FDECE6;border-color:#F2B9A6}.hrpick{gap:3px;flex-wrap:nowrap;max-width:100%;padding:4px;background:#fff;border:1px solid #ECE7DB;border-radius:16px;align-self:flex-start;box-shadow:0 4px 14px rgba(20,20,40,.08)}
-.maptile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 9px;border-radius:14px;border:1px dashed #CFCBE4;background:repeating-linear-gradient(135deg,#F4F2FA 0 6px,#EFEDF7 6px 12px);text-align:left;cursor:pointer;min-height:96px;font-family:inherit;color:var(--ink)}.maptile.lit{border:1.5px solid #CFC9F5;background:#fff}.maptile.fog{cursor:default;opacity:.7;border-style:dotted;background:linear-gradient(160deg,#ECEBF2,#F7F6FB)}.mt-ico{font-size:22px;line-height:1.1}.mt-area{font-size:11px;color:var(--sub)}.mt-name{font-size:13px;line-height:1.3}.mt-meta{font-size:11px;color:var(--acc-d);margin-top:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.maptile.lit .mt-meta{color:var(--ok)}
+.maptile{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:11px 10px 10px;border-radius:16px;border:1px solid #E4E1F1;background:radial-gradient(120% 60% at 100% 0%,rgba(255,255,255,.95),rgba(255,255,255,0) 60%),radial-gradient(90% 55% at 0% 100%,rgba(255,255,255,.9),rgba(255,255,255,0) 65%),linear-gradient(165deg,#F3F1FB,#E9E6F6);text-align:left;cursor:pointer;min-height:104px;font-family:inherit;color:var(--ink);transition:transform .15s,box-shadow .15s}.maptile:active{transform:scale(.97)}.maptile:not(.lit):not(.fog):hover{box-shadow:0 4px 14px rgba(75,63,199,.12)}.mt-badge{width:34px;height:34px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.85);box-shadow:inset 0 0 0 1px #E4E1F1;margin-bottom:3px}.mt-ico{font-size:19px;line-height:1;filter:grayscale(1);opacity:.45}.mt-area{font-size:11px;font-weight:600;letter-spacing:.02em;color:#8A87A6}.mt-name{font-size:14px;line-height:1.3;font-weight:800;color:#2A2C45;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}html:not([lang=ko]) .mt-name{font-size:13px}.mt-meta{margin-top:auto;padding-top:4px;font-size:11.5px;font-weight:700;color:var(--acc-d);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.maptile.lit{border:1.5px solid #CFC9F5;background:#fff;box-shadow:0 2px 10px rgba(75,63,199,.07)}.maptile.lit .mt-badge{background:#F1EFFD;box-shadow:none}.maptile.lit .mt-ico{filter:none;opacity:1}.maptile.lit .mt-area{color:var(--acc-d)}.maptile.lit .mt-meta{color:var(--ok)}.maptile.fog{cursor:default;border:1px dashed #D9D6E8;background:repeating-linear-gradient(135deg,#F6F5FA 0 8px,#F1F0F7 8px 16px)}.maptile.fog .mt-name,.maptile.fog .mt-area{color:#A3A1B8}.maptile.fog .mt-meta{color:#A3A1B8;font-weight:600}
 .serif{font-family:'Noto Serif KR',serif}
 h1,h2,h3{margin:0}
 h1{font-family:'Noto Serif KR',serif;font-weight:700;font-size:28px;line-height:1.35;letter-spacing:-.4px}
@@ -173,7 +173,7 @@ body:has(.bnav){padding-bottom:72px}.bnav{position:fixed;left:50%;transform:tran
 </style>
 </head>
 <body>
-<div class="app"><main id="root" class="col" style="flex:1"></main><div id="foot"></div></div>
+<div class="app"><main id="root" class="col" style="flex:1"></main><div id="foot"><a href="/blog/" hreflang="en" style="display:block;padding:18px 24px;font-size:12px;color:#8A8DA3">English Journal</a></div></div>
 <section id="seo" style="max-width:440px;margin:0 auto;padding:8px 20px 40px;background:#F7F5F0;color:#1E2140;font-family:'Noto Sans KR',sans-serif">
 <div style="background:#fff;border:1px solid #E8E3D8;border-radius:18px;padding:18px 16px">
 <h2 style="font-size:16px;margin:0 0 4px">MyMyMe 더 알아보기</h2>
@@ -8983,7 +8983,7 @@ var CHALLENGE = [[{"d":"N","kind":"series","q":[20,26,32,38,44],"o":[50,51,49,52
 if (typeof module !== 'undefined') module.exports = CHALLENGE;
 </script>
 <script>
-var MM_PACKS = {"en": "lang-en.9b206f74.js", "ja": "lang-ja.c92ed4a1.js", "zh-CN": "lang-zh-CN.3e4aad46.js", "zh-TW": "lang-zh-TW.6b581fd7.js"};
+var MM_PACKS = {"en": "lang-en.6a1db379.js", "ja": "lang-ja.8656e9da.js", "zh-CN": "lang-zh-CN.0d06ea24.js", "zh-TW": "lang-zh-TW.3b393404.js"};
 var MM_LANGS = ['ko'].concat(Object.keys(MM_PACKS));
 var MM_LANG = (function () {
   var q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
@@ -9089,7 +9089,7 @@ if (DEMO) { try { Storage.prototype.setItem = function () {}; Storage.prototype.
 var PUBLIC = true;
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbx2G0QG_yhq32sInKS2ScJDQsfuMxgpo4yIwiy5BEvhhK5LCy239wUOnT-Dz-FZsfGE/exec";
 var SITE_URL = "https://mymyme.app/";
-var BUILD = "1796383411";
+var BUILD = "1796448308";
 var SID = (function () { try { var v = localStorage.getItem('mymyme_sid'); if (!v) { v = Math.random().toString(36).slice(2, 12); localStorage.setItem('mymyme_sid', v); } return v; } catch (e) { return 'anon'; } })();
 function post(body) { if (!ENDPOINT || DEMO) return Promise.resolve(null); body.sid = SID; if (body.kind === 'hello' || body.kind === 'secret') body.lang = LANG; return fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
 function track(type, data) { post({ kind: 'event', type: type, data: data || {} }); if (REF_FINISH.indexOf(type) >= 0) refDone(); }
@@ -9890,10 +9890,10 @@ function meMap() {
   var tile = function (r) {
     var attr = r.act ? 'data-act="' + r.go + '"' : 'data-go="' + r.go + '"';
     return '<button ' + attr + ' class="maptile' + (r.done ? ' lit' : '') + '" aria-label="' + esc(r.area + ' · ' + r.name + (r.done ? T(' · 밝혀짐') : T(' · 아직 안개'))) + '">' +
-      '<span class="mt-ico" aria-hidden="true">' + (r.done ? r.ico : '🌫️') + '</span><span class="mt-area">' + esc(r.area) + '</span><b class="mt-name">' + esc(r.name) + '</b>' +
-      '<span class="mt-meta">' + (r.done ? (r.note ? esc(r.note) : T('밝혀짐 ✓')) : T('약 ') + r.min + T('분')) + '</span></button>';
+      '<span class="mt-badge" aria-hidden="true"><span class="mt-ico">' + r.ico + '</span></span><span class="mt-area">' + esc(r.area) + '</span><b class="mt-name">' + esc(r.name) + '</b>' +
+      '<span class="mt-meta">' + (r.done ? (r.note ? esc(r.note) : T('밝혀짐 ✓')) : T('약 ') + r.min + T('분') + (LANG === 'ko' ? ' ›' : '')) + '</span></button>';
   };
-  var nf = (3 - n % 3) % 3 || MAP_FOG, fog = ''; for (var i = 0; i < nf; i++) fog += T('<div class="maptile fog" aria-label="준비 중인 지역"><span class="mt-ico" aria-hidden="true">☁️</span><span class="mt-area">???</span><b class="mt-name">곧 열려요</b><span class="mt-meta">새 지역 준비 중</span></div>');
+  var nf = (3 - n % 3) % 3 || MAP_FOG, fog = ''; for (var i = 0; i < nf; i++) fog += T('<div class="maptile fog" aria-label="준비 중인 지역"><span class="mt-badge" aria-hidden="true"><span class="mt-ico" style="filter:none;opacity:.6">☁️</span></span><span class="mt-area">???</span><b class="mt-name">곧 열려요</b><span class="mt-meta">새 지역 준비 중</span></div>');
   return '<section class="card col" id="mymap" style="gap:12px;padding:18px 16px">' +
     T('<div class="col" style="gap:4px"><span class="serif" style="font-size:13px;color:var(--sub)">“너 자신을 알라” — 소크라테스</span>') +
     T('<div class="row between" style="align-items:baseline"><b style="font-size:19px">나의 지도</b><b style="font-size:15px;color:var(--acc-d)">') + pct + T('% 밝혀짐</b></div>') +
@@ -12167,7 +12167,8 @@ var BIZ = { reg: '543-81-01280', mail: '제2025-서울영등포-1666호', email:
 var BIZ_OPEN = false;
 function footer() {
   return T('<div class="foot" style="padding-bottom:14px"><div class="row" style="gap:12px;flex-wrap:wrap;font-size:11.5px"><button data-legal="terms">이용약관</button><button data-legal="privacy">개인정보처리방침</button><button data-legal="refund">환불 규정</button>') +
-    '<button data-act="bizToggle" aria-expanded="' + BIZ_OPEN + '">' + T('사업자 정보') + (BIZ_OPEN ? ' ▴' : ' ▾') + '</button></div>' +
+    '<button data-act="bizToggle" aria-expanded="' + BIZ_OPEN + '">' + T('사업자 정보') + (BIZ_OPEN ? ' ▴' : ' ▾') + '</button>' +
+    '<a href="/blog/" hreflang="en" style="color:var(--muted)">English Journal</a></div>' +   // 해외(영문) 블로그: 피클 팀이 운영, 홈에서 내부 링크(색인용)
     (BIZ_OPEN ? '<span style="font-size:10.5px;line-height:1.6;opacity:.8">' + T('㈜칼렛바이오 · 대표 권영삼 · 서울특별시 영등포구 선유서로25길 28, 디스테이트 10층') +
       (BIZ.reg ? '<br>' + T('사업자등록번호') + ' ' + BIZ.reg : '') + (BIZ.mail ? ' · ' + T('통신판매업 신고') + ' ' + BIZ.mail : '') + (BIZ.email ? '<br>' + T('고객센터') + ' ' + BIZ.email : '') + '</span>' : '') + '</div>';
 }
