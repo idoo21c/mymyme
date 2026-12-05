@@ -1,0 +1,229 @@
+/* MyMyMe 간단 로그인 + 서버 지갑 (Cloudflare Worker + D1)
+ * 로그인 방법 3가지: 구글(ID 토큰), 카카오(인가 코드, 회원번호만), 이메일 링크(15분, 비밀번호 없음)
+ * - 받는 정보: 구글 고유번호·이메일 / 카카오 회원번호만 / 이메일 링크는 이메일만. 이름·사진·생일·전화번호는 받지 않는다.
+ * - 세션: 무작위 토큰을 HttpOnly 쿠키(mm_s, 90일)로, 서버에는 HMAC 해시만 저장.
+ * - 같은 이메일로 다른 방법 가입이 있으면 바로 합치지 않고 이용자에게 묻는다(pending 표).
+ * - 테스트 답은 받지 않는다. 지갑은 코인(무료/유상 분리)과 열람권만.
+ * 필요한 설정(샘이 클라우드플레어에 직접): D1 바인딩 DB, 변수 GOOGLE_CLIENT_ID(wrangler.jsonc), 비밀 SESSION_SECRET·KAKAO_REST_KEY·MAIL_API_KEY(+ 카카오 클라이언트 시크릿을 켰다면 KAKAO_CLIENT_SECRET).
+ * 카카오 리다이렉트 URI는 [앱] > [플랫폼 키] > 쓰는 REST API 키 상세 > '카카오 로그인 리다이렉트 URI'에 https://mymyme.app/auth/kakao/callback (2025-12-03 개편 위치).
+ * 하나라도 없으면 그 방법은 꺼진 채로(config에 false) 응답한다. */
+const SITE = 'https://mymyme.app';
+const DAY = 864e5, SESSION_DAYS = 90, EMAIL_MIN = 15, MIGRATE_MAX = 500;
+const ITEMS = ['ny2027', 'group', 'brainx', 'moneyx', 'aix', 'genx', 'templex', 'palmx', 'adhdx', 'careerx', 'burnoutx', 'lovex'];
+const enc = new TextEncoder();
+const J = (o, s, h) => new Response(JSON.stringify(o), { status: s || 200, headers: Object.assign({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }, h || {}) });
+const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = (s) => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+const rand = (n) => b64u(crypto.getRandomValues(new Uint8Array(n || 32)));
+const now = () => Date.now();
+const okEmail = (e) => /^[^\s@<>"]{1,64}@[^\s@<>"]{1,190}\.[a-z]{2,}$/i.test(e || '');
+const mask = (e) => { if (!e) return ''; const [a, d] = e.split('@'); return a.slice(0, 1) + '•••@' + d; };
+const LANGS = ['ko', 'en', 'ja', 'zh-CN', 'zh-TW'];
+
+async function hmac(env, s) {
+  const k = await crypto.subtle.importKey('raw', enc.encode(env.SESSION_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return b64u(await crypto.subtle.sign('HMAC', k, enc.encode(s)));
+}
+function cookie(req, name) { const m = (req.headers.get('cookie') || '').match(new RegExp('(?:^|;\\s*)' + name + '=([^;]+)')); return m ? m[1] : ''; }
+const setCookie = (name, val, maxAge, path) => name + '=' + val + '; Path=' + (path || '/') + '; Max-Age=' + maxAge + '; HttpOnly; Secure; SameSite=Lax';
+
+let READY = false;
+async function schema(db) {
+  if (READY) return;
+  await db.batch([
+    db.prepare('CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT, lang TEXT, created INTEGER)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS identities (provider TEXT, sub TEXT, user_id TEXT, email TEXT, created INTEGER, PRIMARY KEY (provider, sub))'),
+    db.prepare('CREATE INDEX IF NOT EXISTS idx_ident_email ON identities (email)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, user_id TEXT, expires INTEGER)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS email_tokens (id TEXT PRIMARY KEY, email TEXT, lang TEXT, expires INTEGER, used INTEGER DEFAULT 0, created INTEGER)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS pending (id TEXT PRIMARY KEY, provider TEXT, sub TEXT, email TEXT, user_id TEXT, lang TEXT, expires INTEGER)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS wallet (user_id TEXT PRIMARY KEY, free INTEGER DEFAULT 0, paid INTEGER DEFAULT 0, own TEXT DEFAULT \'[]\', migrated INTEGER DEFAULT 0, updated INTEGER)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS ledger (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT, at INTEGER, op TEXT, pool TEXT, amt INTEGER, item TEXT)')
+  ]);
+  READY = true;
+}
+function cfg(env) {
+  const base = !!(env.DB && env.SESSION_SECRET);
+  return { on: base, google: base && env.GOOGLE_CLIENT_ID ? env.GOOGLE_CLIENT_ID : '', kakao: base && !!env.KAKAO_REST_KEY, email: base && !!env.MAIL_API_KEY };
+}
+
+async function sessionUser(req, env) {
+  const t = cookie(req, 'mm_s'); if (!t) return null;
+  const row = await env.DB.prepare('SELECT user_id, expires FROM sessions WHERE id = ?').bind(await hmac(env, t)).first();
+  if (!row || row.expires < now()) return null;
+  return row.user_id;
+}
+async function newSession(env, uid) {
+  const t = rand(32);
+  await env.DB.prepare('INSERT INTO sessions (id, user_id, expires) VALUES (?, ?, ?)').bind(await hmac(env, t), uid, now() + SESSION_DAYS * DAY).run();
+  return setCookie('mm_s', t, SESSION_DAYS * 86400);
+}
+/* 로그인 마무리: 이미 연결된 계정 → 로그인 / 같은 이메일 계정이 따로 있으면 → 합칠지 묻기(pending) / 없으면 → 새 계정 */
+async function finish(env, provider, sub, email, lang, age14) {
+  const db = env.DB, hit = await db.prepare('SELECT user_id FROM identities WHERE provider = ? AND sub = ?').bind(provider, sub).first();
+  if (hit) return { uid: hit.user_id };
+  if (email) {
+    const same = await db.prepare('SELECT user_id FROM identities WHERE email = ? LIMIT 1').bind(email).first();
+    if (same) {
+      const pid = rand(24);
+      await db.prepare('INSERT INTO pending (id, provider, sub, email, user_id, lang, expires) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(await hmac(env, pid), provider, sub, email, same.user_id, lang, now() + 15 * 6e4).run();
+      return { merge: pid };
+    }
+  }
+  if (!age14) return { err: 'age' };
+  const uid = rand(16);
+  await db.batch([
+    db.prepare('INSERT INTO users (id, email, lang, created) VALUES (?, ?, ?, ?)').bind(uid, email || null, lang, now()),
+    db.prepare('INSERT INTO identities (provider, sub, user_id, email, created) VALUES (?, ?, ?, ?, ?)').bind(provider, sub, uid, email || null, now()),
+    db.prepare('INSERT INTO wallet (user_id, updated) VALUES (?, ?)').bind(uid, now())
+  ]);
+  return { uid, fresh: true };
+}
+
+/* 구글 ID 토큰 확인: 구글 공개키(JWKS)로 RS256 서명·aud·iss·exp를 직접 검증 */
+let JWKS = null, JWKS_AT = 0;
+async function googleVerify(env, idt) { try { return await googleVerify0(env, idt); } catch (e) { return null; } }
+async function googleVerify0(env, idt) {
+  const [h, p, s] = String(idt || '').split('.'); if (!s) return null;
+  const head = JSON.parse(new TextDecoder().decode(unb64u(h))), body = JSON.parse(new TextDecoder().decode(unb64u(p)));
+  if (!JWKS || now() - JWKS_AT > 3600e3) { JWKS = (await (await fetch('https://www.googleapis.com/oauth2/v3/certs')).json()).keys; JWKS_AT = now(); }
+  const jwk = JWKS.find((k) => k.kid === head.kid); if (!jwk) return null;
+  const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+  if (!(await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, unb64u(s), enc.encode(h + '.' + p)))) return null;
+  if (body.aud !== env.GOOGLE_CLIENT_ID || !['accounts.google.com', 'https://accounts.google.com'].includes(body.iss) || body.exp * 1000 < now()) return null;
+  return { sub: String(body.sub), email: body.email_verified ? String(body.email || '').toLowerCase() : '' };
+}
+
+async function me(env, uid) {
+  const u = await env.DB.prepare('SELECT id, email, created FROM users WHERE id = ?').bind(uid).first(); if (!u) return null;
+  const ids = (await env.DB.prepare('SELECT provider FROM identities WHERE user_id = ?').bind(uid).all()).results.map((r) => r.provider);
+  const w = await env.DB.prepare('SELECT free, paid, own, migrated FROM wallet WHERE user_id = ?').bind(uid).first() || { free: 0, paid: 0, own: '[]', migrated: 0 };
+  return { user: { email: mask(u.email), providers: ids, since: u.created }, wallet: { free: w.free, paid: w.paid, own: JSON.parse(w.own || '[]'), migrated: !!w.migrated } };
+}
+async function sendMail(env, to, link, lang) {
+  const T = {
+    ko: ['마이마이미 로그인', '아래 버튼을 누르면 로그인돼요. 링크는 15분 동안만 쓸 수 있어요.', '로그인하기', '직접 요청하지 않았다면 이 메일은 무시해 주세요.'],
+    en: ['Sign in to MyMyMe', 'Tap the button to sign in. The link works for 15 minutes.', 'Sign in', "If you didn't ask for this, you can ignore this email."],
+    ja: ['MyMyMe ログイン', 'ボタンを押すとログインできます。リンクの有効期限は15分です。', 'ログイン', '心当たりがない場合は、このメールを無視してください。'],
+    'zh-CN': ['登录 MyMyMe', '点击下方按钮即可登录。链接15分钟内有效。', '登录', '如果不是你本人操作，请忽略这封邮件。'],
+    'zh-TW': ['登入 MyMyMe', '點擊下方按鈕即可登入。連結15分鐘內有效。', '登入', '如果不是你本人操作，請忽略這封郵件。']
+  }[lang] || null;
+  const t = T || ['마이마이미 로그인', '아래 버튼을 누르면 로그인돼요. 링크는 15분 동안만 쓸 수 있어요.', '로그인하기', '직접 요청하지 않았다면 이 메일은 무시해 주세요.'];
+  const html = '<div style="font-family:sans-serif;max-width:440px;margin:0 auto;padding:24px;color:#1E2033"><h2 style="margin:0 0 12px">' + t[0] + '</h2><p>' + t[1] + '</p><p><a href="' + link + '" style="display:inline-block;background:#4B3FC7;color:#fff;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:700">' + t[2] + '</a></p><p style="color:#8A8DA3;font-size:12px">' + t[3] + '</p></div>';
+  if (env.MAIL_API_KEY === 'dev-log') { console.log('[dev-log] login link for ' + to + ': ' + link); return true; }   // 로컬 시험 전용(실제 발송 안 함)
+  const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + env.MAIL_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: 'MyMyMe <login@mymyme.app>', to: [to], subject: t[0], html }) });
+  return r.ok;
+}
+const back = (q, extra) => new Response(null, { status: 302, headers: Object.assign({ Location: SITE + '/?auth=' + q, 'cache-control': 'no-store' }, extra || {}) });
+async function landing(env, res, lang) {   // 리다이렉트 방식(카카오·이메일) 로그인 결과를 홈으로 돌려보낸다
+  if (res.err) return back('age');
+  if (res.merge) return back('merge&t=' + encodeURIComponent(res.merge));
+  return back(res.fresh ? 'new' : 'ok', { 'Set-Cookie': await newSession(env, res.uid) });
+}
+
+export async function authApi(req, env, url) {
+  const p = url.pathname, c = cfg(env);
+  if (p === '/api/auth/config') return J(Object.assign({ ok: true }, c));
+  if (!c.on) return J({ ok: false, reason: 'off' }, 503);
+  await schema(env.DB);
+  const post = req.method === 'POST';
+  if (post && req.headers.get('origin') !== url.origin) return J({ ok: false, reason: 'origin' }, 403);   // 다른 사이트에서 보내는 요청 막기
+  const body = post ? await req.json().catch(() => ({})) : {};
+  const lang = LANGS.includes(body.lang || url.searchParams.get('lang')) ? (body.lang || url.searchParams.get('lang')) : 'ko';
+
+  if (p === '/api/auth/me') { const uid = await sessionUser(req, env); const m = uid && await me(env, uid); return J(m ? Object.assign({ ok: true }, m) : { ok: false }); }
+
+  if (p === '/api/auth/google' && post && c.google) {
+    const g = await googleVerify(env, body.credential); if (!g) return J({ ok: false, reason: 'token' }, 401);
+    const r = await finish(env, 'google', g.sub, g.email, lang, !!body.age14);
+    if (r.err) return J({ ok: false, reason: 'age' }, 400);
+    if (r.merge) return J({ ok: true, merge: r.merge });
+    return J({ ok: true, fresh: !!r.fresh }, 200, { 'Set-Cookie': await newSession(env, r.uid) });
+  }
+
+  if (p === '/auth/kakao/start' && c.kakao) {
+    const st = rand(16) + '.' + (url.searchParams.get('age14') === '1' ? 1 : 0) + '.' + lang;
+    const to = 'https://kauth.kakao.com/oauth/authorize?response_type=code&client_id=' + encodeURIComponent(env.KAKAO_REST_KEY) + '&redirect_uri=' + encodeURIComponent(SITE + '/auth/kakao/callback') + '&state=' + encodeURIComponent(st);
+    return new Response(null, { status: 302, headers: { Location: to, 'Set-Cookie': setCookie('mm_k', st, 600, '/auth/kakao'), 'cache-control': 'no-store' } });
+  }
+  if (p === '/auth/kakao/callback' && c.kakao) {
+    const st = url.searchParams.get('state') || '', code = url.searchParams.get('code');
+    if (!code || !st || st !== decodeURIComponent(cookie(req, 'mm_k'))) return back('err');
+    const tk = await (await fetch('https://kauth.kakao.com/oauth/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=utf-8' },
+      body: new URLSearchParams(Object.assign({ grant_type: 'authorization_code', client_id: env.KAKAO_REST_KEY, redirect_uri: SITE + '/auth/kakao/callback', code }, env.KAKAO_CLIENT_SECRET ? { client_secret: env.KAKAO_CLIENT_SECRET } : {})) })).json().catch(() => ({}));
+    if (!tk.access_token) return back('err');
+    const u = await (await fetch('https://kapi.kakao.com/v2/user/me', { headers: { Authorization: 'Bearer ' + tk.access_token } })).json().catch(() => ({}));
+    if (!u.id) return back('err');
+    const [, a14, lg] = st.split('.');
+    return landing(env, await finish(env, 'kakao', String(u.id), '', LANGS.includes(lg) ? lg : 'ko', a14 === '1'));   // 카카오는 회원번호만(이메일 동의 안 받음)
+  }
+
+  if (p === '/api/auth/email/send' && post && c.email) {
+    const email = String(body.email || '').trim().toLowerCase();
+    if (!okEmail(email)) return J({ ok: false, reason: 'email' }, 400);
+    const recent = await env.DB.prepare('SELECT COUNT(*) AS n FROM email_tokens WHERE email = ? AND created > ?').bind(email, now() - 3600e3).first();
+    if (recent && recent.n >= 3) return J({ ok: false, reason: 'limit' }, 429);   // 같은 주소로 한 시간에 3번까지
+    const t = rand(32);
+    await env.DB.prepare('INSERT INTO email_tokens (id, email, lang, expires, created) VALUES (?, ?, ?, ?, ?)').bind(await hmac(env, t), email, lang + (body.age14 ? '|14' : ''), now() + EMAIL_MIN * 6e4, now()).run();
+    const ok = await sendMail(env, email, SITE + '/auth/email?t=' + t, lang).catch(() => false);
+    return ok ? J({ ok: true }) : J({ ok: false, reason: 'mail' }, 502);
+  }
+  if (p === '/auth/email' && c.email) {
+    const id = await hmac(env, url.searchParams.get('t') || '');
+    const row = await env.DB.prepare('SELECT email, lang, expires, used FROM email_tokens WHERE id = ?').bind(id).first();
+    if (!row || row.used || row.expires < now()) return back('expired');
+    await env.DB.prepare('UPDATE email_tokens SET used = 1 WHERE id = ?').bind(id).run();
+    const [lg, a14] = String(row.lang || 'ko').split('|');
+    return landing(env, await finish(env, 'email', row.email, row.email, lg, a14 === '14'));
+  }
+
+  if (p === '/api/auth/merge' && post) {   // 같은 이메일 계정과 합칠지: yes → 기존 계정에 이 로그인 방법을 붙임 / no → 따로 새 계정
+    const pid = await hmac(env, String(body.t || ''));
+    const pe = await env.DB.prepare('SELECT provider, sub, email, user_id, lang, expires FROM pending WHERE id = ?').bind(pid).first();
+    if (!pe || pe.expires < now()) return J({ ok: false, reason: 'expired' }, 400);
+    await env.DB.prepare('DELETE FROM pending WHERE id = ?').bind(pid).run();
+    let uid = pe.user_id;
+    if (body.yes) await env.DB.prepare('INSERT OR IGNORE INTO identities (provider, sub, user_id, email, created) VALUES (?, ?, ?, ?, ?)').bind(pe.provider, pe.sub, uid, pe.email, now()).run();
+    else {
+      if (!body.age14) return J({ ok: false, reason: 'age' }, 400);
+      uid = rand(16);
+      await env.DB.batch([
+        env.DB.prepare('INSERT INTO users (id, email, lang, created) VALUES (?, ?, ?, ?)').bind(uid, pe.email, pe.lang, now()),
+        env.DB.prepare('INSERT INTO identities (provider, sub, user_id, email, created) VALUES (?, ?, ?, ?, ?)').bind(pe.provider, pe.sub, uid, null, now()),
+        env.DB.prepare('INSERT INTO wallet (user_id, updated) VALUES (?, ?)').bind(uid, now())
+      ]);
+    }
+    return J({ ok: true }, 200, { 'Set-Cookie': await newSession(env, uid) });
+  }
+
+  const uid = await sessionUser(req, env);
+  if (!uid) return J({ ok: false, reason: 'login' }, 401);
+
+  if (p === '/api/auth/logout' && post) {
+    await env.DB.prepare('DELETE FROM sessions WHERE id = ?').bind(await hmac(env, cookie(req, 'mm_s'))).run();
+    return J({ ok: true }, 200, { 'Set-Cookie': setCookie('mm_s', '', 0) });
+  }
+  if (p === '/api/auth/delete' && post) {   // 탈퇴: 계정·로그인·세션·지갑 즉시 삭제. 결제 기록(op='pay'·'refund-pay')만 법정 보관을 위해 남기고 계정과 끊는다
+    const db = env.DB;
+    await db.batch([
+      db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(uid), db.prepare('DELETE FROM identities WHERE user_id = ?').bind(uid),
+      db.prepare('DELETE FROM wallet WHERE user_id = ?').bind(uid), db.prepare('DELETE FROM pending WHERE user_id = ?').bind(uid),
+      db.prepare("DELETE FROM ledger WHERE user_id = ? AND op NOT IN ('pay', 'refund-pay')").bind(uid),
+      db.prepare("UPDATE ledger SET user_id = 'deleted' WHERE user_id = ?").bind(uid), db.prepare('DELETE FROM users WHERE id = ?').bind(uid)
+    ]);
+    return J({ ok: true }, 200, { 'Set-Cookie': setCookie('mm_s', '', 0) });
+  }
+  if (p === '/api/wallet/migrate' && post) {   // 처음 로그인 때 한 번만: 이 기기의 무료 코인·열람권을 계정에 담는다(유상 코인은 서버 결제로만 생김)
+    const w = await env.DB.prepare('SELECT migrated, own FROM wallet WHERE user_id = ?').bind(uid).first();
+    if (!w || w.migrated) return J({ ok: false, reason: 'done' }, 409);
+    const free = Math.max(0, Math.min(MIGRATE_MAX, Math.floor(+body.free || 0)));
+    const own = [...new Set([...JSON.parse(w.own || '[]'), ...(Array.isArray(body.own) ? body.own : []).filter((k) => ITEMS.includes(k))])];
+    await env.DB.batch([
+      env.DB.prepare('UPDATE wallet SET free = free + ?, own = ?, migrated = 1, updated = ? WHERE user_id = ?').bind(free, JSON.stringify(own), now(), uid),
+      env.DB.prepare('INSERT INTO ledger (user_id, at, op, pool, amt, item) VALUES (?, ?, ?, ?, ?, ?)').bind(uid, now(), 'migrate', 'free', free, 'device')
+    ]);
+    return J(Object.assign({ ok: true }, await me(env, uid)));
+  }
+  if (p === '/api/wallet/skip' && post) { await env.DB.prepare('UPDATE wallet SET migrated = 1 WHERE user_id = ?').bind(uid).run(); return J({ ok: true }); }
+  return J({ ok: false, reason: 'notfound' }, 404);
+}
