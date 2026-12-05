@@ -8983,7 +8983,7 @@ var CHALLENGE = [[{"d":"N","kind":"series","q":[20,26,32,38,44],"o":[50,51,49,52
 if (typeof module !== 'undefined') module.exports = CHALLENGE;
 </script>
 <script>
-var MM_PACKS = {"en": "lang-en.6cb13bc5.js", "ja": "lang-ja.53a599b7.js", "zh-CN": "lang-zh-CN.75927b44.js", "zh-TW": "lang-zh-TW.56979082.js"};
+var MM_PACKS = {"en": "lang-en.9b206f74.js", "ja": "lang-ja.c92ed4a1.js", "zh-CN": "lang-zh-CN.3e4aad46.js", "zh-TW": "lang-zh-TW.6b581fd7.js"};
 var MM_LANGS = ['ko'].concat(Object.keys(MM_PACKS));
 var MM_LANG = (function () {
   var q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
@@ -9089,7 +9089,7 @@ if (DEMO) { try { Storage.prototype.setItem = function () {}; Storage.prototype.
 var PUBLIC = true;
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbx2G0QG_yhq32sInKS2ScJDQsfuMxgpo4yIwiy5BEvhhK5LCy239wUOnT-Dz-FZsfGE/exec";
 var SITE_URL = "https://mymyme.app/";
-var BUILD = "1796367363";
+var BUILD = "1796383411";
 var SID = (function () { try { var v = localStorage.getItem('mymyme_sid'); if (!v) { v = Math.random().toString(36).slice(2, 12); localStorage.setItem('mymyme_sid', v); } return v; } catch (e) { return 'anon'; } })();
 function post(body) { if (!ENDPOINT || DEMO) return Promise.resolve(null); body.sid = SID; if (body.kind === 'hello' || body.kind === 'secret') body.lang = LANG; return fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
 function track(type, data) { post({ kind: 'event', type: type, data: data || {} }); if (REF_FINISH.indexOf(type) >= 0) refDone(); }
@@ -11343,11 +11343,24 @@ V.brainIntro = function () {
       '<button class="btn btn-ghost" data-go="home">' + T('첫 화면으로') + '</button>' +
       '<span class="xs muted" style="text-align:center">' + T('정답을 고르면 바로 다음 문제로 넘어가요. 모르면 가장 그럴듯한 것을 고르세요.') + '</span></div></div>';
 };
+/* 재미 버전(12/4): 두뇌 퍼즐·챌린지 — 고르면 바로 정답/오답 표시 + 소크 반응 + 연속 정답 콤보, 끝나면 색종이. 문항·점수 계산은 그대로(말로 대답은 없음) */
+var BRLK = 0, CHLK = 0;   // 정답 표시 중 두 번 누름 막기(저장 안 함)
+function brCombo(items, ans, upto) { var n = 0; items.slice(0, upto + 1).forEach(function (x) { if (ans[x.id] == null) return; n = ans[x.id] === x.a ? n + 1 : 0; }); return n; }
+function brBub(pose, line) { return '<div class="row" id="brBub" style="gap:8px;align-items:center;min-height:52px">' + (typeof sokSvg === 'function' ? sokSvg(pose, 44) : '') + '<div class="fun-say small" style="flex:1;background:#fff;border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:8px 12px;font-weight:600">' + esc(line) + '</div></div>'; }
+function brReact(el, item, v, items, ans, idx) {
+  var right = v === item.a, cn = right ? brCombo(items, ans, idx) : 0;
+  document.querySelectorAll('[data-bopt],[data-chopt]').forEach(function (x) {
+    var k = +(x.getAttribute('data-bopt') || x.getAttribute('data-chopt')), good = k === item.a, mine = x === el;
+    x.style.borderColor = good ? '#2E9E62' : mine ? '#D9534F' : ''; x.style.background = good ? '#E3F6EC' : mine ? '#FDE8E6' : ''; if (!good && !mine) x.style.opacity = '.55'; x.setAttribute('aria-pressed', mine);
+  });
+  var b = document.getElementById('brBub'); if (b) b.outerHTML = brBub(right ? (cn >= 3 ? 'cheer' : 'thumb') : 'comfort', right ? T('정답!') + (cn >= 2 ? ' 🔥 ' + cn + T('연속!') : '') : T('아깝다! 다음 문제로'));
+  FUN.buzz(); if (right && (cn === 3 || (cn > 3 && cn % 5 === 0))) FUN.confetti();
+}
 V.brain = function () {
   if (!BR.startedAt) { S.view = 'brainIntro'; return V.brainIntro(); }
-  var it = BRAIN[BR.i], BX = EX.brain, cur = BR.ans[it.id], perm = BR.perm[it.id] || [0, 1, 2, 3];
-  return '<div class="screen"><div class="col" style="gap:10px"><div class="row between"><button class="iconbtn" data-act="brPrev" aria-label="' + T('이전 문항') + '">' + ICON.back + '</button><span class="small muted" style="font-weight:500">' + esc(BX.domains[it.d].name) + ' · ' + (BR.i + 1) + ' / 20</span><button class="btn btn-ghost" style="min-height:36px;font-size:13px;padding:0 10px" data-go="home">' + T('나가기') + '</button></div>' + progress(BR.i / 20 * 100) + '</div>' +
-    '<h2 style="margin-top:8px">' + esc(BX.prompt[it.kind]) + '</h2>' + brFigure(it) +
+  var it = BRAIN[BR.i], BX = EX.brain, cb = BR.i > 0 ? brCombo(BRAIN, BR.ans, BR.i - 1) : 0, cur = BR.ans[it.id], perm = BR.perm[it.id] || [0, 1, 2, 3];
+  return '<div class="screen"><div class="col" style="gap:10px"><div class="row between"><button class="iconbtn" data-act="brPrev" aria-label="' + T('이전 문항') + '">' + ICON.back + '</button><span class="small muted" style="font-weight:500">' + esc(BX.domains[it.d].name) + ' · ' + (BR.i + 1) + ' / 20' + (cb >= 2 ? ' <b style="color:#B4471C">🔥 ' + cb + T('콤보') + '</b>' : '') + '</span><button class="btn btn-ghost" style="min-height:36px;font-size:13px;padding:0 10px" data-go="home">' + T('나가기') + '</button></div>' + progress(BR.i / 20 * 100) + '</div>' +
+    '<h2 style="margin-top:8px">' + esc(BX.prompt[it.kind]) + '</h2>' + brFigure(it) + brBub(BR.i % 2 ? 'think' : 'analyze', cb >= 2 ? '🔥 ' + cb + T('연속!') : T('천천히 봐도 돼. 골라 봐!')) +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px">' + perm.map(function (k, n) {
       return '<button class="opt' + (cur === k ? ' on' : '') + '" data-bopt="' + k + '" style="justify-content:center;min-height:84px;flex-direction:column;gap:4px"><span class="xs muted">' + 'ABCD'.charAt(n) + '</span>' + brOption(it, k) + '</button>';
     }).join('') + '</div></div>';
@@ -11946,9 +11959,9 @@ V.chMap = function () {
 };
 V.chPlay = function () {
   var c = CHP.cur; if (!c) { S.view = 'chMap'; return V.chMap(); }
-  var it = CHALLENGE[c.lv - 1][c.i], BX = EX.brain, cur = c.ans[it.id], perm = c.perm[it.id] || [0, 1, 2, 3];
-  return '<div class="screen"><div class="col" style="gap:10px"><div class="row between"><button class="iconbtn" data-act="chPrev" aria-label="' + T('이전 문항') + '">' + ICON.back + '</button><span class="small muted" style="font-weight:500">' + lvName(c.lv) + ' · ' + (c.i + 1) + ' / 10</span><button class="btn btn-ghost" style="min-height:36px;font-size:13px;padding:0 10px" data-go="chMap">' + T('나가기') + '</button></div>' + progress(c.i / 10 * 100) + '</div>' +
-    '<h2 style="margin-top:8px">' + esc(BX.prompt[it.kind]) + '</h2>' + brFigure(it) +
+  var it = CHALLENGE[c.lv - 1][c.i], BX = EX.brain, cb = c.i > 0 ? brCombo(CHALLENGE[c.lv - 1], c.ans, c.i - 1) : 0, cur = c.ans[it.id], perm = c.perm[it.id] || [0, 1, 2, 3];
+  return '<div class="screen"><div class="col" style="gap:10px"><div class="row between"><button class="iconbtn" data-act="chPrev" aria-label="' + T('이전 문항') + '">' + ICON.back + '</button><span class="small muted" style="font-weight:500">' + lvName(c.lv) + ' · ' + (c.i + 1) + ' / 10' + (cb >= 2 ? ' <b style="color:#B4471C">🔥 ' + cb + T('콤보') + '</b>' : '') + '</span><button class="btn btn-ghost" style="min-height:36px;font-size:13px;padding:0 10px" data-go="chMap">' + T('나가기') + '</button></div>' + progress(c.i / 10 * 100) + '</div>' +
+    '<h2 style="margin-top:8px">' + esc(BX.prompt[it.kind]) + '</h2>' + brFigure(it) + brBub(c.i % 2 ? 'think' : 'fight', cb >= 2 ? '🔥 ' + cb + T('연속!') : T('천천히 봐도 돼. 골라 봐!')) +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px">' + perm.map(function (k, n) {
       return '<button class="opt' + (cur === k ? ' on' : '') + '" data-chopt="' + k + '" style="justify-content:center;min-height:84px;flex-direction:column;gap:4px"><span class="xs muted">' + 'ABCD'.charAt(n) + '</span>' + brOption(it, k) + '</button>'; }).join('') + '</div></div>';
 };
@@ -12303,15 +12316,16 @@ document.addEventListener('click', function (ev) {
   if (d.paym !== undefined) { document.querySelectorAll('[data-paym]').forEach(function (b) { b.classList.remove('on'); }); el.classList.add('on'); return; }
   if (d.chlv !== undefined) { chTry(+d.chlv); return; }
   if (d.chopt !== undefined) {
-    var cc = CHP.cur, cit = CHALLENGE[cc.lv - 1][cc.i]; cc.ans[cit.id] = +d.chopt; chSave(); render();
+    var cc = CHP.cur; if (!cc || CHLK) return; var cit = CHALLENGE[cc.lv - 1][cc.i]; cc.ans[cit.id] = +d.chopt; chSave(); CHLK = 1; brReact(el, cit, +d.chopt, CHALLENGE[cc.lv - 1], cc.ans, cc.i);
     setTimeout(function () {
+      CHLK = 0; if (S.view !== 'chPlay') return;
       if (cc.i < 9) { cc.i++; chSave(); render(); window.scrollTo(0, 0); return; }
       var ok = CHALLENGE[cc.lv - 1].map(function (x) { return cc.ans[x.id] === x.a ? '1' : '0'; }).join(''), sc = ok.split('1').length - 1, sec = Math.round((Date.now() - cc.startedAt) / 1000);
       var prev = CHP.best[cc.lv]; if (!prev || sc > prev.score || (sc === prev.score && sec < prev.sec)) CHP.best[cc.lv] = { score: sc, stars: chStars(sc), sec: sec };
       CHP.last = { lv: cc.lv, score: sc, ok: ok, sec: sec }; CHP.cur = null; chSave();
       track('challenge_finish', { lv: cc.lv, score: sc, pass: sc >= CH_PASS ? 1 : 0, sec: sec, ok: ok });
-      go('chResult');
-    }, 220);
+      go('chResult'); if (sc >= CH_PASS) setTimeout(function () { FUN.confetti(); FUN.buzz(); }, 300);   // 통과하면 색종이
+    }, 950);
     return;
   }
   if (d.gnopt !== undefined && S.view === 'gen') {
@@ -12379,13 +12393,14 @@ document.addEventListener('click', function (ev) {
     return;
   }
   if (d.bopt !== undefined) {
-    var bit = BRAIN[BR.i]; BR.ans[bit.id] = +d.bopt; brSave(); render();
+    if (BRLK) return; var bit = BRAIN[BR.i]; BR.ans[bit.id] = +d.bopt; brSave(); BRLK = 1; brReact(el, bit, +d.bopt, BRAIN, BR.ans, BR.i);
     setTimeout(function () {
+      BRLK = 0; if (S.view !== 'brain') return;
       if (BR.i < BRAIN.length - 1) { BR.i++; brSave(); render(); window.scrollTo(0, 0); return; }
       BR.finishedAt = Date.now(); BR.last = { ans: JSON.parse(JSON.stringify(BR.ans)), startedAt: BR.startedAt, finishedAt: BR.finishedAt }; brSave(); var bs = brScore();
       track('brain_finish', { score: bs.total, P: bs.dom.P[0], N: bs.dom.N[0], S: bs.dom.S[0], L: bs.dom.L[0], type: bs.type, sec: bs.sec, ok: BRAIN.map(function (x) { return BR.ans[x.id] === x.a ? 1 : 0; }).join('') });
-      go('brainResult');
-    }, 220);
+      go('brainResult'); setTimeout(function () { FUN.confetti(); FUN.buzz(); }, 300);   // 완주 색종이
+    }, 950);
     return;
   }
   if (d.lik !== undefined) { qAnswered(); S.answers.likert[LIK_ORDER[S.li]] = +d.lik; save(); render(); setTimeout(advanceLikert, 180); return; }
@@ -12883,19 +12898,20 @@ var FUN = (function () {
         (F.micOk() ? '<button class="fun-tog" data-fun="mic" data-svc="' + svc + T('" id="funMic" aria-label="말로 대답하기">🎤 말로</button>') : '') + '</div>';
     },
     /* 장면 카드: art(이모지 장면) · tag · 질문 */
-    scene: function (i, art, tag, q) {
-      return '<div class="fun-scene" style="background:' + F.bg(i) + '">' + (tag ? '<span class="fun-tag">' + esc(tag) + '</span>' : '') +
+    scene: function (i, art, tag, q, bg) {   // bg: 차분한 화면용 배경(없으면 기본 색)
+      return '<div class="fun-scene" style="background:' + (bg || F.bg(i)) + '">' + (tag ? '<span class="fun-tag">' + esc(tag) + '</span>' : '') +
         '<div class="fun-art" aria-hidden="true">' + art + '</div><div class="fun-bub" id="funBub">' + sok('ask', 60) + '<div class="fun-say">' + esc(q) + '</div></div></div>';
     },
     /* 4단계 소크 스티커 답. attr: 버튼에 붙일 data 속성 이름, cur: 지금 고른 값 */
     /* 4단계 소크 스티커 답. labels: 읽어 줄 긴 이름, opt.disp: 단추에 보일 짧은 이름, opt.poses: 단계별 소크 표정 */
     stickers: function (attr, cur, labels, opt) {
       opt = opt || {}; F._poses = opt.poses || null;
-      return '<div class="fun-ans">' + STK.map(function (s, k) { var pose = (opt.poses && opt.poses[k]) || s[0], txt = (opt.disp && opt.disp[k]) || s[1];
+      var n = labels && labels.length === 5 ? 5 : 4, set = STK.slice(0, 4); if (n === 5) set.push(STK[3]);   // 5단계(공감 척도)도 받는다: 표정·짧은 이름은 opt로
+      return '<div class="fun-ans' + (n === 5 ? ' fun-ans5' : '') + '">' + set.map(function (s, k) { var pose = (opt.poses && opt.poses[k]) || s[0], txt = (opt.disp && opt.disp[k]) || s[1];
         return '<button class="fun-st' + (cur === k ? ' pick' : '') + '" data-' + attr + '="' + k + '" aria-pressed="' + (cur === k) + '" aria-label="' + esc((labels && labels[k]) || txt) + '">' + sok(pose, 42) + '<span>' + esc(txt) + '</span></button>'; }).join('') + '</div>';
     },
     react: function (k, line) {   // 고른 뒤 소크 표정과 한마디
-      var pose = (F._poses && F._poses[k]) || STK[k][0];
+      var pose = (F._poses && F._poses[k]) || (STK[k] || STK[3])[0];
       var b = document.getElementById('funBub'); if (b) b.innerHTML = sok(pose, 60) + '<div class="fun-say">' + esc(line) + '</div>';
       var p = document.querySelector('.fun-st[aria-pressed="true"]'); if (p) p.setAttribute('aria-pressed', 'false');
       F.buzz(); F.say(line);
@@ -13064,7 +13080,7 @@ var FUN = (function () {
       '.fun-tag{align-self:flex-start;background:rgba(255,255,255,.2);border-radius:999px;padding:3px 10px;font-size:13px}' +
       '.fun-art{font-size:72px;line-height:1;text-align:center;letter-spacing:6px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.25))}' +
       '.fun-bub{display:flex;gap:8px;align-items:flex-end}.fun-say{background:#fff;color:#1E2140;border-radius:18px 18px 18px 4px;padding:12px 14px;font-size:18px;font-weight:700;line-height:1.45;flex:1;word-break:keep-all}' +
-      '.fun-ans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}' +
+      '.fun-ans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.fun-ans5{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.fun-ans5 .fun-st{font-size:12px;border-radius:16px}' +
       '.fun-st{border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:18px;padding:6px 2px 9px;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;min-height:44px;transition:transform .15s}' +
       '.fun-st:active{transform:scale(.94)}.fun-st.pick{border-color:#4B3FC7;background:#EEEBFF;animation:funBounce .4s}' +
       '.fun-duel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}' +
@@ -13248,13 +13264,30 @@ V.templeIntro = function () {
       '<button class="btn ' + (tpInProgress() || tpDone() ? 'btn-ghost' : 'btn-pri') + '" data-tp="start">' + (tpInProgress() || tpDone() ? '처음부터 다시' : '테스트 시작하기 · 18문항') + '</button>' +
       '<button class="btn btn-ghost" data-go="templeSuggest">내가 아는 좋은 절 추천하기</button></div></div>';
 };
+/* 재미 버전(12/4): 장면 카드 + 공감 문항은 소크 스티커 5단계 + 읽어주기·말로 대답. 쉼 테스트라 색종이 대신 차분한 연출(초록·차 색 배경, 천천히 넘어감). 문항·점수는 그대로 */
+var TP_ART = { s1: '🛋️🌤️', s2: '🧳🗺️', l1: '🪑🌙', s3: '🌀🫖', s4: '🌅⏰', l2: '🌲🍃', s5: '📱🤝', s6: '🔔🌧️', l3: '🏯📜', s7: '📷⛰️', s8: '🏖️📅', l4: '📿🔢', s9: '💬🙂', s10: '🛕👣', l5: '🏮👥', s11: '🍵🪷', s12: '🌇✅', l6: '🌱🤲' };
+var TP_BG = ['linear-gradient(160deg,#4E8A6C,#2F5E48)', 'linear-gradient(160deg,#8A7357,#5E4B36)', 'linear-gradient(160deg,#5C7C8F,#3B5566)'];
+var TP_POSES = ['shrug', 'think', 'tea', 'thumb', 'love'];
+var TP_DISP = ['전혀', '아닌 편', '보통', '그런 편', '정말'];
+var TP_CALM = ['그렇구나, 천천히 가자', '좋아, 마음 가는 대로', '음, 너다운 답이야', '고마워, 다음 장면으로', '숨 한번 쉬고, 다음'];
 V.temple = function () {
   if (!TP.startedAt || TP.finishedAt) { S.view = 'templeIntro'; return V.templeIntro(); }
-  var X = TEMPLE_DATA, id = X.order[TP.i], it = X.items[id], cur = (TP.ans || {})[id];
-  var opts = it.k === 'lk' ? X.lk : it.o;
-  return '<div class="screen"><div class="col" style="gap:10px"><div class="row between"><button class="iconbtn" data-tp="prev" aria-label="이전 문항">' + ICON.back + '</button><span class="small muted" style="font-weight:500">' + (it.k === 'lk' ? '나와 얼마나 비슷해요?' : '상황') + ' · ' + (TP.i + 1) + ' / 18</span><button class="btn btn-ghost" style="min-height:36px;font-size:13px;padding:0 10px" data-go="home">나가기</button></div>' + progress(TP.i / 18 * 100) + '</div>' +
-    '<h2 style="margin-top:8px;line-height:1.5">' + esc(it.q) + '</h2><div class="col" style="gap:8px">' + opts.map(function (o, k) { return '<button class="opt' + (cur === k ? ' on' : '') + '" data-tpopt="' + k + '">' + esc(o) + '</button>'; }).join('') + '</div></div>';
+  var X = TEMPLE_DATA, id = X.order[TP.i], it = X.items[id], cur = (TP.ans || {})[id], lk = it.k === 'lk';
+  var head = '<div class="row between" style="gap:8px"><button class="iconbtn" data-tp="prev" aria-label="이전 문항">' + ICON.back + '</button><span class="small muted" style="font-weight:700;white-space:nowrap">' + (TP.i + 1) + ' / 18</span><span style="flex:1"></span>' + FUN.tools('temple') +
+    '<button class="btn btn-ghost" style="min-height:36px;font-size:13px;padding:0 10px" data-go="home">나가기</button></div>' +
+    '<div style="height:6px;border-radius:3px;background:#E6EFE9;overflow:hidden"><div style="height:100%;width:' + Math.round(TP.i / 18 * 100) + '%;background:#4E8A6C;transition:width .6s"></div></div>';
+  var body = FUN.scene(TP.i, TP_ART[id] || '🪷', (lk ? '나와 얼마나 비슷해요?' : '상황') + ' · ' + (TP.i + 1), it.q, TP_BG[TP.i % 3]);
+  if (lk) body += FUN.stickers('tpopt', cur, X.lk, { disp: TP_DISP, poses: TP_POSES }) + (FUN.micOk() ? '<p class="xs muted" style="margin:0">"그런 편", "보통", "전혀"처럼 말해도 돼요</p>' : '');
+  else body += '<div class="col" style="gap:8px">' + it.o.map(function (o, k) { var on = cur === k;
+      return '<button class="opt fun-oc' + (on ? ' on' : '') + '" data-tpopt="' + k + '" aria-pressed="' + on + '" style="gap:12px;justify-content:flex-start;text-align:left;border-radius:14px"><span aria-hidden="true" style="flex:none;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;background:' + (on ? '#4E8A6C;color:#fff' : '#EEF4F0;color:#2F5E48') + '">' + (k + 1) + '</span><span>' + esc(o) + '</span></button>'; }).join('') + '</div>' +
+      (FUN.micOk() ? '<p class="xs muted" style="margin:0">"1번", "2번"처럼 번호로 말해도 돼요</p>' : '');
+  return '<div class="screen"><div class="col" style="gap:12px">' + head + body + '</div></div>';
 };
+FUN.onMicTp = function () {
+  var it = TEMPLE_DATA.items[TEMPLE_DATA.order[TP.i]];
+  FUN.listen(it.k === 'lk' ? 'lk5' : 'num', function (v) { if (S.view !== 'temple' || v == null) return; var el = document.querySelector('[data-tpopt="' + v + '"]'); if (el) el.click(); });
+};
+(function () { var prev = FUN.onMic; FUN.onMic = function () { if (S.view === 'temple') return FUN.onMicTp(); if (prev) prev(); }; })();
 function tpSdSelect(id, sd, sgg) {
   var R = tpRegions(), s = R.filter(function (x) { return x[0] === sd; })[0] || R[0];
   return '<div class="grid2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="f">시·도<select class="inp" id="' + id + 'Sd" data-tpsd="' + id + '">' + R.map(function (x) { return '<option' + (x[0] === s[0] ? ' selected' : '') + '>' + esc(x[0]) + '</option>'; }).join('') + '</select></label>' +
@@ -13359,15 +13392,22 @@ function tpSugSend() {
 }
 function tpAdvance() {
   setTimeout(function () {
+    if (S.view !== 'temple') return;
     if (TP.i < 17) { TP.i++; tpSave(); render(); window.scrollTo(0, 0); return; }
     TP.finishedAt = Date.now(); TP.last = { ans: TP.ans, startedAt: TP.startedAt, finishedAt: TP.finishedAt }; tpSave();
     var r = tpScore(TP.ans); track('temple_finish', { mode: r.rank[0], top: r.rank[0], t2: r.rank[1], sec: Math.round((TP.finishedAt - TP.startedAt) / 1000) });
     go(TP.sd ? 'templeResult' : 'templeAsk');
-  }, 200);
+  }, 850);   // 소크 한마디를 볼 수 있게 천천히
 }
 /* 클릭 처리: 처리했으면 true */
 function tpClick(el, d) {
-  if (d.tpopt !== undefined && S.view === 'temple') { TP.ans[TEMPLE_DATA.order[TP.i]] = +d.tpopt; tpSave(); render(); tpAdvance(); return true; }
+  if (d.tpopt !== undefined && S.view === 'temple') {
+    if (TP.lock) return true; var tv = +d.tpopt; TP.ans[TEMPLE_DATA.order[TP.i]] = tv; tpSave(); TP.lock = 1;
+    document.querySelectorAll('[data-tpopt]').forEach(function (x) { var on = x === el; x.classList.toggle('on', on); x.classList.toggle('pick', on); x.setAttribute('aria-pressed', on); });
+    var tline = TP_CALM[(TP.i + tv) % TP_CALM.length], tb = document.getElementById('funBub');
+    if (tb) tb.innerHTML = (typeof sokSvg === 'function' ? sokSvg(TEMPLE_DATA.items[TEMPLE_DATA.order[TP.i]].k === 'lk' ? TP_POSES[tv] : (TP.i % 2 ? 'tea' : 'breath'), 60) : '') + '<div class="fun-say">' + esc(tline) + '</div>';
+    FUN.say(tline); setTimeout(function () { TP.lock = 0; }, 900); tpAdvance(); return true;   // 진동·색종이 없이 천천히
+  }
   if (d.tpset !== undefined) { var sdE = document.getElementById('tpaSd'), sgE = document.getElementById('tpaSgg'); if (sdE) { TP.sd = sdE.value; TP.sgg = sgE.value; } TP[d.tpset] = d.v; tpSave(); render(); return true; }
   if (d.tpsug !== undefined) {
     tpSugRead(); var k = d.tpsug, v = d.v;
