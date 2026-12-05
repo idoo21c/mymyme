@@ -124,6 +124,20 @@ async function compatShare(req, env, url) {
     .on('title', { element(e) { e.setInnerContent(title + ' | MyMyMe'); } })
     .transform(new Response(page.body, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' } }));
 }
+const FX_CUR = ['USD', 'JPY', 'CNY', 'TWD'];
+async function fxApi(env) {
+  const now = Date.now();
+  let c = env.PUSH ? await env.PUSH.get('fx:krw', 'json') : null;
+  if (!c || now - c.at > 6 * 3600e3) {
+    const r = await fetch('https://open.er-api.com/v6/latest/KRW', { cf: { cacheTtl: 3600 } }).then((x) => x.json()).catch(() => null);
+    if (r && r.result === 'success' && r.rates && FX_CUR.every((k) => typeof r.rates[k] === 'number' && r.rates[k] > 0)) {
+      c = { at: now, date: r.time_last_update_utc || '', rates: Object.fromEntries(FX_CUR.map((k) => [k, r.rates[k]])) };
+      if (env.PUSH) await env.PUSH.put('fx:krw', JSON.stringify(c));
+    }
+  }
+  if (!c) return json({ ok: false, reason: 'fx' }, 503);
+  return new Response(JSON.stringify({ ok: true, base: 'KRW', date: c.date, rates: c.rates, src: 'https://www.exchangerate-api.com' }), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=1800' } });
+}
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -142,6 +156,9 @@ export default {
     }
     if (url.pathname.startsWith('/api/auth/') || url.pathname.startsWith('/api/wallet/') || url.pathname.startsWith('/auth/')) {   // 간단 로그인·서버 지갑 (D1). 설정 전엔 config만 on:false로 응답
       try { return await authApi(req, env, url); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
+    }
+    if (url.pathname === '/api/fx' && req.method === 'GET') {   // 해외 화면 가격 표시용 환율(원 → USD·JPY·CNY·TWD). 출처: ExchangeRate-API 공개 엔드포인트(하루 1번 갱신), 6시간 캐시
+      try { return await fxApi(env); } catch (err) { return json({ ok: false, reason: 'error' }, 502); }
     }
     if (url.pathname.startsWith('/api/push/')) {
       if (!env.PUSH) return json({ ok: false, reason: 'no-kv' }, 503);
