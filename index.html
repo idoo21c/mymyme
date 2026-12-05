@@ -8984,7 +8984,7 @@ var CHALLENGE = [[{"d":"N","kind":"series","q":[20,26,32,38,44],"o":[50,51,49,52
 if (typeof module !== 'undefined') module.exports = CHALLENGE;
 </script>
 <script>
-var MM_PACKS = {"en": "lang-en.bf61cca9.js", "ja": "lang-ja.9c59fb42.js", "zh-CN": "lang-zh-CN.68e63a61.js", "zh-TW": "lang-zh-TW.7c0296ea.js"};
+var MM_PACKS = {"en": "lang-en.1e017cb0.js", "ja": "lang-ja.9748545c.js", "zh-CN": "lang-zh-CN.4495f071.js", "zh-TW": "lang-zh-TW.723fc4c2.js"};
 var MM_LANGS = ['ko'].concat(Object.keys(MM_PACKS));
 var MM_LANG = (function () {
   var q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
@@ -9090,7 +9090,7 @@ if (DEMO) { try { Storage.prototype.setItem = function () {}; Storage.prototype.
 var PUBLIC = true;
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbx2G0QG_yhq32sInKS2ScJDQsfuMxgpo4yIwiy5BEvhhK5LCy239wUOnT-Dz-FZsfGE/exec";
 var SITE_URL = "https://mymyme.app/";
-var BUILD = "1796467531";
+var BUILD = "1796471369";
 var SID = (function () { try { var v = localStorage.getItem('mymyme_sid'); if (!v) { v = Math.random().toString(36).slice(2, 12); localStorage.setItem('mymyme_sid', v); } return v; } catch (e) { return 'anon'; } })();
 function post(body) { if (!ENDPOINT || DEMO) return Promise.resolve(null); body.sid = SID; if (body.kind === 'hello' || body.kind === 'secret') body.lang = LANG; return fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
 function track(type, data) { post({ kind: 'event', type: type, data: data || {} }); if (REF_FINISH.indexOf(type) >= 0) refDone(); }
@@ -10086,11 +10086,27 @@ function scaleOpts(cur, kind) {
 V.likert = function () {
   var id = LIK_ORDER[S.li], it = STAGE.likert.items[id], blk = LIK_BLOCK_OF[id];
   return '<div class="screen"><div class="col" style="gap:10px">' +
-    T('<div class="row between"><button class="iconbtn" data-act="likPrev" aria-label="이전 문항">') + ICON.back + T('</button><span class="small muted" style="font-weight:500">2 / 4 단계 · ') + (S.li + 1) + ' / 60</span>' + editBirthBtn() + '</div>' + progress(overall()) + '<span class="xs muted" style="text-align:right">' + leftLine() + '</span>' + '</div>' + cheer('likert', S.li) +
-    likPeek() + '<div class="col" style="gap:14px;margin-top:12px;min-height:150px"><span class="pill pill-coral">' + esc(blk.title) + '</span><h1 style="font-size:23px;line-height:1.5">' + esc(it.text) + '</h1></div>' +
-    T('<div class="col" style="gap:10px" role="radiogroup" aria-label="응답">') + scaleOpts(S.answers.likert[id], 'lik') + '</div>' +
-    T('<p class="xs muted" style="text-align:center;margin-top:auto">답을 고르면 다음 문항으로 넘어가요</p></div>');
+    T('<div class="row between"><button class="iconbtn" data-act="likPrev" aria-label="이전 문항">') + ICON.back + T('</button><span class="small muted" style="font-weight:500">2 / 4 단계 · ') + (S.li + 1) + ' / 60</span>' + editBirthBtn() + '</div>' + '<div style="margin-top:-4px">' + FUN.tools('saju') + '</div>' + progress(overall()) + '<span class="xs muted" style="text-align:right">' + leftLine() + '</span>' + '</div>' + likCheer() +
+    likPeek() +
+    FUN.scene(S.li, LIK_ART[id] || '🪞', blk.title + ' · ' + (S.li + 1), it.text) +
+    FUN.stickers('likk', likK(S.answers.likert[id]), Q.scale.labels, { disp: likDisp(), poses: LIK_POSES }) +
+    (FUN.micOk() ? T('<p class="xs muted" style="text-align:center;margin:0">"그런 편", "보통", "전혀"처럼 말해도 돼요</p>') : T('<p class="xs muted" style="text-align:center;margin:0">답을 고르면 다음 문항으로 넘어가요</p>')) + '</div>';
 };
+/* 재미 버전(12/5): 장면 카드 + 소크 스티커 5단계 + 읽어주기·말로 대답. 문항·순서·점수는 그대로(스티커 k번째 = Q.scale.values[k]) */
+var LIK_ART = { ei01: '👋🙂', ei02: '🛋️📅', ei03: '💡👥', ei04: '🎉🔋', ei05: '💬📵', ei06: '🎸👥', ei07: '🗣️🧩', ei08: '🤔💭', ei09: '🎤✨', ei10: '🤝🌊', ei11: '🍜🪑', ei12: '👯⚡',
+  sn01: '📦📖', sn02: '💭🦄', sn03: '✅🛠️', sn04: '❓🌌', sn05: '📊🔢', sn06: '🔍🗝️', sn07: '👀📌', sn08: '🔭🧑', sn09: '📝🎯', sn10: '🧩💡', sn11: '🍳⚖️', sn12: '🛤️🌿',
+  tf01: '😟🛠️', tf02: '💗🧭', tf03: '⚖️💬', tf04: '🎬😢', tf05: '📋🙏', tf06: '🥺💭', tf07: '⚖️🤲', tf08: '☕👥', tf09: '📈🧠', tf10: '🙅‍♀️😣', tf11: '🗣️🏆', tf12: '👀🎭',
+  jp01: '✈️🗓️', jp02: '⏰🔥', jp03: '✅📝', jp04: '🔀🎢', jp05: '🧹🗂️', jp06: '🚪🚪', jp07: '⌚🚶', jp08: '🛍️✨', jp09: '⚡➡️', jp10: '🦋🔄', jp11: '📏🏗️', jp12: '🎈☀️',
+  gd01: '🔁😓', gd02: '🧯😌', gd03: '🗨️🌪️', gd04: '🌙🌀', gd05: '⏱️💪', gd06: '🌦️🎭', gd07: '🌱🏃', gd08: '🏙️🐢', gd09: '🧘🎛️', gd10: '☁️😟', gd11: '🆘🧑‍🤝‍🧑', gd12: '🌅🙂' };
+var LIK_LOCK = 0;
+function likDisp() { return [T('전혀'), T('아닌 편'), T('보통'), T('그런 편'), T('매우')]; }
+var LIK_POSES = ['shrug', 'think', 'tea', 'thumb', 'love'];
+function likReact(k) { return [T('나랑은 거리가 먼 얘기구나'), T('음, 살짝 아닌 쪽이구나'), T('반반이구나, 그럴 수 있지'), T('오, 그런 편이구나'), T('완전 너 얘기구나!')][k]; }
+function likK(v) { var k = Q.scale.values.indexOf(v); return k < 0 ? undefined : k; }
+function likCheer() {   // 기존 단계별 응원을 소크가 미리 건네는 말로(같은 글, 같은 자리)
+  var c = (Q.cheers && Q.cheers.likert || {})[String(S.li)]; if (!c) return '';
+  return sokK('cheer', esc(c), 44) || cheer('likert', S.li);
+}
 /* 중간 결과 한 조각: 20번째·48번째 문항을 지나면 3문항 동안 축 하나의 기울기를 미리 보여 준다 */
 function likPeek() {
   if (LANG !== 'ko') return '';
@@ -11884,6 +11900,7 @@ function gnMic() {
   if (GN.i >= 16 && GN.rev === GN.i) return;
   FUN.listen('num', function (v) { if (S.view !== 'gen') return; var el = GN.i < 16 ? document.querySelector('[data-gnopt="' + v + '"]') : document.querySelectorAll('[data-gnq]')[v]; if (el) el.click(); });
 }
+document.addEventListener('DOMContentLoaded', function () { if (typeof FUN === 'undefined') return; var prev = FUN.onMic; FUN.onMic = function () { if (S.view === 'likert') return FUN.listen('lk5', function (v) { if (S.view !== 'likert' || v == null) return; var b = document.querySelector('[data-likk="' + v + '"]'); if (b) b.click(); }); if (prev) prev(); }; });
 document.addEventListener('DOMContentLoaded', function () { if (typeof FUN === 'undefined') return; var prev = FUN.onMic; FUN.onMic = function () { if (S.view === 'gen') return gnMic(); if (prev) prev(); }; });
 function gnAdvance() {
   setTimeout(function () {
@@ -12421,6 +12438,11 @@ document.addEventListener('click', function (ev) {
     return;
   }
   if (d.lik !== undefined) { qAnswered(); S.answers.likert[LIK_ORDER[S.li]] = +d.lik; save(); render(); setTimeout(advanceLikert, 180); return; }
+  if (d.likk !== undefined && S.view === 'likert') {   // 소크 스티커: k번째 → 기존 점수값 그대로
+    if (LIK_LOCK) return; var kk = +d.likk, lv = Q.scale.values[kk]; if (lv === undefined) return;
+    qAnswered(); S.answers.likert[LIK_ORDER[S.li]] = lv; save(); LIK_LOCK = 1; el.classList.add('pick'); el.setAttribute('aria-pressed', 'true');
+    FUN.react(kk, likReact(kk)); setTimeout(function () { LIK_LOCK = 0; if (S.view === 'likert') advanceLikert(); }, 650); return;
+  }
   if (d.sc !== undefined) {
     qAnswered(); S.answers.scenario[SC_ITEMS[S.si].id] = +d.sc; save(); render();
     setTimeout(function () { if (S.si === 11) { qFlush('section'); track('scenario_done'); go('interlude2'); } else { S.si++; save(); render(); } }, 180); return;
