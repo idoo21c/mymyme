@@ -553,13 +553,16 @@ function homeCard() {
 }
 
 /* ---------- 알림 보내기 (웹 푸시) : Cloudflare Worker /api/push 를 관리자 비밀번호로 호출 ---------- */
-var PUSH = { count: null, busy: false, log: [] };
+var PUSH = { count: null, busy: false, log: [], target: '' };
+var PUSH_TG = [['', '알림 켠 모든 기기'], ['members', '로그인 회원'], ['mkt', '소식 받기 동의 회원'], ['hanseal', '한씰 알림 신청 회원']];
 function wpost(path, body) { body.key = KEY; return fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
-function pushCount() { wpost('/api/push/count', {}).then(function (j) { PUSH.count = j && j.ok ? j.count : (j && j.reason === 'no-kv' ? '설정 전' : '확인 실패'); render(); }, function () { PUSH.count = '확인 실패'; render(); }); }
+function pushCount() { wpost('/api/push/count', { target: PUSH.target }).then(function (j) { PUSH.count = j && j.ok ? j.count : (j && j.reason === 'no-kv' ? '설정 전' : '확인 실패'); render(); }, function () { PUSH.count = '확인 실패'; render(); }); }
 function pushTab() {
   if (PUSH.count === null) { PUSH.count = '…'; pushCount(); }
   var h = DATA.home || {};
-  return '<div class="kpis">' + kpi('알림 구독 기기', PUSH.count, '발송 서버 기준(지금 받을 수 있는 기기)') + kpi('알림 켠 사람', (h.push || 0) + '명', '앱 기록 기준') + '</div>' +
+  var tgSel = '<div class="row" style="gap:6px;flex-wrap:wrap"><span class="small" style="align-self:center">받는 사람</span>' + PUSH_TG.map(function (x) { return '<button class="sec" data-ptg="' + x[0] + '" style="' + (PUSH.target === x[0] ? 'border-color:var(--ink);font-weight:700' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+    (PUSH.target ? '<p class="small muted" style="margin:0">회원 대상은 로그인한 상태에서 알림을 켠 기기만 해당돼요(이번 업데이트 뒤 알림을 켠 기기부터 잡혀요). ' + (PUSH.target === 'members' ? '광고성 알림은 \'소식 받기 동의 회원\'으로 보내 주세요.' : '') + '</p>' : '');
+  return tgSel + '<div class="kpis">' + kpi('알림 구독 기기', PUSH.count, (PUSH.target ? PUSH_TG.filter(function (x) { return x[0] === PUSH.target; })[0][1] + ' · ' : '') + '발송 서버 기준(지금 받을 수 있는 기기)') + kpi('알림 켠 사람', (h.push || 0) + '명', '앱 기록 기준') + '</div>' +
     '<div class="card col" style="gap:10px"><h2>알림 보내기</h2><p class="small muted">알림을 켠 사람에게만 가요. 새 기능·공지는 \'서비스 소식\'으로, 할인·이벤트처럼 광고 성격이면 제목 앞에 (광고)를 붙이고 밤 9시~아침 8시는 피해 주세요.</p>' +
     '<label class="small">제목 (최대 60자)<input id="pt" maxlength="60" placeholder="예: 새 테스트 \'다크 성향\'이 열렸어요" style="width:100%;height:42px;font-size:15px"></label>' +
     '<label class="small">내용 (최대 180자)<textarea id="pb" maxlength="180" rows="3" style="width:100%;font-size:15px" placeholder="예: 5분이면 끝나요. 지금 확인해 보세요."></textarea></label>' +
@@ -572,21 +575,115 @@ function pushSend(only) {
   var t = (document.getElementById('pt').value || '').trim(), b = (document.getElementById('pb').value || '').trim(), u = (document.getElementById('pu').value || '/').trim(), sid = (document.getElementById('psid').value || '').trim();
   if (!t) { alertBox('제목을 넣어 주세요'); return; }
   if (only && !sid) { alertBox('테스트 받을 익명번호를 넣어 주세요'); return; }
-  if (!only && !confirm('알림을 켠 모든 사람에게 보낼까요?\n\n' + t + '\n' + b)) return;
+  if (!only && !confirm((PUSH.target ? PUSH_TG.filter(function (x) { return x[0] === PUSH.target; })[0][1] + '에게' : '알림을 켠 모든 사람에게') + ' 보낼까요?\n\n' + t + '\n' + b)) return;
   PUSH.busy = true; var tot = { sent: 0, failed: 0, removed: 0 }, started = new Date().toLocaleTimeString();
   var step = function (cursor) {
-    return wpost('/api/push/send', { title: t, body: b, url: u, sid: only ? sid : '', cursor: cursor || '' }).then(function (j) {
+    return wpost('/api/push/send', { title: t, body: b, url: u, sid: only ? sid : '', target: only ? '' : PUSH.target, cursor: cursor || '' }).then(function (j) {
       if (!j || !j.ok) throw new Error(j && j.reason || 'fail');
       tot.sent += j.sent; tot.failed += j.failed; tot.removed += j.removed;
       if (!j.done && j.cursor) return step(j.cursor);
     });
   };
   render();
-  step('').then(function () { PUSH.log.unshift(started + ' · ' + (only ? '테스트(' + sid + ')' : '전체') + ' · "' + t + '" · 성공 ' + tot.sent + ' · 실패 ' + tot.failed + (tot.removed ? ' · 만료 정리 ' + tot.removed : '')); },
+  step('').then(function () { PUSH.log.unshift(started + ' · ' + (only ? '테스트(' + sid + ')' : (PUSH.target ? PUSH_TG.filter(function (x) { return x[0] === PUSH.target; })[0][1] : '전체')) + ' · "' + t + '" · 성공 ' + tot.sent + ' · 실패 ' + tot.failed + (tot.removed ? ' · 만료 정리 ' + tot.removed : '')); },
     function (e) { PUSH.log.unshift(started + ' · 보내지 못했어요 (' + (e.message === 'auth' ? '관리자 비밀번호 확인 실패' : e.message === 'no-kv' ? '발송 서버 설정 전' : e.message) + ')'); })
     .then(function () { PUSH.busy = false; PUSH.count = null; render(); });
 }
 function alertBox(m) { alert(m); }
+
+/* ---------- 회원 관리·회원 대상 마케팅 (Worker /api/members/*) ----------
+   이메일은 가린 채(a•••@도메인)만 보여 준다. 광고 메일은 소식 받기 동의 회원에게만, 제목 앞 (광고), 밤 9시~아침 8시 발송 막힘, 수신 거부 링크 자동 */
+var MEM = { st: null, rows: null, page: 0, busy: false, log: [], kind: 'ad', lang: 'all', topic: '', cnt: null, sending: false };
+var MEM_PROV = { google: '구글', kakao: '카카오', email: '이메일 링크' }, MEM_LANG = { ko: '한국어', en: '영어', ja: '일본어', 'zh-CN': '중국어 간체', 'zh-TW': '중국어 번체', th: '태국어' };
+function memLoad() {
+  MEM.busy = true;
+  Promise.all([wpost('/api/members/stats', {}), wpost('/api/members/list', { page: MEM.page })]).then(function (r) {
+    MEM.busy = false; MEM.st = r[0] && r[0].ok ? r[0] : { err: (r[0] && r[0].reason) || 'fail' }; MEM.rows = r[1] && r[1].ok ? r[1].rows : []; render(); memCount();
+  }, function () { MEM.busy = false; MEM.st = { err: 'net' }; render(); });
+}
+function memCount() { MEM.cnt = '…'; wpost('/api/members/count', { kind: MEM.kind, lang: MEM.lang, topic: MEM.topic }).then(function (j) { MEM.cnt = j && j.ok ? j.count : '확인 실패'; render(); }, function () { MEM.cnt = '확인 실패'; render(); }); }
+function membersTab() {
+  if (!MEM.st && !MEM.busy) memLoad();
+  var st = MEM.st;
+  if (!st) return '<div class="card"><p class="small muted">불러오는 중…</p></div>';
+  if (st.err) return '<div class="card"><p class="small">' + (st.err === 'off' ? '로그인 서버 설정 전이에요(D1·SESSION_SECRET).' : st.err === 'auth' ? '관리자 비밀번호 확인 실패' : '불러오지 못했어요 (' + esc(st.err) + ')') + '</p></div>';
+  var tb = function (title, rows, names) { var max = Math.max.apply(null, rows.map(function (x) { return x.n; }).concat([1])); return '<div class="card"><h2>' + title + '</h2>' + (rows.length ? rows.map(function (x) { return hbar(names[x.k] || x.k || '미상', x.n, max, x.n + '명'); }).join('') : '<p class="small muted">데이터 없음</p>') + '</div>'; };
+  var dmax = Math.max.apply(null, (st.days || []).map(function (x) { return x.n; }).concat([1]));
+  var opt = function (name, cur, list) { return list.map(function (x) { return '<button class="sec" data-mem' + name + '="' + x[0] + '" style="' + (cur === x[0] ? 'border-color:var(--ink);font-weight:700' : '') + '">' + x[1] + '</button>'; }).join(''); };
+  return '<div class="kpis">' + kpi('전체 회원', st.total, '최근 7일 +' + st.d7 + ' · 30일 +' + st.d30) + kpi('메일 받을 수 있는 회원', st.mail, '카카오 회원은 이메일이 없어요') +
+      kpi('소식 받기 동의', st.mkt, '그중 메일 가능 ' + st.mktMail + '명') + kpi('한씰 알림 신청', st.hanseal, '로그인 회원 기준') + kpi('카카오톡 채널 친구(확인된 회원)', st.kchOn ? st.kch : '설정 전', st.kchOn ? '카카오 로그인 회원 중 채널 추가 확인' : 'KAKAO_CHANNEL 값을 넣으면 켜져요') + '</div>' +
+    '<div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">' + tb('로그인 방법별', st.prov || [], MEM_PROV) + tb('언어별', st.lang || [], MEM_LANG) +
+      '<div class="card"><h2>최근 14일 가입</h2>' + ((st.days || []).length ? st.days.map(function (x) { return hbar(x.d.slice(5), x.n, dmax, x.n + '명'); }).join('') : '<p class="small muted">데이터 없음</p>') + '</div></div>' +
+    '<div class="card col" style="gap:10px"><h2>회원에게 메일 보내기</h2>' +
+      (st.mailOn ? '' : '<p class="small" style="color:#B3261E">메일 발송 설정(MAIL_API_KEY) 전이라 보낼 수 없어요.</p>') +
+      '<div class="row" style="gap:6px;flex-wrap:wrap"><span class="small" style="align-self:center">종류</span>' + opt('kind', MEM.kind, [['ad', '광고·이벤트 (동의 회원만)'], ['notice', '서비스 공지 (메일 있는 회원 전체)']]) + '</div>' +
+      '<div class="row" style="gap:6px;flex-wrap:wrap"><span class="small" style="align-self:center">언어</span>' + opt('lang', MEM.lang, [['all', '전체']].concat(Object.keys(MEM_LANG).map(function (k) { return [k, MEM_LANG[k]]; }))) + '</div>' +
+      '<div class="row" style="gap:6px;flex-wrap:wrap"><span class="small" style="align-self:center">대상</span>' + opt('topic', MEM.topic, [['', '조건 없음'], ['hanseal', '한씰 알림 신청자']]) + '</div>' +
+      '<p class="small" style="margin:0">받는 사람 <b>' + esc(MEM.cnt == null ? '–' : MEM.cnt) + '</b>명</p>' +
+      '<p class="xs muted" style="margin:0;line-height:1.6">' + (MEM.kind === 'ad' ? '광고 메일은 제목 앞에 (광고)가 자동으로 붙고, 아래에 회사 정보와 수신 거부 링크가 들어가요. 한국 시간 밤 9시~아침 8시에는 보낼 수 없어요(야간 동의를 따로 받지 않음).' : '서비스 공지는 약관 변경·운영 안내처럼 꼭 알려야 하는 내용만 보내 주세요. 할인·이벤트·새 테스트 홍보는 광고로 보내야 해요.') + '</p>' +
+      '<label class="small">제목 (최대 80자)<input id="mt" maxlength="80" style="width:100%;height:42px;font-size:15px" placeholder="예: 새 테스트 \'내 이름을 한글로\'가 열렸어요"></label>' +
+      '<label class="small">내용 (최대 2,000자, 줄바꿈 그대로)<textarea id="mb" maxlength="2000" rows="6" style="width:100%;font-size:15px"></textarea></label>' +
+      '<div class="row" style="gap:8px;flex-wrap:wrap"><label class="small" style="flex:1;min-width:160px">버튼 글자 (선택)<input id="mbt" maxlength="30" style="width:100%;height:42px;font-size:15px" placeholder="예: 지금 해 보기"></label><label class="small" style="flex:1;min-width:160px">버튼 주소 (사이트 안 경로)<input id="mp" value="/" style="width:100%;height:42px;font-size:15px"></label></div>' +
+      '<div class="row" style="gap:8px;flex-wrap:wrap"><input id="mtest" type="email" placeholder="시험 받을 내 메일 주소" style="flex:1;min-width:200px;height:42px;font-size:14px"><button class="sec" id="memTest"' + (MEM.sending ? ' disabled' : '') + '>시험 발송</button></div>' +
+      '<button id="memSend"' + (MEM.sending || !st.mailOn ? ' disabled' : '') + ' style="height:46px">' + (MEM.sending ? '보내는 중…' : '받는 사람 모두에게 보내기') + '</button>' +
+      (MEM.log.length ? '<div class="col small" style="gap:4px">' + MEM.log.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' : '') +
+      '<p class="xs muted" style="margin:0">앱 알림(푸시)으로 회원에게 보내려면 \'알림\' 탭에서 받는 사람을 \'로그인 회원\'·\'소식 받기 동의 회원\'으로 고르세요.</p></div>' +
+    greyBox() +
+    '<div class="card"><h2>회원 목록 <span class="small muted">(최근 가입 순 · 50명씩 · 이메일은 가려서 보여요)</span></h2><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>번호</th><th>가입일</th><th>로그인 방법</th><th>이메일</th><th>언어</th><th>소식 받기</th><th>알림 신청</th></tr></thead><tbody>' +
+      ((MEM.rows || []).length ? MEM.rows.map(function (r) { return '<tr><td>' + esc(r.no) + '</td><td>' + new Date(r.at).toLocaleDateString('ko-KR') + '</td><td>' + esc(r.prov.split(',').map(function (x) { return MEM_PROV[x] || x; }).join(', ')) + '</td><td>' + esc(r.email || '–') + '</td><td>' + esc(MEM_LANG[r.lang] || r.lang) + '</td><td>' + (r.mkt ? '✓ ' + new Date(r.mktAt).toLocaleDateString('ko-KR') : '–') + '</td><td>' + esc(r.notify.map(function (x) { return x === 'hanseal' ? '한씰' : x; }).join(', ') || '–') + '</td></tr>'; }).join('') : '<tr><td colspan="7" class="muted">데이터 없음</td></tr>') +
+      '</tbody></table></div><div class="row" style="gap:8px;margin-top:8px"><button class="sec" data-mempage="-1"' + (MEM.page ? '' : ' disabled') + '>이전</button><span class="small" style="align-self:center">' + (MEM.page + 1) + '쪽</span><button class="sec" data-mempage="1"' + ((MEM.rows || []).length < 50 ? ' disabled' : '') + '>다음</button><button class="sec" id="memReload">새로고침</button></div></div>';
+}
+/* ---------- 그레이 콘텐츠 → 회원 소식 (피클이 /blog/feed.json 에 올린 글을 푸시·메일·카톡 채널 문구로) ----------
+   피드 형식은 docs/grey-feed.md. 피드가 아직 없으면 /blog/ 목록에서 제목·주소만 읽는다(초안은 직접 다듬기) */
+var GREY = { items: null, src: '', busy: false };
+function greyLoad() {
+  GREY.busy = true;
+  fetch('/blog/feed.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+    GREY.items = (j && Array.isArray(j.items) ? j.items : []).filter(function (x) { return x && x.id && x.title; }).slice(0, 30); GREY.src = 'feed'; GREY.busy = false; setTimeout(render, 0);
+  }).catch(function () {
+    fetch('/blog/', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (h) {
+      var d = new DOMParser().parseFromString(h || '', 'text/html'), seen = {};
+      GREY.items = [].slice.call(d.querySelectorAll('a[href^="/blog/"]')).map(function (a) { return { id: a.getAttribute('href').replace(/^\/blog\//, '').replace(/\/$/, ''), url: a.getAttribute('href'), title: (a.textContent || '').trim(), lang: 'en' }; })
+        .filter(function (x) { if (!x.id || seen[x.id] || !x.title) return false; seen[x.id] = 1; return true; });
+      GREY.src = 'blog'; GREY.busy = false; render();
+    }, function () { GREY.items = []; GREY.src = 'none'; GREY.busy = false; render(); });
+  });
+}
+function greyPick(id) { return (GREY.items || []).filter(function (x) { return x.id === id; })[0]; }
+function greyUrl(it, ch) { var u = it.url || ('/blog/' + it.id); return u + (u.indexOf('?') < 0 ? '?' : '&') + 'utm_source=' + ch + '&utm_medium=member&utm_campaign=grey-' + encodeURIComponent(it.id); }
+function greyKo(it) { return it.ko || {}; }
+function greyKakao(it) {
+  var k = greyKo(it), t = it.kakao || ((k.title || it.title) + '\n\n' + (k.summary || it.summary || ''));
+  return t.trim() + '\n\n👉 https://mymyme.app' + greyUrl(it, 'kakao');
+}
+function greyBox() {
+  if (!GREY.items && !GREY.busy) greyLoad();
+  if (!GREY.items) return '<div class="card"><h2>그레이 콘텐츠 보내기</h2><p class="small muted">불러오는 중…</p></div>';
+  return '<div class="card col" style="gap:10px"><h2>그레이 콘텐츠 보내기</h2>' +
+    '<p class="small muted" style="margin:0">' + (GREY.src === 'feed' ? '피클이 올린 콘텐츠 피드(/blog/feed.json)예요.' : GREY.src === 'blog' ? '콘텐츠 피드(/blog/feed.json)가 아직 없어 블로그 목록에서 제목만 읽었어요. 요약·카톡 문구는 피클이 피드를 올리면 자동으로 채워져요.' : '블로그 글을 찾지 못했어요.') + '</p>' +
+    (GREY.items.length ? GREY.items.map(function (it) { var k = greyKo(it); return '<div class="row" style="gap:10px;align-items:center;border-top:1px solid #EEECF4;padding-top:10px;flex-wrap:wrap"><div class="col" style="gap:2px;flex:1;min-width:220px"><b class="small">' + esc(k.title || it.title) + '</b><span class="xs muted">' + esc((it.published || '') + (it.lang ? ' · ' + it.lang : '') + (it.audience ? ' · 대상 ' + it.audience.join(',') : '')) + '</span></div>' +
+      '<button class="sec" data-grey="push" data-gid="' + esc(it.id) + '">푸시 초안</button><button class="sec" data-grey="mail" data-gid="' + esc(it.id) + '">메일 초안</button><button class="sec" data-grey="kakao" data-gid="' + esc(it.id) + '">카톡 채널 문구 복사</button></div>'; }).join('') : '') +
+    '<p class="xs muted" style="margin:0;line-height:1.6">카카오톡: \'카카오톡 채널 관리자센터 → 메시지 → 새 메시지\'에 붙여넣어 채널 친구에게 보내요(광고 메시지는 한국 시간 08:00~20:50에만). 앱 안 \'내 계정 → 카카오톡으로 소식 받기\'로 채널을 추가한 사람이 받아요. 링크에는 utm_source=kakao가 붙어 유입을 따로 셀 수 있어요.</p>' +
+    '<button class="sec" id="greyReload" style="align-self:flex-start">다시 불러오기</button></div>';
+}
+function greyAct(op, id) {
+  var it = greyPick(id); if (!it) return; var k = greyKo(it), ko = !it.lang || it.lang === 'ko' || (it.audience || []).indexOf('ko') >= 0;
+  if (op === 'kakao') { var tx = greyKakao(it); try { navigator.clipboard.writeText(tx).then(function () { alert('카톡 채널 문구를 복사했어요. 채널 관리자센터 새 메시지에 붙여넣으세요.\n\n' + tx); }); } catch (e) { prompt('복사하세요', tx); } return; }
+  if (op === 'push') { var P = it.push || {}; TAB = 'push'; PUSH.target = 'mkt'; PUSH.count = null; render(); setTimeout(function () { var t = document.getElementById('pt'), b = document.getElementById('pb'), u = document.getElementById('pu'); if (t) t.value = (P.title || k.title || it.title || '').slice(0, 60); if (b) b.value = (P.body || k.summary || it.summary || '').slice(0, 180); if (u) u.value = greyUrl(it, 'push'); }, 50); return; }
+  if (op === 'mail') { var M = it.email || {}; MEM.kind = 'ad'; MEM.lang = ko ? 'ko' : (it.lang || 'all'); render(); memCount(); setTimeout(function () { var g = function (x) { return document.getElementById(x); }; if (g('mt')) g('mt').value = (M.subject || k.title || it.title || '').slice(0, 80); if (g('mb')) g('mb').value = (M.body || k.summary || it.summary || '').slice(0, 2000); if (g('mbt')) g('mbt').value = M.button || (ko ? '전체 글 읽기' : 'Read more'); if (g('mp')) g('mp').value = greyUrl(it, 'email'); if (g('mt')) g('mt').scrollIntoView({ block: 'center' }); }, 50); }
+}
+function memMail(test) {
+  var g = function (id) { return (document.getElementById(id).value || '').trim(); }, o = { kind: MEM.kind, lang: MEM.lang, topic: MEM.topic, title: g('mt'), body: g('mb'), btn: g('mbt'), path: g('mp') || '/' };
+  if (!o.title || !o.body) { alertBox('제목과 내용을 넣어 주세요'); return; }
+  if (test) { o.test = g('mtest'); if (!o.test) { alertBox('시험 받을 메일 주소를 넣어 주세요'); return; } }
+  else if (!confirm((MEM.kind === 'ad' ? '[광고] ' : '[서비스 공지] ') + MEM.cnt + '명에게 보낼까요? 보내면 되돌릴 수 없어요.\n\n' + o.title)) return;
+  MEM.sending = true; render(); var tot = 0, started = new Date().toLocaleTimeString();
+  var step = function (cursor) { o.cursor = cursor || ''; return wpost('/api/members/mail', o).then(function (j) { if (!j || !j.ok) throw new Error(j && j.reason || 'fail'); tot += j.sent; if (!test && !j.done && j.cursor) return step(j.cursor); }); };
+  var why = { night: '밤 9시~아침 8시에는 광고 메일을 보낼 수 없어요', 'no-mail': '메일 발송 설정 전', auth: '관리자 비밀번호 확인 실패', empty: '제목·내용 없음', test: '시험 주소 형식 확인' };
+  step('').then(function () { MEM.log.unshift(started + ' · ' + (test ? '시험 발송' : (MEM.kind === 'ad' ? '광고' : '서비스 공지')) + ' · "' + o.title + '" · ' + tot + '통'); },
+    function (e) { MEM.log.unshift(started + ' · 보내지 못했어요 (' + (why[e.message] || e.message) + ')' + (tot ? ' · 그 전까지 ' + tot + '통' : '')); })
+    .then(function () { MEM.sending = false; render(); });
+}
 
 /* ---------- 귀인 찾기 (Worker /api/match/admin): 집계와 신고 처리만. 누가 누구와 연결됐는지는 보지 않는다 ---------- */
 var MADM = { d: null, busy: false };
@@ -941,6 +1038,15 @@ function gateTab() {   // 가입 관문: 처음 온 사람이 첫 결과 앞에�
     '<div class="card"><p class="small muted">이 기기에 처음 들어온 사람만 첫 결과 앞에서 로그인 화면을 봐요. 원래 결과·기록이 있던 기존 이용자, 친구 공유·궁합 링크로 들어온 사람, 로그인 설정이 꺼진 동안은 제외돼요.</p></div>' +
     evDaily('일자별', [['gate_view', '관문 봄'], ['gate_done', '로그인']]);
 }
+function hangulTab() {   // 내 이름을 한글로(외국어): 열람·결과·공유·한씰 알림(집계만, 이름은 서버로 오지 않음)
+  var o = EVN('hgn_open'), d = EVN('hgn_done'), sh = EVN('hgn_share'), se = EVN('hgn_seal');
+  var rate = function (a, b) { return b ? Math.round(a / b * 100) + '%' : '데이터 없음'; };
+  return '<div class="kpis">' + kpi('열람', o.n, o.users + '명') + kpi('결과 봄', d.users, '열람 대비 ' + rate(d.users, o.users)) + kpi('공유', sh.n, '카드 ' + (sh.sub.card || 0) + ' · 링크 ' + (sh.sub.link || 0)) +
+    kpi('한씰 알림 신청', se.sub.notify || 0, '로그인 유도 ' + (se.sub.login || 0) + '회') + '</div>' +
+    subTable('어떤 이름 방식으로 봤나', 'hgn_done', { en: '로마자(영어 등)', ja: '일본어', zh: '중국어' }) +
+    '<div class="card"><p class="small muted">이름은 이용자 기기에서만 한글로 바꾸고 서버로 보내지 않아요. 그래서 이름 목록·표기 분포는 데이터 없음이에요. 한씰 알림은 로그인 계정에 \'알림 신청\' 표시만 남기고, 신청자 수는 회원 관리에서 집계로 볼 수 있어요.</p></div>' +
+    evDaily('일자별', [['hgn_open', '열람'], ['hgn_done', '결과'], ['hgn_share', '공유'], ['hgn_seal', '한씰 알림']]);
+}
 function dailyTab() {   // 오늘의 운세 + 행운 미션: 연 사람·미션 완료(집계만)
   var o = EVN('daily_open'), d = EVN('daily_done'), rate = o.users ? Math.round(d.users / o.users * 100) + '%' : '데이터 없음';
   var REL = { peer: '비겁(같은 기운)', output: '식상(표현)', wealth: '재성(결과)', officer: '관성(다잡기)', resource: '인성(도움)' };
@@ -1017,6 +1123,7 @@ var PREVIEWS = [
   ['나에게 맞는 우리나라의 절', [['temple', '결과 + 심층 리포트'], ['templeq', '문항 화면'], ['templesug', '절 추천하기 양식']]],
   ['손금 도감', [['palm', '결과 + 심층 리포트'], ['palmq', '문항 화면']]],
   ['우리 반려동물 사주', [['pet', '결과 + 카드'], ['petq', '입력 화면']]],
+  ['내 이름을 한글로(외국어)', [['hangul', '결과 + 카드 + 한씰 (위에서 언어를 외국어로)']]],
   ['오늘의 운세 · 행운 미션', [['daily', '운세 + 미션(3일 연속 예시)'], ['dailynone', '일간 없을 때']]],
   ['가입 관문', [['gate', '첫 결과 앞 로그인 화면']]],
   ['이름 연구소', [['nameintro', '입구'], ['name', '내 이름 풀이'], ['namepair', '이름 궁합'], ['namenick', '닉네임·영어 이름'], ['namebaby', '아기 이름']]],
@@ -1043,7 +1150,7 @@ function previewTab() {
  * DATA.audience = 익명번호마다 { s, f(첫 활동 ms), l(마지막), n(활동일 수), dd(첫날 기준 활동한 날 번호), src, camp, e{이벤트:횟수}, r{서비스 결과}, cs(쓴 코인), cg(받은 코인), sh(코인 부족) }
  * 이름·연락처는 없다. 새 이벤트도 e에 자동으로 잡혀서 '전체 이벤트' 표와 퍼널 빌더에 바로 나온다 */
 var DR = [], DRV = null, AN = { steps: ['visit', 'start', 'finish', 'share'], range: 0 };
-var EVNAME = {daily_open: '오늘의 운세 열람', daily_done: '행운 미션 완료', gate_view: '가입 관문 봄', gate_done: '가입 관문 → 로그인', nyf_month: '2027 달별 풀이 누름', life3_share: '인생 세 계절 공유', life3_more: '인생 세 계절 → 자세히', name_view: '이름 연구소 들어옴', name_finish: '이름 연구소 결과', name_share: '이름 연구소 공유', nyf_view: '무료 신년운세 봄', nyf_share: '무료 신년운세 공유', stay_start: '템플스테이 찾기 시작', stay_finish: '템플스테이 찾기 완료', stay_pick: '템플스테이 도시·시간', stay_book: '템플스테이 예약 사이트 이동', stay_share: '템플스테이 찾기 공유', love_start: '연애 스타일 시작', love_finish: '연애 스타일 완료', love_share: '연애 스타일 공유', pet_finish: '반려동물 사주 완료', pet_share: '반려동물 사주 공유', dream_finish: '꿈 해몽 완료', dream_share: '꿈 해몽 공유', korname_start: '한국 이름 시작', korname_finish: '한국 이름 완료', korname_share: '한국 이름 공유', korname_next: '한국 이름 → 절 찾기', burnout_start: '번아웃 지수 시작', burnout_finish: '번아웃 지수 완료', burnout_share: '번아웃 지수 공유', burnout_help: '번아웃 → 대나무숲', fun_tts: '소크가 읽어줘 켜기/끄기', fun_mic: '말로 대답 성공', career_start: '나에게 맞는 일 시작', career_finish: '나에게 맞는 일 완료', career_share: '나에게 맞는 일 공유', career_next: '나에게 맞는 일 → 사주', sok_tap: '소크 누름(하루 첫 번)', rest_share: '오늘의 쉼 → 한마디 나눔', js_error: '화면 오류(자동 복구)',  room_open: '비밀상담소 들어옴', room_door: '비밀상담소 문 선택', celeb_open: '유명인 마마미 열람', celeb_mood: '유명인 감정 버튼', celeb_post: '유명인 한마디 남김', celeb_share: '유명인 마마미 공유', adhd_start: 'ADHD력 시작', adhd_finish: 'ADHD력 완료', adhd_share: 'ADHD력 공유', adhd_help: 'ADHD력 상담 안내 클릭', adhd_next: 'ADHD력 → 사주', hello_post: '출석 한마디', hello_reply: '출석 한마디 답', forest_mood: '대나무숲 기분 카드', echo_post: '성향 숲 답 남김', forest_tab: '대나무숲 메아리 탭 전환', today1: '오늘의 쉼 카드 저장·공유', taste_sample: '맛보기 예시 결과 보기', taste_friend: '맛보기 친구 케미',  visit: '방문', start: '사주 시작', likert_done: '성향 60문항 완료', scenario_done: '상황 12문항 완료', finish: '사주 결과 확인', report: '심층 리포트 열람', share: '결과 공유', mycode: '궁합 코드 복사', compat: '궁합 보기',
+var EVNAME = {kch_add: '카카오톡 채널 추가 누름', mkt_on: '소식 받기 동의', mkt_off: '소식 받기 철회', hgn_open: '내 이름을 한글로 열람', hgn_done: '내 이름을 한글로 결과', hgn_share: '내 이름을 한글로 공유', hgn_seal: '한씰 도장 알림 신청', daily_open: '오늘의 운세 열람', daily_done: '행운 미션 완료', gate_view: '가입 관문 봄', gate_done: '가입 관문 → 로그인', nyf_month: '2027 달별 풀이 누름', life3_share: '인생 세 계절 공유', life3_more: '인생 세 계절 → 자세히', name_view: '이름 연구소 들어옴', name_finish: '이름 연구소 결과', name_share: '이름 연구소 공유', nyf_view: '무료 신년운세 봄', nyf_share: '무료 신년운세 공유', stay_start: '템플스테이 찾기 시작', stay_finish: '템플스테이 찾기 완료', stay_pick: '템플스테이 도시·시간', stay_book: '템플스테이 예약 사이트 이동', stay_share: '템플스테이 찾기 공유', love_start: '연애 스타일 시작', love_finish: '연애 스타일 완료', love_share: '연애 스타일 공유', pet_finish: '반려동물 사주 완료', pet_share: '반려동물 사주 공유', dream_finish: '꿈 해몽 완료', dream_share: '꿈 해몽 공유', korname_start: '한국 이름 시작', korname_finish: '한국 이름 완료', korname_share: '한국 이름 공유', korname_next: '한국 이름 → 절 찾기', burnout_start: '번아웃 지수 시작', burnout_finish: '번아웃 지수 완료', burnout_share: '번아웃 지수 공유', burnout_help: '번아웃 → 대나무숲', fun_tts: '소크가 읽어줘 켜기/끄기', fun_mic: '말로 대답 성공', career_start: '나에게 맞는 일 시작', career_finish: '나에게 맞는 일 완료', career_share: '나에게 맞는 일 공유', career_next: '나에게 맞는 일 → 사주', sok_tap: '소크 누름(하루 첫 번)', rest_share: '오늘의 쉼 → 한마디 나눔', js_error: '화면 오류(자동 복구)',  room_open: '비밀상담소 들어옴', room_door: '비밀상담소 문 선택', celeb_open: '유명인 마마미 열람', celeb_mood: '유명인 감정 버튼', celeb_post: '유명인 한마디 남김', celeb_share: '유명인 마마미 공유', adhd_start: 'ADHD력 시작', adhd_finish: 'ADHD력 완료', adhd_share: 'ADHD력 공유', adhd_help: 'ADHD력 상담 안내 클릭', adhd_next: 'ADHD력 → 사주', hello_post: '출석 한마디', hello_reply: '출석 한마디 답', forest_mood: '대나무숲 기분 카드', echo_post: '성향 숲 답 남김', forest_tab: '대나무숲 메아리 탭 전환', today1: '오늘의 쉼 카드 저장·공유', taste_sample: '맛보기 예시 결과 보기', taste_friend: '맛보기 친구 케미',  visit: '방문', start: '사주 시작', likert_done: '성향 60문항 완료', scenario_done: '상황 12문항 완료', finish: '사주 결과 확인', report: '심층 리포트 열람', share: '결과 공유', mycode: '궁합 코드 복사', compat: '궁합 보기',
   consult: '고민 상담', secret_post: '대나무숲 글', secret_release: '대나무숲 날려 보냄', invite_open: '궁합 초대 열기', taste: '30초 맛보기', result_update: '결과 갱신', resume: '이어서 하기',
   brain_start: '두뇌 퍼즐 시작', brain_finish: '두뇌 퍼즐 완료', challenge_start: '두뇌 챌린지 도전', challenge_finish: '두뇌 챌린지 완료', money_start: '재테크 DNA 시작', money_finish: '재테크 DNA 완료',
   aiq_start: 'AI 활용력 시작', aiq_finish: 'AI 활용력 완료', gen_start: '세대 감각 시작', gen_finish: '세대 감각 완료', temple_start: '절 테스트 시작', temple_finish: '절 테스트 완료', temple_pick: '절 추천 확인', temple_suggest: '절 추천 보냄',
@@ -1302,6 +1409,8 @@ var SERVICES = [
   { id: 'korname', name: '한국 이름', tab: function () { return kornameTab(); } },
   { id: 'dream', name: '꿈 해몽', tab: function () { return dreamTab(); } },
   { id: 'pet', name: '반려동물 사주', tab: function () { return petTab(); } },
+  { id: 'members', name: '회원 관리·마케팅', tab: function () { return membersTab(); } },
+  { id: 'hangul', name: '내 이름을 한글로(외국어)', tab: function () { return hangulTab(); } },
   { id: 'daily', name: '오늘의 운세·미션', tab: function () { return dailyTab(); } },
   { id: 'gate', name: '가입 관문', tab: function () { return gateTab(); } },
   { id: 'name', name: '이름 연구소', tab: function () { return nameTab(); } },
@@ -1405,6 +1514,16 @@ document.addEventListener('click', function (e) {
   else if (b.dataset.tps) { var tps = b.dataset.tps; if (tps === 'del' && !confirm('이 추천을 삭제할까요? 되돌릴 수 없어요.')) return; b.disabled = true; wpost('/api/temple/admin', tps === 'del' ? { op: 'del', id: b.dataset.id } : { op: 'set', id: b.dataset.id, st: tps }).then(function () { TADM.items = null; render(); }); }
   else if (b.dataset.madm) { var op = b.dataset.madm; if (op === 'delete' && !confirm('이 소개를 삭제할까요? 되돌릴 수 없어요.')) return; b.disabled = true; wpost('/api/match/admin', { op: op, pid: b.dataset.pid }).then(function () { MADM.d = null; render(); }); }
   else if (b.id === 'pushAll') pushSend(false);
+  else if (b.dataset.ptg !== undefined) { PUSH.target = b.dataset.ptg; PUSH.count = null; render(); }
+  else if (b.dataset.memkind) { MEM.kind = b.dataset.memkind; render(); memCount(); }
+  else if (b.dataset.memlang) { MEM.lang = b.dataset.memlang; render(); memCount(); }
+  else if (b.dataset.memtopic !== undefined) { MEM.topic = b.dataset.memtopic; render(); memCount(); }
+  else if (b.dataset.mempage) { MEM.page = Math.max(0, MEM.page + (+b.dataset.mempage)); MEM.st = null; render(); }
+  else if (b.id === 'memReload') { MEM.st = null; render(); }
+  else if (b.id === 'memTest') memMail(true);
+  else if (b.dataset.grey) greyAct(b.dataset.grey, b.dataset.gid);
+  else if (b.id === 'greyReload') { GREY.items = null; render(); }
+  else if (b.id === 'memSend') memMail(false);
   else if (b.id === 'meSave') { var mk = (document.getElementById('meKey').value || '').trim(), mc = mk.toUpperCase().replace(/^MM-?/, ''); if (/^[2-9A-HJKMNP-Z]{6}$/.test(mc)) mk = 'MM-' + mc; try { if (mk) localStorage.setItem(ME_KEY, mk); else localStorage.removeItem(ME_KEY); } catch (e) {} render(); }
   else if (b.dataset.edit) { EDIT = b.dataset.edit; render(); var ta0 = document.getElementById('ed_' + EDIT); if (ta0) ta0.focus(); }
   else if (b.dataset.ecancel) { EDIT = null; render(); }
