@@ -326,6 +326,8 @@ table.data .tag::before{content:"";width:7px;height:7px;border-radius:50%;backgr
   border-radius:5px;padding:3px 6px;background:#EEF0F8;color:#3A2FA8;border:1px solid #DCDFEE;line-height:1.2}
 .langtag.ja{background:#FBEDE8;color:#8A3520;border-color:#F3D9D0}
 .langtag.th{background:#E9EDF7;color:#26407A;border-color:#D8DFF0}
+.langtag.zh{background:#E7F2EC;color:#1F5B42;border-color:#D3E6DC}
 .thumb.t-ja{background:#EFEDFB;border-color:#DDD8F6;color:#4B3FC7;font-family:var(--sans);font-weight:700;font-size:30px}
 .thumb.t-th{background:#E9F0F6;border-color:#D6E3EF;color:#2F4A8A;font-family:var(--sans);font-weight:700;font-size:30px}
+.thumb.t-zh{background:#EDF5F0;border-color:#D6E8DE;color:#1F5B42;font-family:var(--sans);font-weight:700;font-size:30px}
 .post .kicker{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
