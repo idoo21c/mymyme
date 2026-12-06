@@ -1,8 +1,8 @@
 # MyMyMe (마이마이미, 마마미)
 
-> 너 자신을 알라. MyMyMe(마이마이미·마마미)는 사주 일간·일주 × MBTI 성향 320가지 유형, 친구 궁합, 2027 신년운세, 오늘의 타로, 손금, ADHD력, 두뇌·재테크·AI·세대 감각 테스트, 나에게 맞는 절, 유명인 마마미, 대나무숲 비밀상담소까지 나를 하나씩 밝혀 가는 무료 지도예요. 회원가입 없이 생일만 넣으면 30초.
+> 너 자신을 알라. MyMyMe(마이마이미·마마미)는 사주 일간·일주 × MBTI 성향 320가지 유형, 친구 궁합, 2027 신년운세, 오늘의 타로, 손금, 관상, ADHD력, 두뇌·재테크·AI·세대 감각 테스트, 나에게 맞는 절, 유명인 마마미, 대나무숲 비밀상담소까지 나를 하나씩 밝혀 가는 무료 지도예요. 회원가입 없이 생일만 넣으면 30초.
 
-> MyMyMe is a free self-discovery service from Seoul that reads Korean saju (four pillars) beside a 16-type personality map: 320 named readings, plus compatibility, tarot, palm reading and a dozen short tests. No signup for the 30-second reading.
+> MyMyMe is a free self-discovery service from Seoul that reads Korean saju (four pillars) beside a 16-type personality map: 320 named readings, plus compatibility, tarot, palm reading, face reading and a dozen short tests. No signup for the 30-second reading.
 
 운영: ㈜칼렛바이오 (서울 영등포구) · Caretbio Co., Ltd., Seoul, Korea
 
@@ -38,6 +38,7 @@ MyMyMe(마마미)는 사주(명리학)와 성향 심리를 겹쳐 보는 무료 
 - [AI 활용력 테스트](https://mymyme.app/tests/ai-literacy): MyMyMe AI 활용력 테스트는 24문항(약 6분)으로 질문력·검증력·작업 설계·안전 감각·활용 습관·개방성을 재서 AI 활용 지수와 6가지 스타일 중 하나를 알려 주는 무료 테스트예요.
 - [세대 감각 테스트](https://mymyme.app/tests/generation-sense): MyMyMe 세대 감각 테스트는 24문항(약 5분)으로 소통·일상·일·추억 감각과 요즘 말 퀴즈를 풀어 내 감각이 어느 세대에 가까운지 알려 주는 무료 테스트예요.
 - [무료 손금 보기](https://mymyme.app/tests/palm-reading): MyMyMe 손금 도감은 손바닥을 보면서 그림 카드 8장에서 내 손과 가장 비슷한 모양을 고르면, 손 모양과 네 가지 큰 선으로 손금 유형 6가지 중 하나를 알려 주는 무료 테스트예요. 손 사진은 찍지도 보내지도 않아요.
+- [무료 관상 보기 · 내 얼굴 관상](https://mymyme.app/tests/face-reading): MyMyMe 내 얼굴 관상은 얼굴형·이마·눈썹·눈·코·입·귀를 그림 카드에서 7번 고르면, 고른 모양으로 얼굴 아바타를 그리고 얼굴형 오행 관상 유형(목·화·토·금·수형)과 부위별 풀이를 알려 주는 무료 테스트예요. 사진은 원할 때만 쓰고 서버로 보내지 않으며 기기 안에서 눈·코·입 위치만 잰 뒤 바로 지워요. 약 2분, 한국어·영어·일본어·중국어(간체·번체)·태국어 6개 언어를 지원하고, 공유는 `/s/face`·`/<언어>/?s=face`(예: `/ja/?s=face`), 앱 바로가기는 `/?go=faceIntro`예요. 잘생김·예쁨이나 건강·수명을 말하는 외모 평가가 아니에요.
 - [우리 반려동물 사주 · 강아지 고양이 성격과 궁합](https://mymyme.app/tests/pet-saju): MyMyMe 반려동물 사주는 반려동물의 생일로 일간을 구해 듬직한 큰나무, 살랑이는 풀꽃, 한낮의 태양, 작은 촛불, 든든한 산 같은 10가지 유형으로 성격을 풀어요. 보호자 일간과 오행 관계로 쌍둥이·키워 주는·이끄는 궁합도 알려 드려요.
 - [꿈 해몽 · 간밤 꿈을 상징 사전으로](https://mymyme.app/tests/dream): MyMyMe 꿈 해몽은 AI 없이 상징 사전 66개(뱀, 돼지, 용, 호랑이, 개, 고양이, 물고기, 새, 소, 말, 거미, 벌레 등)로 꿈을 풀어요. 상징마다 옛 해몽과 요즘 마음 쪽 풀이를 나란히 보여 주고, 매일 꿈 일기로 이어 갈 수 있어요.
 - [나의 연애 스타일 · 6가지 사랑 방식 테스트](https://mymyme.app/tests/love-style): MyMyMe 나의 연애 스타일은 사랑의 방식을 6가지로 나눈 리의 사랑 유형을 참고해, 18개 장면에 얼마나 나 같은지 고르면 6가지 스타일(불꽃형, 자유형, 친구형, 현실형, 올인형, 헌신형) 중 나의 스타일을 알려 주는 무료 테스트예요.
