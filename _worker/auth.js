@@ -41,6 +41,7 @@ async function schema(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS devices (id TEXT PRIMARY KEY, user_id TEXT, expires INTEGER, created INTEGER)'),
     db.prepare('CREATE TABLE IF NOT EXISTS pending (id TEXT PRIMARY KEY, provider TEXT, sub TEXT, email TEXT, user_id TEXT, lang TEXT, expires INTEGER)'),
     db.prepare('CREATE TABLE IF NOT EXISTS wallet (user_id TEXT PRIMARY KEY, free INTEGER DEFAULT 0, paid INTEGER DEFAULT 0, own TEXT DEFAULT \'[]\', migrated INTEGER DEFAULT 0, updated INTEGER)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS results (user_id TEXT, k TEXT, v TEXT, updated INTEGER, PRIMARY KEY (user_id, k))'),   // 로그인 이용자 결과 보관(results.js)
     db.prepare('CREATE TABLE IF NOT EXISTS prefs (user_id TEXT PRIMARY KEY, mkt INTEGER DEFAULT 0, mkt_at INTEGER, notify TEXT DEFAULT \'\', updated INTEGER)'),
     db.prepare('CREATE TABLE IF NOT EXISTS ledger (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT, at INTEGER, op TEXT, pool TEXT, amt INTEGER, item TEXT)')
   ]);
@@ -287,7 +288,7 @@ export async function authApi(req, env, url) {
     const db = env.DB;
     await db.batch([
       db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(uid), db.prepare('DELETE FROM devices WHERE user_id = ?').bind(uid), db.prepare('DELETE FROM identities WHERE user_id = ?').bind(uid),
-      db.prepare('DELETE FROM wallet WHERE user_id = ?').bind(uid), db.prepare('DELETE FROM pending WHERE user_id = ?').bind(uid), db.prepare('DELETE FROM prefs WHERE user_id = ?').bind(uid),
+      db.prepare('DELETE FROM wallet WHERE user_id = ?').bind(uid), db.prepare('DELETE FROM pending WHERE user_id = ?').bind(uid), db.prepare('DELETE FROM prefs WHERE user_id = ?').bind(uid), db.prepare('DELETE FROM results WHERE user_id = ?').bind(uid),
       db.prepare("DELETE FROM ledger WHERE user_id = ? AND op NOT IN ('pay', 'refund-pay')").bind(uid),
       db.prepare("UPDATE ledger SET user_id = 'deleted' WHERE user_id = ?").bind(uid), db.prepare('DELETE FROM users WHERE id = ?').bind(uid)
     ]);

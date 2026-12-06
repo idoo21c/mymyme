@@ -8,6 +8,7 @@
  *   Resend 묶음 발송(/emails/batch, 한 번에 50명) + cursor로 이어 보내기(무료 요금제 외부 호출 제한 때문에)
  * 받는 정보는 로그인 때 받은 이메일뿐이고, 이름·전화번호는 없다. 카카오 회원은 이메일이 없어 메일 대상이 아니다. */
 import { authSchema, unsubSig } from './auth.js';
+import { resultsCount } from './results.js';
 const SITE = 'https://mymyme.app', DAY = 864e5, MAIL_BATCH = 50;
 const J = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const mask = (e) => { if (!e) return ''; const [a, d] = String(e).split('@'); return a.slice(0, 1) + '•••@' + (d || ''); };
@@ -34,7 +35,8 @@ async function stats(env) {
   const prov = (await db.prepare('SELECT provider k, COUNT(DISTINCT user_id) n FROM identities GROUP BY provider').all()).results;
   const lang = (await db.prepare('SELECT lang k, COUNT(*) n FROM users GROUP BY lang').all()).results;
   const days = (await db.prepare("SELECT strftime('%Y-%m-%d', (created + 32400000) / 1000, 'unixepoch') d, COUNT(*) n FROM users WHERE created > ? GROUP BY d ORDER BY d").bind(t - 14 * DAY).all()).results;
-  return { total: tot.n || 0, d7: d7.n || 0, d30: d30.n || 0, mail: mail.n || 0, mkt: mkt.n || 0, mktMail: mktMail.n || 0, hanseal: seal.n || 0, kch: kch.n || 0, kchOn: /^_[A-Za-z0-9]{3,20}$/.test(env.KAKAO_CHANNEL || ''), prov, lang, days };
+  const kept = await resultsCount(env);   // 결과를 계정에 보관한 회원 수(집계만)
+  return { kept, total: tot.n || 0, d7: d7.n || 0, d30: d30.n || 0, mail: mail.n || 0, mkt: mkt.n || 0, mktMail: mktMail.n || 0, hanseal: seal.n || 0, kch: kch.n || 0, kchOn: /^_[A-Za-z0-9]{3,20}$/.test(env.KAKAO_CHANNEL || ''), prov, lang, days };
 }
 async function list(env, b) {
   const page = Math.max(0, Math.floor(+b.page || 0)), q = 'SELECT u.id, u.email, u.lang, u.created, p.mkt, p.mkt_at, p.notify, (SELECT GROUP_CONCAT(provider) FROM identities i WHERE i.user_id = u.id) prov FROM users u LEFT JOIN prefs p ON p.user_id = u.id ORDER BY u.created DESC LIMIT 50 OFFSET ?';
