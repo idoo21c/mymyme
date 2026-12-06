@@ -1,7 +1,8 @@
 import { matchApi } from './match.js';
 import { templeApi } from './temple.js';
 import { shopApi } from './shop.js';
-import { authApi } from './auth.js';
+import { authApi, authUid } from './auth.js';
+import { membersApi, memberSet } from './members.js';
 /* MyMyMe 웹 푸시 Worker (Cloudflare).
  * /api/push/* 만 이 코드가 처리하고, 나머지 주소는 정적 파일(사이트)을 그대로 돌려준다.
  * - 구독 정보(엔드포인트·키)는 KV(PUSH)에만 저장한다. 서버 비밀키(VAPID)는 처음 요청 때 Worker가 직접 만들어 KV에 둔다(저장소·채팅 어디에도 안 나감).
@@ -78,7 +79,9 @@ async function api(req, env, path) {
   if (path === '/api/push/sub') {
     const s = b.sub || {}, k = s.keys || {};
     if (!okEndpoint(s.endpoint) || typeof k.p256dh !== 'string' || typeof k.auth !== 'string' || k.p256dh.length > 120 || k.auth.length > 40) return json({ ok: false, reason: 'bad' }, 400);
+    let mu = null; try { mu = await authUid(req, env); } catch (err) {}   // 로그인 중이면 회원 번호를 함께 둔다(회원 대상 알림용)
     const meta = { e: s.endpoint, p: k.p256dh, a: k.auth, u: String(b.sid || '').slice(0, 20), t: Date.now() };
+    if (mu) meta.m = mu;
     await env.PUSH.put(await subKey(s.endpoint), '1', { metadata: meta });
     return json({ ok: true });
   }
@@ -87,15 +90,18 @@ async function api(req, env, path) {
     await env.PUSH.delete(await subKey(b.endpoint)); return json({ ok: true });
   }
   if (path === '/api/push/count' || path === '/api/push/send') {
+    const tgt = ['members', 'mkt', 'hanseal'].includes(b.target) ? b.target : '';   // 받는 사람: 전체 / 로그인 회원 / 소식 동의 회원 / 한씰 알림 신청 회원
+    const mset = tgt && tgt !== 'members' ? await memberSet(env, { mkt: tgt === 'mkt', topic: tgt === 'hanseal' ? 'hanseal' : '' }) : null;
+    const pick = (x) => !tgt || (x.metadata && x.metadata.m && (!mset || mset.has(x.metadata.m)));
     if (!(await isAdmin(b.key))) return json({ ok: false, reason: 'auth' }, 403);
-    if (path === '/api/push/count') { let n = 0, cursor; do { const l = await env.PUSH.list({ prefix: 'sub:', cursor }); n += l.keys.length; cursor = l.list_complete ? null : l.cursor; } while (cursor); return json({ ok: true, count: n }); }
+    if (path === '/api/push/count') { let n = 0, cursor; do { const l = await env.PUSH.list({ prefix: 'sub:', cursor }); n += l.keys.filter(pick).length; cursor = l.list_complete ? null : l.cursor; } while (cursor); return json({ ok: true, count: n }); }
     const title = String(b.title || '').slice(0, 60), text = String(b.body || '').slice(0, 180);
     if (!title) return json({ ok: false, reason: 'title' }, 400);
     const url = /^\/[^\s]*$/.test(String(b.url || '')) ? String(b.url) : '/';
     const only = b.sid ? String(b.sid) : '';
     const v = await vapid(env), payload = { title, body: text, url, tag: String(b.tag || 'notice').slice(0, 30) };
     const l = await env.PUSH.list({ prefix: 'sub:', cursor: b.cursor || undefined, limit: only ? 1000 : BATCH });
-    const subs = l.keys.filter(x => x.metadata && (!only || x.metadata.u === only));
+    const subs = l.keys.filter(x => x.metadata && (!only || x.metadata.u === only) && pick(x));
     let sent = 0, failed = 0, removed = 0;
     await Promise.all(subs.slice(0, BATCH).map(async x => {
       try { const st = await sendOne(v, x.metadata, payload); if (st >= 200 && st < 300) sent++; else { failed++; if (st === 404 || st === 410) { await env.PUSH.delete(x.name); removed++; } } }
@@ -156,6 +162,9 @@ export default {
     }
     if (url.pathname.startsWith('/api/auth/') || url.pathname.startsWith('/api/wallet/') || url.pathname.startsWith('/auth/')) {   // 간단 로그인·서버 지갑 (D1). 설정 전엔 config만 on:false로 응답
       try { return await authApi(req, env, url); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
+    }
+    if (url.pathname.startsWith('/api/members/')) {   // 회원 관리·회원 대상 메일(관리자 전용)
+      try { return await membersApi(req, env, url.pathname, isAdmin); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
     }
     if (url.pathname === '/api/fx' && req.method === 'GET') {   // 해외 화면 가격 표시용 환율(원 → USD·JPY·CNY·TWD). 출처: ExchangeRate-API 공개 엔드포인트(하루 1번 갱신), 6시간 캐시
       try { return await fxApi(env); } catch (err) { return json({ ok: false, reason: 'error' }, 502); }

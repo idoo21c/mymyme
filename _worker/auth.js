@@ -51,6 +51,10 @@ function cfg(env) {
   return { on: base, google: base && env.GOOGLE_CLIENT_ID ? env.GOOGLE_CLIENT_ID : '', kakao: base && !!env.KAKAO_REST_KEY, email: base && !!env.MAIL_API_KEY };
 }
 
+/* 다른 모듈(푸시 구독·회원 관리)에서 쓰는 도우미 */
+export async function authUid(req, env) { if (!env.DB || !env.SESSION_SECRET) return null; await schema(env.DB); return sessionUser(req, env); }
+export async function authSchema(env) { await schema(env.DB); }
+export async function unsubSig(env, uid) { return (await hmac(env, 'unsub:' + uid)).slice(0, 22); }
 async function sessionUser(req, env) {
   const t = cookie(req, 'mm_s'); if (!t) return null;
   const row = await env.DB.prepare('SELECT user_id, expires FROM sessions WHERE id = ?').bind(await hmac(env, t)).first();
@@ -238,9 +242,21 @@ export async function authApi(req, env, url) {
     return J({ ok: true }, 200, { 'Set-Cookie': await newSession(env, uid) });
   }
 
+  if (p === '/auth/unsub') {   // 메일 속 '수신 거부' 링크: 로그인 없이 서명으로 확인하고 바로 끈다
+    const u = url.searchParams.get('u') || '', sg = url.searchParams.get('s') || '';
+    const ok = u && sg && sg === await unsubSig(env, u);
+    if (ok) await env.DB.prepare('INSERT INTO prefs (user_id, mkt, mkt_at, updated) VALUES (?, 0, ?, ?) ON CONFLICT(user_id) DO UPDATE SET mkt = 0, mkt_at = excluded.mkt_at, updated = excluded.updated').bind(u, now(), now()).run();
+    const msg = ok ? ['수신 거부가 완료됐어요', 'You have been unsubscribed.', '앞으로 MyMyMe 소식 메일과 알림을 보내지 않아요. 내 계정에서 언제든 다시 켤 수 있어요.'] : ['링크를 확인할 수 없어요', 'This link is not valid.', '내 계정 화면에서 소식 받기를 끌 수 있어요.'];
+    return new Response('<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MyMyMe</title><body style="font:16px/1.6 system-ui,sans-serif;max-width:440px;margin:60px auto;padding:0 20px;color:#1E2033"><h2>' + msg[0] + '</h2><p>' + msg[1] + '</p><p style="color:#5B5E73">' + msg[2] + '</p><p><a href="' + SITE + '/" style="color:#4B3FC7;font-weight:700">MyMyMe</a></p></body>', { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+  }
   const uid = await sessionUser(req, env);
   if (!uid) return J({ ok: false, reason: 'login' }, 401);
 
+  if (p === '/api/auth/mkt' && post) {   // 소식(광고성 정보) 받기 동의·철회. 동의 시각을 남긴다(정보통신망법: 수신 동의 확인)
+    const on = body.on ? 1 : 0;
+    await env.DB.prepare('INSERT INTO prefs (user_id, mkt, mkt_at, updated) VALUES (?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET mkt = excluded.mkt, mkt_at = excluded.mkt_at, updated = excluded.updated').bind(uid, on, now(), now()).run();
+    return J({ ok: true, mkt: !!on, at: now() });
+  }
   if (p === '/api/auth/notify' && post) {   // 출시 알림 신청(예: 한씰 도장). 주제 이름만 남긴다
     const topic = String(body.topic || ''); if (!NOTIFY.includes(topic)) return J({ ok: false, reason: 'topic' }, 400);
     const cur = await env.DB.prepare('SELECT notify FROM prefs WHERE user_id = ?').bind(uid).first();
