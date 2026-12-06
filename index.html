@@ -9098,7 +9098,7 @@ if (DEMO) { try { Storage.prototype.setItem = function () {}; Storage.prototype.
 var PUBLIC = true;
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbx2G0QG_yhq32sInKS2ScJDQsfuMxgpo4yIwiy5BEvhhK5LCy239wUOnT-Dz-FZsfGE/exec";
 var SITE_URL = "https://mymyme.app/";
-var BUILD = "1796541729";
+var BUILD = "1796542380";
 var SID = (function () { try { var v = localStorage.getItem('mymyme_sid'); if (!v) { v = Math.random().toString(36).slice(2, 12); localStorage.setItem('mymyme_sid', v); } return v; } catch (e) { return 'anon'; } })();
 function post(body) { if (!ENDPOINT || DEMO) return Promise.resolve(null); body.sid = SID; if (body.kind === 'hello' || body.kind === 'secret') body.lang = LANG; return fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
 function track(type, data) { post({ kind: 'event', type: type, data: data || {} }); if (REF_FINISH.indexOf(type) >= 0) refDone(); }
@@ -10297,7 +10297,7 @@ function ensureCode() {
   });
   return RC_BUSY;
 }
-function compatLink(c) { return siteBase() + 'c/' + c + (S.rcNick ? '?n=' + encodeURIComponent(S.rcNick.slice(0, 20)) : ''); }
+function compatLink(c) { if (LANG !== 'ko' && OG_LANGS.indexOf(LANG) >= 0) return shareBase() + '?with=MM-' + c + (S.rcNick ? '&n=' + encodeURIComponent(S.rcNick.slice(0, 20)) : ''); return siteBase() + 'c/' + c + (S.rcNick ? '?n=' + encodeURIComponent(S.rcNick.slice(0, 20)) : ''); }
 function codeText(code) { return T('내 MyMyMe 리포트 코드는 ') + 'MM-' + code + T(' 이야. MyMyMe에서 \'궁합 보기\'에 이 코드를 넣으면 나랑 궁합을 볼 수 있어!'); }
 /* 붙여넣은 글에서 코드 뽑기: MM-XXXXXX(여러 개 가능) 또는 예전 긴 코드(MV1-…) */
 function parseCodes(txt) {
@@ -12118,12 +12118,14 @@ function groupMapShareText() {
 /* 서비스별 공유 주소: /s/<키> 가 서비스마다 다른 카톡 미리보기를 보여 주고 그 서비스 화면으로 바로 연다. 친구 초대 코드(ref)도 함께 붙인다 */
 var SHARE_KEY = { hangulname: 'hangulname', result: 'result', taste: 'taste', gen: 'gen', aiq: 'aiq', money: 'money', brain: 'brain', challenge: 'challenge', temple: 'temple', palm: 'palm', palm_code: 'palm', adhd: 'adhd', career: 'career', burnout: 'burnout', love: 'love', nameMy: 'name', namePair: 'name', nameIntro: 'name', nameMake: 'name', stay: 'stay', korname: 'korname', dream: 'dream', pet: 'pet', celeb: 'celeb', newyear: 'newyear', nyFree: 'nyfree', ref: 'invite', group: 'group', groupmap: 'group' };
 function siteBase() { var b = SITE_URL || (location.origin + '/'); return b.replace(/[?#].*$/, '').replace(/\/?$/, '/'); }
-function svcLink(key) { var r = ''; try { r = invCode(); } catch (e) {} return siteBase() + 's/' + key + (r ? '?ref=' + r : ''); }
+function svcLink(key) { var r = ''; try { r = invCode(); } catch (e) {} if (LANG !== 'ko' && OG_LANGS.indexOf(LANG) >= 0) return siteBase() + LANG + '/?s=' + key + (r ? '&ref=' + r : ''); return siteBase() + 's/' + key + (r ? '?ref=' + r : ''); }
+var OG_LANGS = ['en', 'ja', 'zh-CN', 'zh-TW', 'th'];   // 언어별 공유 주소 /<언어>/ 가 있는 언어(미리보기 이미지·제목이 그 나라 말)
+function shareBase() { return LANG !== 'ko' && OG_LANGS.indexOf(LANG) >= 0 ? siteBase() + LANG + '/' : siteBase(); }
 function homeShareBtn() {   // 메인 상단 공유하기: 사이트 링크와 한 줄 소개를 보낸다(개인 정보·결과는 담지 않음)
   return '<button class="btn btn-sec" data-act="homeShare" aria-label="' + T('공유하기') + '" style="min-height:36px;width:36px;padding:0;border-radius:18px;flex:none">' + ICON.share + '</button>';
 }
 function shareTextOut(txt, via, link) {
-  var url = link || (SHARE_KEY[via] ? svcLink(SHARE_KEY[via]) : siteBase()); track('share', { via: via });
+  var url = link || (SHARE_KEY[via] ? svcLink(SHARE_KEY[via]) : shareBase()); track('share', { via: via });
   if (navigator.share) { navigator.share({ title: 'MyMyMe', text: txt, url: url }).catch(function () {}); return; }
   var all = txt + '\n' + url;
   try { navigator.clipboard.writeText(all).then(function () { toast(T('공유 문구를 복사했어요. 카카오톡에 붙여넣어 보내세요')); }, function () { linkModal(all); }); } catch (e) { linkModal(all); }
@@ -12498,7 +12500,7 @@ document.addEventListener('click', function (ev) {
     case 'likContinue': go('likert'); break;
     case 'scPrev': qBackFrom(); if (S.si > 0) { S.si--; save(); render(); } else go('introScenario'); break;
     case 'elPrev': qBackFrom(); if (S.ei > 0) { S.ei--; save(); render(); } else go('introElement'); break;
-    case 'homeShare': shareTextOut(T('나를 알아 가는 무료 테스트 놀이터 MyMyMe! 사주·성향·손금·꿈 해몽까지, 생일만 있으면 30초부터 시작해요 #MyMyMe'), 'home', siteBase()); break;
+    case 'homeShare': shareTextOut(T('나를 알아 가는 무료 테스트 놀이터 MyMyMe! 사주·성향·손금·꿈 해몽까지, 생일만 있으면 30초부터 시작해요 #MyMyMe'), 'home', shareBase()); break;
     case 'share':
       var mr = mapRegions(), mp = Math.round(mr.filter(function (x) { return x.done; }).length / mr.length * 100);
       shareTextOut(T('나는 "') + typeName(S.result.saju.dayStem, S.result.per.code) + T('" 이래. 너 자신을 알라! 내 지도는 ') + mp + T('% 밝혀졌어. 너는 어떤 사람일까? 생일만 넣으면 30초 #MyMyMe'), 'result');
@@ -12713,7 +12715,7 @@ document.addEventListener('click', function (ev) {
     case 'groupMapShare': if (GROUP && GROUP.length > 1 && owns(groupKey())) shareTextOut(groupMapShareText(), 'groupmap'); break;
     case 'pairShare':
       if (!LASTPAIR) break; track('share', { via: 'pair' });
-      var purl = siteBase() + 's/group?pair=' + pairCode(LASTPAIR.a, LASTPAIR.b), ptxt = T('우리 둘 궁합 결과야. 테마별로 나와 있어! #MyMyMe');
+      var purl = (LANG !== 'ko' && OG_LANGS.indexOf(LANG) >= 0 ? shareBase() + '?s=group&pair=' : siteBase() + 's/group?pair=') + pairCode(LASTPAIR.a, LASTPAIR.b), ptxt = T('우리 둘 궁합 결과야. 테마별로 나와 있어! #MyMyMe');
       if (navigator.share) { navigator.share({ title: 'MyMyMe', text: ptxt, url: purl }).catch(function () {}); break; }
       try { navigator.clipboard.writeText(ptxt + ' ' + purl).then(function () { toast(T('링크를 복사했어요. 카카오톡에 붙여넣어 보내세요')); }, function () { linkModal(ptxt + ' ' + purl); }); } catch (e) { linkModal(ptxt + ' ' + purl); }
       break;
