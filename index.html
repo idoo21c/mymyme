@@ -8990,7 +8990,7 @@ var CHALLENGE = [[{"d":"N","kind":"series","q":[20,26,32,38,44],"o":[50,51,49,52
 if (typeof module !== 'undefined') module.exports = CHALLENGE;
 </script>
 <script>
-var MM_PACKS = {"en": "lang-en.f09184f2.js", "ja": "lang-ja.215cb9dc.js", "th": "lang-th.a868b331.js", "zh-CN": "lang-zh-CN.d86168aa.js", "zh-TW": "lang-zh-TW.4cd8d60e.js"};
+var MM_PACKS = {"en": "lang-en.a63fe8dc.js", "ja": "lang-ja.71b6ee2c.js", "th": "lang-th.bddebb88.js", "zh-CN": "lang-zh-CN.071ec56c.js", "zh-TW": "lang-zh-TW.7d93fce8.js"};
 var MM_LANGS = ['ko'].concat(Object.keys(MM_PACKS));
 var MM_LANG = (function () {
   var q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
@@ -9105,7 +9105,7 @@ if (DEMO) { try { Storage.prototype.setItem = function () {}; Storage.prototype.
 var PUBLIC = true;
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbx2G0QG_yhq32sInKS2ScJDQsfuMxgpo4yIwiy5BEvhhK5LCy239wUOnT-Dz-FZsfGE/exec";
 var SITE_URL = "https://mymyme.app/";
-var BUILD = "1796561491";
+var BUILD = "1796563919";
 var SID = (function () { try { var v = localStorage.getItem('mymyme_sid'); if (!v) { v = Math.random().toString(36).slice(2, 12); localStorage.setItem('mymyme_sid', v); } return v; } catch (e) { return 'anon'; } })();
 function post(body) { if (!ENDPOINT || DEMO) return Promise.resolve(null); body.sid = SID; if (body.kind === 'hello' || body.kind === 'secret') body.lang = LANG; return fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
 function track(type, data) { post({ kind: 'event', type: type, data: data || {} }); if (REF_FINISH.indexOf(type) >= 0) refDone(); }
@@ -14655,10 +14655,14 @@ function pmWhy() {
 }
 /* ---------- 사진 추천 (palmphoto.js) ---------- */
 var PM_PICK = 'mymyme_pm_pick';
+function pmPhotoMsgText(st) {
+  return { loading: T('손금을 읽는 중… 처음엔 10초쯤 걸려요'), nohand: T('손을 찾지 못했어요. 손가락을 펴고 손바닥 전체가 나오게 다시 찍어 주세요.'), fail: T('사진을 읽지 못했어요. 잠시 뒤 다시 하거나 그림 카드로 골라 주세요.'), load: T('사진을 읽지 못했어요. 잠시 뒤 다시 하거나 그림 카드로 골라 주세요.'),
+    camfail: T('카메라를 열 수 없어요. 앨범에서 고르거나 그림 카드로 골라 주세요.'), reload: T('앨범을 다녀오는 사이 화면이 새로 열렸어요. 한 번 더 골라 주세요.') }[st];
+}
+function pmPhotoMsg() { var st = PPV.st, m = pmPhotoMsgText(st); return m ? '<p class="xs" role="' + (st === 'loading' ? 'status' : 'alert') + '" style="margin:0;font-weight:700;color:' + (st === 'loading' ? '#8A5A12' : 'var(--coral-d)') + '">' + esc(m) + '</p>' : ''; }
 function pmPhotoCard() {
   if (typeof ppRun !== 'function') return '';
-  var st = PPV.st, msg = { loading: T('손금을 읽는 중… 처음엔 10초쯤 걸려요'), nohand: T('손을 찾지 못했어요. 손가락을 펴고 손바닥 전체가 나오게 다시 찍어 주세요.'), fail: T('사진을 읽지 못했어요. 잠시 뒤 다시 하거나 그림 카드로 골라 주세요.'), load: T('사진을 읽지 못했어요. 잠시 뒤 다시 하거나 그림 카드로 골라 주세요.'),
-    camfail: T('카메라를 열 수 없어요. 앨범에서 고르거나 그림 카드로 골라 주세요.'), reload: T('앨범을 다녀오는 사이 화면이 새로 열렸어요. 한 번 더 골라 주세요.') }[st];
+  var st = PPV.st, msg = pmPhotoMsgText(st);
   return '<div class="card col" style="gap:8px;border:1.5px solid #E2C48E;background:#FFF8EC"><b class="small">' + T('📷 손바닥 사진으로 추천받기') + '</b>' +
     '<span class="xs muted">' + T('손가락을 펴고 손바닥 전체가 화면에 들어오게, 밝은 곳에서 찍어 주세요. 사진은 이 기기 안에서만 재고 바로 지워요.') + '</span>' +
     (msg ? '<p class="xs" role="' + (st === 'loading' ? 'status' : 'alert') + '" style="margin:0;font-weight:700;color:' + (st === 'loading' ? '#8A5A12' : 'var(--coral-d)') + '">' + esc(msg) + '</p>' : '') +
@@ -14699,17 +14703,19 @@ setTimeout(function () {   // 앨범을 다녀오는 사이 페이지가 다시 
   if (t && Date.now() - t < 300000 && pmOn() && S.view === 'home') { PPV.st = 'reload'; track('palm_photo', { mode: 'reload' }); go('palmIntro'); }
 }, 300);
 function pmPhotoRun(src, how) {
-  PPV.st = 'loading'; if (S.view !== 'palmIntro') S.view = 'palmIntro'; render();
+  var mid = S.view === 'palm' && PM.startedAt && !PM.finishedAt;   // 문항을 고르던 중이면 그 자리에서: 이미 고른 답은 두고 빈 문항만 채운다
+  PPV.st = 'loading'; if (!mid && S.view !== 'palmIntro') S.view = 'palmIntro'; render();
   var t0 = Date.now();
   ppRun(src, function (res, why) {
-    if (!res) { PPV.st = why || 'fail'; track('palm_photo', { mode: PPV.st, how: how }); if (S.view === 'palmIntro') render(); return; }
-    pmNew(PM.hand); PM.how = 'photo'; PM.auto = res.pick; Object.keys(res.pick).forEach(function (k) { PM.ans[k] = res.pick[k]; }); pmSave();
+    if (!res) { PPV.st = why || 'fail'; track('palm_photo', { mode: PPV.st, how: how }); if (S.view === 'palmIntro' || S.view === 'palm') render(); return; }
+    if (!mid) pmNew(PM.hand);
+    PM.how = 'photo'; PM.auto = res.pick; Object.keys(res.pick).forEach(function (k) { if (!mid || PM.ans[k] == null) PM.ans[k] = res.pick[k]; }); pmSave();
     PPV.st = ''; PPV.map = res.map; PPV.lines = res.lines;
     var n = Object.keys(res.pick).length;
     track('palm_photo', { mode: 'ok', how: how, n: n, a: pmAnsStr(PM.ans), sec: Math.round((Date.now() - t0) / 1000) });
-    track('palm_start', { mode: PM.hand, via: 'photo' });
+    if (!mid) track('palm_start', { mode: PM.hand, via: 'photo' });
     toast(n ? TV('사진은 지웠어요. 또렷한 선 {n}개를 미리 골라 뒀어요', { n: n }) : T('사진은 지웠어요. 또렷한 선을 찾지 못해서 그림 카드로 골라 주세요'));
-    go('palm');
+    if (mid) { render(); window.scrollTo(0, 0); } else go('palm');
   });
 }
 V.palmIntro = function () {
@@ -14738,8 +14744,11 @@ V.palm = function () {
   };
   return T('<div class="screen"><div class="col" style="gap:10px"><div class="row between"><button class="iconbtn" data-pm="prev" aria-label="이전 문항">') + ICON.back + '</button><span class="small muted" style="font-weight:500">' + esc(it.line) + ' · ' + (PM.i + 1) + ' / ' + n + T('</span><button class="btn btn-ghost" style="min-height:36px;font-size:13px;padding:0 10px" data-go="home">나가기</button></div>') + progress(PM.i / n * 100) + '</div>' +
     FUN.tools('palm') +
-    (PMC.cam ? '<div id="pmCam"></div><p class="xs muted" style="margin:0">' + T('손바닥을 비추고 아래 그림과 비교해 골라요. 영상은 이 화면에만 보이고 저장하거나 보내지 않아요.') + '</p>' :
+    (PMC.cam ? '<div id="pmCam"></div><p class="xs muted" style="margin:0">' + T('손바닥을 비추고 아래 그림과 비교해 골라요. 영상은 이 화면에만 보이고 저장하거나 보내지 않아요.') + '</p>' +
+        (typeof ppRun === 'function' ? '<button class="btn btn-pri" data-pm="dockshot" style="min-height:42px"' + (PPV.st === 'loading' ? ' disabled' : '') + '>' + T('📸 지금 화면 찍어서 선 찾기') + '</button>' : '') :
       (typeof CAM !== 'undefined' && CAM.ok() ? '<button class="btn btn-sec" data-pm="cam" style="min-height:42px">' + T('📷 카메라로 내 손 비춰 보며 고르기') + '</button>' : '') +
+      (typeof ppRun === 'function' && !PPV.map ? '<button class="btn btn-sec" data-pm="photo" style="min-height:42px"' + (PPV.st === 'loading' ? ' disabled' : '') + '>' + T('📸 사진 찍어 선 찾기 (추천받기)') + '</button>' : '') +
+      '') + pmPhotoMsg() + (
       (PMC.camErr ? '<p class="xs" role="alert" style="color:var(--coral-d);margin:0">' + T('카메라를 열 수 없어요. 권한을 확인하거나, 손바닥을 직접 보며 골라 주세요.') + '</p>' : '')) +
     '<div class="card col" style="gap:4px;padding:12px;background:linear-gradient(160deg,#FFF8EC,#FFF1E6);border-color:#F3D9AE"><div class="fun-bub" id="funBub">' + (typeof sokSvg === 'function' ? sokSvg('analyze', 56) : '') + '<div class="fun-say" style="font-size:17px">' + esc(it.q) + '</div></div><p class="xs muted" style="margin:2px 0 0">' + esc(it.hint) + '</p>' +
       (PM.how === 'photo' ? '<p class="xs" style="margin:4px 0 0;color:#8A5A12;font-weight:700">' + (PM.auto && PM.auto[it.id] != null ? T('사진에서 찾은 모양을 골라 뒀어요. 맞으면 그대로 누르고, 아니면 다른 그림을 눌러 주세요.') : T('이 문항은 사진으로 확실하지 않아요. 손바닥을 직접 보며 골라 주세요.')) + '</p>' : '') + '</div>' + pmMapCard(it) +
@@ -14821,6 +14830,7 @@ function pmClick(el, d) {
   switch (d.pm) {
     case 'photo': pmPhotoPick(); break;
     case 'album': pmAlbum(false); break;
+    case 'dockshot': var gc = CAM.grab(1280); if (!gc) break; track('palm_photo', { mode: 'open', how: 'dock' }); try { navigator.vibrate && navigator.vibrate(18); } catch (e) {} pmPhotoRun(gc, 'dock'); break;
     case 'cam': PMC.cam = true; PMC.camErr = false; track('palm_cam', { mode: 'open' }); render(); break;
     case 'flip': var fl = document.getElementById('pmFlip'); if (fl && !fl.classList.contains('open')) { fl.classList.add('open'); FUN.buzz(); FUN.confetti(); var RR = pmResult(); setTimeout(function () { FUN.say(T('너의 손금 유형은') + ' ' + RR.ty.name + '. ' + RR.ty.line); }, 500); setTimeout(function () { PM.revealed = true; pmSave(); render(); }, 1800); } break;
     case 'start': pmNew(PM.hand); track('palm_start', { mode: PM.hand }); go('palm'); break;
@@ -16562,7 +16572,7 @@ var CAM = (function () {
     else if (k === 'off') { stop(); var s2 = document.getElementById('camDock'); if (s2) s2.remove(); if (dockOpt.onOff) dockOpt.onOff(); }
   });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && st && !document.querySelector('.cam-ov')) { /* 다른 앱으로 나가면 끈다(배터리·개인정보) */ stop(); if (dockOpt && dockOpt.onOff) dockOpt.onOff(); } });
-  return { ok: ok, shoot: shoot, dock: dock, stop: stop, on: function () { return !!st; } };
+  return { ok: ok, shoot: shoot, dock: dock, stop: stop, grab: grab, on: function () { return !!st; } };
 })();
 
 /* ---------- 마이페이지 · 나 종합편 (12/6) ----------
