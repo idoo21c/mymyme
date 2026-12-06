@@ -1051,6 +1051,47 @@ function gateTab() {   // 가입 관문: 처음 온 사람이 첫 결과 앞에�
     '<div class="card"><p class="small muted">이 기기에 처음 들어온 사람만 첫 결과 앞에서 로그인 화면을 봐요. 원래 결과·기록이 있던 기존 이용자, 친구 공유·궁합 링크로 들어온 사람, 로그인 설정이 꺼진 동안은 제외돼요.</p></div>' +
     evDaily('일자별', [['gate_view', '관문 봄'], ['gate_done', '로그인']]);
 }
+/* ---------- 신고함: 앱 안 '불편·오류 신고' (Worker D1 /api/report/admin) ----------
+   원문은 이메일·전화번호를 가린 채 저장돼요. 보낸 사람 정보는 없어요(IP도 하루 단위 해시로만 중복 막기에 씀).
+   공개 요약을 쓰고 상태를 '확인·수정 중·완료'로 두면 앱의 '최근 고친 내역'에 보여요. */
+var RPT = { st: null, busy: false, filter: '', msg: '' };
+var RPT_ST = [['new', '접수'], ['ok', '확인'], ['fixing', '수정 중'], ['done', '완료'], ['drop', '보류·중복']], RPT_KIND = { bug: '🐞 오류', ux: '😣 불편', idea: '💡 제안' };
+function rptLoad() {
+  RPT.busy = true;
+  wpost('/api/report/admin', { op: 'list', status: RPT.filter }).then(function (j) { RPT.busy = false; RPT.st = j && j.ok ? j : { err: (j && j.reason) || 'fail' }; render(); }, function () { RPT.busy = false; RPT.st = { err: 'net' }; render(); });
+}
+function rptNew() { var st = RPT.st; if (!st || !st.status) return 0; var x = st.status.filter(function (r) { return r.k === 'new'; })[0]; return x ? x.n : 0; }
+function reportsTab() {
+  if (!RPT.st && !RPT.busy) rptLoad();
+  var st = RPT.st;
+  if (!st) return '<div class="card"><p class="small muted">불러오는 중…</p></div>';
+  if (st.err) return '<div class="card"><p class="small">' + (st.err === 'no-db' ? '데이터베이스(D1) 연결 전이에요.' : st.err === 'auth' ? '관리자 비밀번호 확인 실패' : '불러오지 못했어요 (' + esc(st.err) + ')') + '</p></div>';
+  var cnt = function (k) { var x = (st.status || []).filter(function (r) { return r.k === k; })[0]; return x ? x.n : 0; };
+  var tot = (st.status || []).reduce(function (a, r) { return a + r.n; }, 0);
+  var tb = function (title, rows, names) { var max = Math.max.apply(null, rows.map(function (x) { return x.n; }).concat([1])); return '<div class="card"><h2>' + title + '</h2>' + (rows.length ? rows.map(function (x) { return hbar(esc((names && names[x.k]) || x.k || '미상'), x.n, max, x.n + '건'); }).join('') : '<p class="small muted">데이터 없음</p>') + '</div>'; };
+  var stName = {}; RPT_ST.forEach(function (x) { stName[x[0]] = x[1]; });
+  return '<div class="kpis">' + kpi('전체 신고', tot, '최근 14일 ' + (st.days || []).reduce(function (a, d) { return a + d.n; }, 0) + '건') + kpi('새로 들어옴', cnt('new'), '아직 확인 전') + kpi('수정 중', cnt('fixing'), '확인 ' + cnt('ok') + '건') + kpi('완료', cnt('done'), '보류·중복 ' + cnt('drop') + '건') + '</div>' +
+    '<div class="card col" style="gap:8px"><div class="row" style="gap:6px;flex-wrap:wrap"><span class="small" style="align-self:center">보기</span>' + [['', '전체']].concat(RPT_ST).map(function (x) { return '<button class="sec" data-rpf="' + x[0] + '" style="' + (RPT.filter === x[0] ? 'border-color:var(--ink);font-weight:700' : '') + '">' + x[1] + '</button>'; }).join('') +
+      '<button class="sec" data-rp="reload">새로고침</button><button class="sec" data-rp="sync"' + (st.gh ? '' : ' disabled title="GITHUB_TOKEN 설정 전"') + '>GitHub 이슈 상태 가져오기</button></div>' +
+      '<p class="xs muted" style="margin:0;line-height:1.6">' + (st.gh ? '새 신고는 비공개 저장소 이슈로도 올라가요. 매일 수정 작업이 이슈를 읽고 고친 PR을 만들면 \'수정 중\', 합쳐서 이슈가 닫히면 \'완료\'로 바뀌어요(가져오기 버튼).' : 'Cloudflare에 GITHUB_TOKEN(Secret)을 넣으면 새 신고가 비공개 저장소 이슈로도 올라가, 매일 수정 작업이 읽을 수 있어요. 지금은 이 화면에서만 관리해요.') + (RPT.msg ? ' · <b>' + esc(RPT.msg) + '</b>' : '') + '</p></div>' +
+    '<div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">' + tb('종류별', st.kind || [], RPT_KIND) + tb('화면별(상위 12)', st.screen || []) + tb('언어별', st.lang || []) + '</div>' +
+    '<div class="card"><h2>신고 목록 <span class="small muted">(최근 100건 · 원문의 이메일·전화번호는 가려져 있어요)</span></h2>' + ((st.list || []).length ? st.list.map(function (r) {
+      return '<div class="col" style="gap:6px;padding:12px 0;border-top:1px solid #E6E4EE"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><b>#' + r.id + '</b><span class="small">' + (RPT_KIND[r.kind] || r.kind) + '</span><span class="small muted">' + new Date(r.at).toLocaleString('ko-KR') + ' · 화면 <code>' + esc(r.screen) + '</code> · ' + esc(r.lang) + ' · ' + esc(r.dev) + ' · v' + esc(r.ver) + (r.gh ? ' · 이슈 #' + r.gh : '') + '</span><b class="small" style="margin-left:auto">' + esc(stName[r.status] || r.status) + '</b></div>' +
+        '<p class="small" style="margin:0;white-space:pre-wrap;background:#F7F6FB;border-radius:8px;padding:8px 10px">' + esc(r.text) + '</p>' +
+        '<div class="row" style="gap:6px;flex-wrap:wrap">' + RPT_ST.map(function (x) { return '<button class="sec" data-rpid="' + r.id + '" data-rpst="' + x[0] + '" style="height:32px;font-size:12px;' + (r.status === x[0] ? 'border-color:var(--ink);font-weight:700' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+        '<div class="row" style="gap:6px"><input id="rpPub' + r.id + '" maxlength="120" value="' + esc(r.pub || '') + '" placeholder="공개 요약 · ' + esc(r.lang) + ' 화면의 \'최근 고친 내역\'에 보여요. 그 언어로, 보낸 사람이 드러나지 않게" style="flex:1;height:36px;font-size:13px"><button class="sec" data-rpsave="' + r.id + '" style="height:36px">요약 저장</button></div></div>'; }).join('') : '<p class="small muted">데이터 없음</p>') + '</div>';
+}
+function rptSet(id, body) { body.op = 'set'; body.id = +id; RPT.msg = '저장 중…'; render(); wpost('/api/report/admin', body).then(function (j) { RPT.msg = j && j.ok ? '저장했어요' : '저장 실패'; rptLoad(); }, function () { RPT.msg = '저장 실패'; render(); }); }
+function faceTab() {   // 내 얼굴 관상: 시작(그림·사진)·사진 성공률·완료·오행 분포·공유·궁합(집계만, 사진·얼굴 수치는 서버로 오지 않음)
+  var s = EVN('face_start'), ph = EVN('face_photo'), f = EVN('face_finish'), sh = EVN('face_share'), cp = EVN('face_compat');
+  var rate = function (a, b) { return b ? Math.round(a / b * 100) + '%' : '데이터 없음'; };
+  return '<div class="kpis">' + kpi('시작', s.n, '그림 ' + (s.sub.card || 0) + ' · 사진 ' + (s.sub.photo || 0)) + kpi('사진 맞추기', ph.n, '성공 ' + (ph.sub.ok || 0) + ' · 실패 ' + (ph.sub.fail || 0) + ' (' + rate(ph.sub.ok || 0, ph.n) + ')') +
+    kpi('완료', f.users, '시작 대비 ' + rate(f.users, s.users)) + kpi('공유', sh.n, '카드 ' + (sh.sub.card || 0) + ' · 링크 ' + (sh.sub.link || 0) + ' · 코드 ' + (sh.sub.code || 0)) + kpi('관상 궁합', cp.n, cp.users + '명') + '</div>' +
+    subTable('얼굴형 오행 분포(완료)', 'face_finish', { wood: '목형(긴 얼굴)', fire: '화형(역삼각)', earth: '토형(네모)', metal: '금형(둥근 사각)', water: '수형(둥근 얼굴)' }) +
+    subTable('궁합 결과', 'face_compat', { same: '닮은꼴', gen: '북돋는 사이', ctrl: '자극하는 사이' }) +
+    '<div class="card"><p class="small muted">사진은 이용자 기기 안에서만 재고 바로 지워요. 서버에는 시작·완료(얼굴형 오행·고른 그림 번호)·공유만 와요. 사진 추천을 그대로 둔 부위 수(kept)는 완료 기록에 함께 남아 정확도를 볼 수 있어요.</p></div>' +
+    evDaily('일자별', [['face_start', '시작'], ['face_photo', '사진'], ['face_finish', '완료'], ['face_share', '공유']]);
+}
 function hangulTab() {   // 내 이름을 한글로(외국어): 열람·결과·공유·한씰 알림(집계만, 이름은 서버로 오지 않음)
   var o = EVN('hgn_open'), d = EVN('hgn_done'), sh = EVN('hgn_share'), se = EVN('hgn_seal');
   var rate = function (a, b) { return b ? Math.round(a / b * 100) + '%' : '데이터 없음'; };
@@ -1136,6 +1177,7 @@ var PREVIEWS = [
   ['나에게 맞는 우리나라의 절', [['temple', '결과 + 심층 리포트'], ['templeq', '문항 화면'], ['templesug', '절 추천하기 양식']]],
   ['손금 도감', [['palm', '결과 + 심층 리포트'], ['palmq', '문항 화면']]],
   ['우리 반려동물 사주', [['pet', '결과 + 카드'], ['petq', '입력 화면']]],
+  ['내 얼굴 관상', [['faceintro', '입구(그림·사진 고르기)'], ['face', '결과 + 카드 + 궁합'], ['faceq', '그림 고르기 화면'], ['facephoto', '사진으로 맞춘 뒤 고르기 화면']]],
   ['내 이름을 한글로(외국어)', [['hangul', '결과 + 카드 + 한씰 (위에서 언어를 외국어로)']]],
   ['오늘의 운세 · 행운 미션', [['daily', '운세 + 미션(3일 연속 예시)'], ['dailynone', '일간 없을 때']]],
   ['가입 관문', [['gate', '첫 결과 앞 로그인 화면']]],
@@ -1163,7 +1205,7 @@ function previewTab() {
  * DATA.audience = 익명번호마다 { s, f(첫 활동 ms), l(마지막), n(활동일 수), dd(첫날 기준 활동한 날 번호), src, camp, e{이벤트:횟수}, r{서비스 결과}, cs(쓴 코인), cg(받은 코인), sh(코인 부족) }
  * 이름·연락처는 없다. 새 이벤트도 e에 자동으로 잡혀서 '전체 이벤트' 표와 퍼널 빌더에 바로 나온다 */
 var DR = [], DRV = null, AN = { steps: ['visit', 'start', 'finish', 'share'], range: 0 };
-var EVNAME = {geo: '나라 기록(하루 한 번)', geo_new: '나라 기록(첫 방문)', kch_add: '카카오톡 채널 추가 누름', mkt_on: '소식 받기 동의', mkt_off: '소식 받기 철회', hgn_open: '내 이름을 한글로 열람', hgn_done: '내 이름을 한글로 결과', hgn_share: '내 이름을 한글로 공유', hgn_seal: '한씰 도장 알림 신청', daily_open: '오늘의 운세 열람', daily_done: '행운 미션 완료', gate_view: '가입 관문 봄', gate_done: '가입 관문 → 로그인', nyf_month: '2027 달별 풀이 누름', life3_share: '인생 세 계절 공유', life3_more: '인생 세 계절 → 자세히', name_view: '이름 연구소 들어옴', name_finish: '이름 연구소 결과', name_share: '이름 연구소 공유', nyf_view: '무료 신년운세 봄', nyf_share: '무료 신년운세 공유', stay_start: '템플스테이 찾기 시작', stay_finish: '템플스테이 찾기 완료', stay_pick: '템플스테이 도시·시간', stay_book: '템플스테이 예약 사이트 이동', stay_share: '템플스테이 찾기 공유', love_start: '연애 스타일 시작', love_finish: '연애 스타일 완료', love_share: '연애 스타일 공유', pet_finish: '반려동물 사주 완료', pet_share: '반려동물 사주 공유', dream_finish: '꿈 해몽 완료', dream_share: '꿈 해몽 공유', korname_start: '한국 이름 시작', korname_finish: '한국 이름 완료', korname_share: '한국 이름 공유', korname_next: '한국 이름 → 절 찾기', burnout_start: '번아웃 지수 시작', burnout_finish: '번아웃 지수 완료', burnout_share: '번아웃 지수 공유', burnout_help: '번아웃 → 대나무숲', fun_tts: '소크가 읽어줘 켜기/끄기', fun_mic: '말로 대답 성공', career_start: '나에게 맞는 일 시작', career_finish: '나에게 맞는 일 완료', career_share: '나에게 맞는 일 공유', career_next: '나에게 맞는 일 → 사주', sok_tap: '소크 누름(하루 첫 번)', rest_share: '오늘의 쉼 → 한마디 나눔', js_error: '화면 오류(자동 복구)',  room_open: '비밀상담소 들어옴', room_door: '비밀상담소 문 선택', celeb_open: '유명인 마마미 열람', celeb_mood: '유명인 감정 버튼', celeb_post: '유명인 한마디 남김', celeb_share: '유명인 마마미 공유', adhd_start: 'ADHD력 시작', adhd_finish: 'ADHD력 완료', adhd_share: 'ADHD력 공유', adhd_help: 'ADHD력 상담 안내 클릭', adhd_next: 'ADHD력 → 사주', hello_post: '출석 한마디', hello_reply: '출석 한마디 답', forest_mood: '대나무숲 기분 카드', echo_post: '성향 숲 답 남김', forest_tab: '대나무숲 메아리 탭 전환', today1: '오늘의 쉼 카드 저장·공유', taste_sample: '맛보기 예시 결과 보기', taste_friend: '맛보기 친구 케미',  visit: '방문', start: '사주 시작', likert_done: '성향 60문항 완료', scenario_done: '상황 12문항 완료', finish: '사주 결과 확인', report: '심층 리포트 열람', share: '결과 공유', mycode: '궁합 코드 복사', compat: '궁합 보기',
+var EVNAME = {face_start: '관상 시작', face_photo: '관상 사진 맞추기', face_q: '관상 문항', face_finish: '관상 완료', face_share: '관상 공유', face_compat: '관상 궁합', face_next: '관상 → 사주', report_open: '신고 창 열기', report_send: '신고 보냄', report_fixed_seen: '고쳐진 신고 알림 봄', geo: '나라 기록(하루 한 번)', geo_new: '나라 기록(첫 방문)', kch_add: '카카오톡 채널 추가 누름', mkt_on: '소식 받기 동의', mkt_off: '소식 받기 철회', hgn_open: '내 이름을 한글로 열람', hgn_done: '내 이름을 한글로 결과', hgn_share: '내 이름을 한글로 공유', hgn_seal: '한씰 도장 알림 신청', daily_open: '오늘의 운세 열람', daily_done: '행운 미션 완료', gate_view: '가입 관문 봄', gate_done: '가입 관문 → 로그인', nyf_month: '2027 달별 풀이 누름', life3_share: '인생 세 계절 공유', life3_more: '인생 세 계절 → 자세히', name_view: '이름 연구소 들어옴', name_finish: '이름 연구소 결과', name_share: '이름 연구소 공유', nyf_view: '무료 신년운세 봄', nyf_share: '무료 신년운세 공유', stay_start: '템플스테이 찾기 시작', stay_finish: '템플스테이 찾기 완료', stay_pick: '템플스테이 도시·시간', stay_book: '템플스테이 예약 사이트 이동', stay_share: '템플스테이 찾기 공유', love_start: '연애 스타일 시작', love_finish: '연애 스타일 완료', love_share: '연애 스타일 공유', pet_finish: '반려동물 사주 완료', pet_share: '반려동물 사주 공유', dream_finish: '꿈 해몽 완료', dream_share: '꿈 해몽 공유', korname_start: '한국 이름 시작', korname_finish: '한국 이름 완료', korname_share: '한국 이름 공유', korname_next: '한국 이름 → 절 찾기', burnout_start: '번아웃 지수 시작', burnout_finish: '번아웃 지수 완료', burnout_share: '번아웃 지수 공유', burnout_help: '번아웃 → 대나무숲', fun_tts: '소크가 읽어줘 켜기/끄기', fun_mic: '말로 대답 성공', career_start: '나에게 맞는 일 시작', career_finish: '나에게 맞는 일 완료', career_share: '나에게 맞는 일 공유', career_next: '나에게 맞는 일 → 사주', sok_tap: '소크 누름(하루 첫 번)', rest_share: '오늘의 쉼 → 한마디 나눔', js_error: '화면 오류(자동 복구)',  room_open: '비밀상담소 들어옴', room_door: '비밀상담소 문 선택', celeb_open: '유명인 마마미 열람', celeb_mood: '유명인 감정 버튼', celeb_post: '유명인 한마디 남김', celeb_share: '유명인 마마미 공유', adhd_start: 'ADHD력 시작', adhd_finish: 'ADHD력 완료', adhd_share: 'ADHD력 공유', adhd_help: 'ADHD력 상담 안내 클릭', adhd_next: 'ADHD력 → 사주', hello_post: '출석 한마디', hello_reply: '출석 한마디 답', forest_mood: '대나무숲 기분 카드', echo_post: '성향 숲 답 남김', forest_tab: '대나무숲 메아리 탭 전환', today1: '오늘의 쉼 카드 저장·공유', taste_sample: '맛보기 예시 결과 보기', taste_friend: '맛보기 친구 케미',  visit: '방문', start: '사주 시작', likert_done: '성향 60문항 완료', scenario_done: '상황 12문항 완료', finish: '사주 결과 확인', report: '심층 리포트 열람', share: '결과 공유', mycode: '궁합 코드 복사', compat: '궁합 보기',
   consult: '고민 상담', secret_post: '대나무숲 글', secret_release: '대나무숲 날려 보냄', invite_open: '궁합 초대 열기', taste: '30초 맛보기', result_update: '결과 갱신', resume: '이어서 하기',
   brain_start: '두뇌 퍼즐 시작', brain_finish: '두뇌 퍼즐 완료', challenge_start: '두뇌 챌린지 도전', challenge_finish: '두뇌 챌린지 완료', money_start: '재테크 DNA 시작', money_finish: '재테크 DNA 완료',
   aiq_start: 'AI 활용력 시작', aiq_finish: 'AI 활용력 완료', gen_start: '세대 감각 시작', gen_finish: '세대 감각 완료', temple_start: '절 테스트 시작', temple_finish: '절 테스트 완료', temple_pick: '절 추천 확인', temple_suggest: '절 추천 보냄',
@@ -1422,6 +1464,7 @@ var SERVICES = [
   { id: 'korname', name: '한국 이름', tab: function () { return kornameTab(); } },
   { id: 'dream', name: '꿈 해몽', tab: function () { return dreamTab(); } },
   { id: 'pet', name: '반려동물 사주', tab: function () { return petTab(); } },
+  { id: 'face', name: '내 얼굴 관상', tab: function () { return faceTab(); } },
   { id: 'hangul', name: '내 이름을 한글로(외국어)', tab: function () { return hangulTab(); } },
   { id: 'daily', name: '오늘의 운세·미션', tab: function () { return dailyTab(); } },
   { id: 'gate', name: '가입 관문', tab: function () { return gateTab(); } },
@@ -1474,11 +1517,11 @@ function render() {
   CHARTS = {}; DR = [];
   var waiting = CONS.filter(function (c) { return c.status !== '답변 완료'; }).length;
   if (TAB === 'results' || TAB === 'funnel') { SAJU_SUB = TAB; TAB = 'saju'; }
-  var common = [['overview', '개요'], ['analysis', '분석'], ['trends', '일자별 보기'], ['traffic', '유입 경로'], ['people', '참여자'], ['members', '회원 관리'], ['coin', '마마미코인'], ['push', '알림 보내기'], ['match', '귀인 찾기'], ['ai', 'AI 사용량'], ['preview', '미리보기']];
+  var common = [['overview', '개요'], ['analysis', '분석'], ['trends', '일자별 보기'], ['traffic', '유입 경로'], ['people', '참여자'], ['members', '회원 관리'], ['reports', '신고함' + (rptNew() ? ' (' + rptNew() + ')' : '')], ['coin', '마마미코인'], ['push', '알림 보내기'], ['match', '귀인 찾기'], ['ai', 'AI 사용량'], ['preview', '미리보기']];
   var svc = SERVICES.map(function (x) { return [x.id, x.name + (x.id === 'forest' && waiting ? ' (' + waiting + ')' : '')]; });
   var tabBtn = function (t) { return '<button role="tab" aria-selected="' + (TAB === t[0]) + '" class="tabb' + (TAB === t[0] ? ' on' : '') + '" data-tab="' + t[0] + '">' + t[1] + '</button>'; };
   var svcHit = SERVICES.filter(function (x) { return x.id === TAB; })[0];
-  var body = svcHit ? svcHit.tab() : TAB === 'analysis' ? analysisTab() : TAB === 'preview' ? previewTab() : TAB === 'trends' ? trendsTab() : TAB === 'ai' ? aiTab() : TAB === 'coin' ? coinTab() : TAB === 'push' ? pushTab() : TAB === 'members' ? membersTab() : TAB === 'match' ? matchTab() : TAB === 'traffic' ? trafficTab() : TAB === 'people' ? peopleTab() : TAB === 'results' ? resultsTab() : TAB === 'forest' ? forestTab() : overviewTab();
+  var body = svcHit ? svcHit.tab() : TAB === 'analysis' ? analysisTab() : TAB === 'preview' ? previewTab() : TAB === 'trends' ? trendsTab() : TAB === 'ai' ? aiTab() : TAB === 'coin' ? coinTab() : TAB === 'push' ? pushTab() : TAB === 'members' ? membersTab() : TAB === 'reports' ? reportsTab() : TAB === 'match' ? matchTab() : TAB === 'traffic' ? trafficTab() : TAB === 'people' ? peopleTab() : TAB === 'results' ? resultsTab() : TAB === 'forest' ? forestTab() : overviewTab();
   app.innerHTML = '<div class="row between" style="flex-wrap:wrap"><h1>MyMyMe 관리자</h1><div class="row"><span class="small muted">갱신 ' + new Date(DATA.updated).toLocaleString('ko-KR') + '</span><button class="sec" data-since="open">지난번 이후</button><a class="sec" href="admin-study" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;padding:0 12px;border:1px solid var(--line,#DDD);border-radius:10px;font-size:14px;color:inherit">📖 사주 공부 노트</a><button class="sec" id="re">새로고침</button><button class="sec" id="out">로그아웃</button></div></div>' +
     reflectionRenewalNotice() +
     '<nav class="tabs" role="tablist"><span class="small muted" style="align-self:center;margin-right:4px">공통</span>' + common.map(tabBtn).join('') + '</nav>' +
@@ -1504,7 +1547,12 @@ document.addEventListener('click', function (e) {
   var b = e.target.closest('button'); if (!b) return;
   if (b.id === 're') load();
   else if (b.id === 'out') { KEY = ''; try { sessionStorage.removeItem('mm_admin'); } catch (er) {} login(); }
-  else if (b.dataset.tab) { TAB = b.dataset.tab; render(); }
+  else if (b.dataset.tab) { TAB = b.dataset.tab; if (TAB === 'reports') RPT.st = null; render(); }
+  else if (b.dataset.rpf !== undefined) { RPT.filter = b.dataset.rpf; RPT.st = null; render(); }
+  else if (b.dataset.rp === 'reload') { RPT.st = null; RPT.msg = ''; render(); }
+  else if (b.dataset.rp === 'sync') { RPT.msg = '가져오는 중…'; render(); wpost('/api/report/admin', { op: 'sync' }).then(function (j) { RPT.msg = j && j.ok ? '이슈 ' + j.checked + '건 확인 · ' + j.changed + '건 바뀜' : '가져오기 실패(' + ((j && j.reason) || '') + ')'; rptLoad(); }, function () { RPT.msg = '가져오기 실패'; render(); }); }
+  else if (b.dataset.rpst) { rptSet(b.dataset.rpid, { status: b.dataset.rpst }); }
+  else if (b.dataset.rpsave) { var pi = document.getElementById('rpPub' + b.dataset.rpsave); rptSet(b.dataset.rpsave, { pub: pi ? pi.value : '' }); }
   else if (b.dataset.range) { RANGE = +b.dataset.range; render(); }
   else if (b.dataset.pvlang) { PV_LANG = b.dataset.pvlang; render(); }
   else if (b.dataset.sub) { SAJU_SUB = b.dataset.sub; render(); }
