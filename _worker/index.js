@@ -3,6 +3,7 @@ import { templeApi } from './temple.js';
 import { shopApi } from './shop.js';
 import { authApi, authUid } from './auth.js';
 import { membersApi, memberSet } from './members.js';
+import { reportsApi } from './reports.js';
 /* MyMyMe 웹 푸시 Worker (Cloudflare).
  * /api/push/* 만 이 코드가 처리하고, 나머지 주소는 정적 파일(사이트)을 그대로 돌려준다.
  * - 구독 정보(엔드포인트·키)는 KV(PUSH)에만 저장한다. 서버 비밀키(VAPID)는 처음 요청 때 Worker가 직접 만들어 KV에 둔다(저장소·채팅 어디에도 안 나감).
@@ -165,6 +166,9 @@ export default {
     }
     if (url.pathname.startsWith('/api/members/')) {   // 회원 관리·회원 대상 메일(관리자 전용)
       try { return await membersApi(req, env, url.pathname, isAdmin); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
+    }
+    if (url.pathname === '/api/report' || url.pathname.startsWith('/api/report/')) {   // 불편·오류 신고(D1). 관리자 기능은 isAdmin 확인 뒤
+      try { return await reportsApi(req, env, url.pathname, isAdmin); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
     }
     if (url.pathname === '/api/geo' && req.method === 'GET') {   // 나라별 유입 통계용: 나라 코드(2글자)만 돌려준다
       const cc = (req.cf && req.cf.country) || ''; return json({ ok: true, cc: /^[A-Z]{2}$/.test(cc) ? cc : 'XX' });
