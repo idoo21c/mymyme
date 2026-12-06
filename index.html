@@ -8990,7 +8990,7 @@ var CHALLENGE = [[{"d":"N","kind":"series","q":[20,26,32,38,44],"o":[50,51,49,52
 if (typeof module !== 'undefined') module.exports = CHALLENGE;
 </script>
 <script>
-var MM_PACKS = {"en": "lang-en.de7766a5.js", "ja": "lang-ja.28986ea9.js", "th": "lang-th.2a39e495.js", "zh-CN": "lang-zh-CN.dc7ae797.js", "zh-TW": "lang-zh-TW.d5f88da6.js"};
+var MM_PACKS = {"en": "lang-en.c0976f5b.js", "ja": "lang-ja.063dd044.js", "th": "lang-th.15a37c1a.js", "zh-CN": "lang-zh-CN.54ccd4ec.js", "zh-TW": "lang-zh-TW.e9beeac3.js"};
 var MM_LANGS = ['ko'].concat(Object.keys(MM_PACKS));
 var MM_LANG = (function () {
   var q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
@@ -9011,7 +9011,13 @@ var LANG_READY = MM_LANGS.slice();
 var LANG = (MM_LANG === 'ko' || CONTENT_ALL[MM_LANG]) ? MM_LANG : 'ko';
 var CONTENT = CONTENT_ALL[LANG] || CONTENT_ALL.ko;
 function T(k) { var m = UI_ALL[LANG]; return (m && m[k] != null) ? m[k] : k; }
+/* 숫자 등 바뀌는 값이 든 문장: 언어팩 키는 {n} 자리표시를 둔 채로 두고, 번역 뒤에 값을 끼운다 (T('…' + 값 + '…')는 키가 맞지 않아 번역이 안 됨) */
+/* 일간 이름표: 언어팩의 읽기에 한자가 이미 들어 있으면(乙木, ไม้หยิน (乙)) 괄호 한자를 또 붙이지 않는다 */
+function stemLab(stem) { var r = SJ.dayMasters[stem].read; return r.indexOf(stem) >= 0 ? r : r + '(' + stem + ')'; }
+function TV(k, o) { var t = T(k); for (var x in o) t = t.split('{' + x + '}').join(o[x]); return t; }
+function shopOn() { return LANG === 'ko'; }   /* 칼렛스토어 둘러보기·쿠팡 파트너스는 한국 상품·한국 규정이라 한국어 화면에서만 */
 var NAME_FMT = { ko: '{p} {n}', en: '{n} {p}', th: '{n}{p}', ja: '{p}{n}', 'zh-TW': '{p}{n}', 'zh-CN': '{p}{n}' };
+function nameFmt(p, n) { return (NAME_FMT[LANG] || '{p} {n}').replace('{p}', p).replace('{n}', n); }   /* '새벽 이슬의 탐험가' ↔ 'Morning Dew Explorer'처럼 언어마다 어순이 다르다 */
 function typeName(stem, code) { var dm = SJ.dayMasters[stem], ty = TY.types[code]; return (NAME_FMT[LANG] || '{p} {n}').replace('{p}', dm.prefix).replace('{n}', ty.noun); }
 /* 위기 안내: 사용자가 있는 나라(시간대 → 언어 지역 순)에 맞는 상담 번호. 모르면 언어 기본, 그래도 없으면 findahelpline.com
    번호 출처: 각국 보건부·운영 기관 안내 (2026-11 확인) */
@@ -9081,6 +9087,7 @@ function firstSentence(t) {
 }
 function monthName(n, short) {
   if (LANG === 'en') return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][n - 1];
+  if (LANG === 'th') return (short ? ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'] : ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'])[n - 1];
   return n + (LANG === 'ko' ? '월' : '月');
 }
 function pillarRead(p) { if (LANG === 'ko') return p.read; var m = READ_MAP[LANG]; return m ? m[p.stem] + (LANG === 'en' ? ' ' : '・') + m[p.branch] : ''; }
@@ -9098,7 +9105,7 @@ if (DEMO) { try { Storage.prototype.setItem = function () {}; Storage.prototype.
 var PUBLIC = true;
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbx2G0QG_yhq32sInKS2ScJDQsfuMxgpo4yIwiy5BEvhhK5LCy239wUOnT-Dz-FZsfGE/exec";
 var SITE_URL = "https://mymyme.app/";
-var BUILD = "1796547948";
+var BUILD = "1796556333";
 var SID = (function () { try { var v = localStorage.getItem('mymyme_sid'); if (!v) { v = Math.random().toString(36).slice(2, 12); localStorage.setItem('mymyme_sid', v); } return v; } catch (e) { return 'anon'; } })();
 function post(body) { if (!ENDPOINT || DEMO) return Promise.resolve(null); body.sid = SID; if (body.kind === 'hello' || body.kind === 'secret') body.lang = LANG; return fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
 function track(type, data) { post({ kind: 'event', type: type, data: data || {} }); if (REF_FINISH.indexOf(type) >= 0) refDone(); }
@@ -9740,7 +9747,7 @@ function streakDays() {
 function streakLine() {
   var n = streakDays(), left = 7 - (n % 7 || 7), got = COIN.streak === TODAY;
   var dots = ''; for (var i = 1; i <= 7; i++) dots += '<span aria-hidden="true" style="width:14px;height:14px;border-radius:7px;display:inline-block;background:' + (i <= ((n - 1) % 7) + 1 ? 'var(--coral)' : 'rgba(247,245,240,.18)') + '"></span>';
-  return '<div class="row between" style="gap:8px;align-items:center"><span class="xs" style="color:#E4E2EE;word-break:keep-all;flex:1;min-width:0">🔥 ' + n + T('일 연속 · ') + (n % 7 === 0 ? (got ? T('7일 도장 보너스 받음') : T('오늘 카드 열면 +') + STREAK_COIN + T(' 보너스')) : left + T('일 더 오면 +') + STREAK_COIN + T('코인')) + T('</span><span class="row" style="gap:4px" role="img" aria-label="연속 방문 ') + n + T('일">') + dots + '</span></div>';
+  return '<div class="row between" style="gap:8px;align-items:center"><span class="xs" style="color:#E4E2EE;word-break:keep-all;flex:1;min-width:0">🔥 ' + n + T('일 연속 · ') + (n % 7 === 0 ? (got ? T('7일 도장 보너스 받음') : T('오늘 카드 열면 +') + STREAK_COIN + T(' 보너스')) : left + T('일 더 오면 +') + STREAK_COIN + T('코인')) + '</span><span class="row" style="gap:4px" role="img" aria-label="' + esc(TV('연속 방문 {n}일', { n: n })) + '">' + dots + '</span></div>';
 }
 /* ---------- 출석 한마디: 메인에 남기는 한 줄 인사와 답(대댓글). 무엇을 보여 줄지는 쓰는 사람이 고른다 ---------- */
 var HELLO = { items: null, loading: false, open: {}, busy: '', g: false, n: false, more: false, today: 0, mine: {}, pick: '' };
@@ -9918,7 +9925,7 @@ function meMap() {
     '<div class="mapgrid">' + R.map(tile).join('') + fog + '</div>' +
     (typeof sokSay === 'function' ? sokSay(all ? 'map' : due ? 'cheer' : done ? 'lantern' : 'hello',
       all ? T('지도를 다 밝혔어! 새 지역이 열리면 바로 알려 줄게.') : due ? '<b style="color:var(--acc-d)">' + (Math.floor(done / MAP_STEP) * MAP_STEP) + T('칸</b> 달성! 위에서 보상 받아 가.') :
-      T('아직 안개 낀 곳이 <b style="color:var(--acc-d)">') + (n - done) + T('곳</b> 있어. ') + (done ? T('오늘은 ') : T('먼저 ')) + '<b style="color:var(--acc-d)">' + esc(next.area) + T('</b> 지역부터 밝혀 볼까?')) : '') +
+      (function (o) { return done ? TV('아직 안개 낀 곳이 {n}곳 있어. 오늘은 {a} 지역부터 밝혀 볼까?', o) : TV('아직 안개 낀 곳이 {n}곳 있어. 먼저 {a} 지역부터 밝혀 볼까?', o); })({ n: '<b style="color:var(--acc-d)">' + (n - done) + '</b>', a: '<b style="color:var(--acc-d)">' + esc(next.area) + '</b>' })) : '') +
     (next ? '<button class="btn btn-sec" ' + (next.act ? 'data-act="' + next.go + '"' : 'data-go="' + next.go + '"') + T('>다음으로 밝힐 곳 · ') + esc(next.area) + ' (' + esc(next.name) + ')</button>' : '') + '</section>';
 }
 /* 메인 상단 소크: 시간대 인사 + 오늘의 쉼 한 줄. 소크를 누르면 동작과 한마디가 바뀐다(하루 5번째엔 특별한 말) */
@@ -9930,7 +9937,7 @@ function sokTopLine() {
   return '<div class="row" style="gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:18px;padding:6px 12px 6px 4px">' +
     T('<button data-act="sokTap" id="sokTop" aria-label="소크" style="background:none;border:0;padding:0;cursor:pointer;flex:none">') + sokSvg(t[0], 54) + '</button>' +
     '<button ' + (reflOn() ? 'data-go="today1"' : 'data-act="sokTap"') + ' style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer">' +
-      '<span id="sokSay" aria-live="polite" class="col" style="gap:2px;flex:1;min-width:0"><span class="small" style="line-height:1.45">' + esc(t[1]) + (nm ? ', <b style="color:var(--acc-d)">' + esc(nm) + '</b>' : '') + '!' + (q ? T(' 오늘 소크가 고른 한 줄이야.') : '') + '</span>' +
+      '<span id="sokSay" aria-live="polite" class="col" style="gap:2px;flex:1;min-width:0"><span class="small" style="line-height:1.45">' + esc(t[1]) + (nm ? (LANG === 'ja' ? '、' : CJK ? '，' : ', ') + '<b style="color:var(--acc-d)">' + esc(nm) + '</b>' : '') + (CJK ? '！' : '!') + (q ? T(' 오늘 소크가 고른 한 줄이야.') : '') + '</span>' +
       (q ? '<span class="xs muted" style="line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">“' + esc(q) + '”</span>' : '') + '</span>' +
       (reflOn() ? T('<b class="small" style="color:var(--acc-d);white-space:nowrap;flex:none">오늘의 쉼 ›</b>') : '') + '</button></div>';
 }
@@ -10133,15 +10140,22 @@ V.interlude1 = function () {
     T('<div class="card"><span class="small muted">지금까지 보인 첫 번째 축</span><p style="font-size:17px;font-weight:700;margin-top:6px">에너지가 ') + a + T(' 쪽에 가까워요</p></div></div>') +
     sokK('fight', T('벌써 2단계까지 왔어! 남은 것도 같이 가 보자.')) + checkpoint() + T('<button class="btn btn-pri" style="margin-top:auto" data-act="likContinue">계속하기 · 남은 ') + (60 - S.li) + T('문항</button></div>');
 };
+/* 재미 버전(12/6): 3단계 '이런 순간' 12장면 = 장면 카드 + 그림 선택지 카드 + 소크 한마디. 문항·선택지·점수(고른 번호)는 그대로 */
+var SC_ART = { sc01: '📵🌆', sc02: '🗂️🤝', sc03: '🌙📱', sc04: '🧳🗺️', sc05: '⚖️🏢', sc06: '💸🎁', sc07: '📦📱', sc08: '📅⏳', sc09: '🗣️⚡', sc10: '💘👀', sc11: '✈️🌏', sc12: '🌙🛋️' };
+var SC_OPT = { sc01: ['📞', '🛋️', '🚶', '🧹'], sc02: ['📋', '☕', '💡', '📚'], sc03: ['👂', '🧭', '🍻', '💌'], sc04: ['🗺️', '🍜', '🧭', '📸'], sc05: ['📑', '🫂', '👀', '🤝'], sc06: ['🏦', '🎁', '🎨', '🛍️'],
+  sc07: ['⚙️', '👆', '🎬', '🙋'], sc08: ['🗓️', '🔥', '👥', '🧠'], sc09: ['🧮', '🕊️', '🤫', '😂'], sc10: ['🙋', '🐢', '🌈', '🗨️'], sc11: ['🚀', '📊', '👨‍👩‍👧', '🌅'], sc12: ['📞', '🎧', '📝', '🍃'] };
+var SC_LOCK = 0, SC_POSES = ['thumb', 'think', 'love', 'tea'];
+function scReact(i) { return [T('오, 그렇게 하는구나!'), T('흠, 너답다'), T('그 선택 좋은데?'), T('흥미로운걸, 기억해 둘게')][i % 4]; }
 V.scenario = function () {
-  var it = SC_ITEMS[S.si], cur = S.answers.scenario[it.id];
+  var it = SC_ITEMS[S.si], cur = S.answers.scenario[it.id], art = SC_OPT[it.id] || [];
   return '<div class="screen"><div class="col" style="gap:10px">' +
-    T('<div class="row between"><button class="iconbtn" data-act="scPrev" aria-label="이전 문항">') + ICON.back + T('</button><span class="small muted" style="font-weight:500">3 / 4 단계 · ') + (S.si + 1) + ' / 12</span>' + editBirthBtn() + '</div>' + progress(overall()) + '<span class="xs muted" style="text-align:right">' + leftLine() + '</span>' + '</div>' + cheer('scenario', S.si) +
-    T('<div class="col" style="gap:14px;margin-top:12px;min-height:120px"><span class="pill pill-coral">이런 순간</span><h1 style="font-size:22px;line-height:1.5">') + esc(it.text) + '</h1></div>' +
-    T('<div class="col" style="gap:10px" role="radiogroup" aria-label="선택지">') + it.options.map(function (o, i) {
+    T('<div class="row between"><button class="iconbtn" data-act="scPrev" aria-label="이전 문항">') + ICON.back + T('</button><span class="small muted" style="font-weight:500">3 / 4 단계 · ') + (S.si + 1) + ' / 12</span>' + editBirthBtn() + '</div>' + '<div style="margin-top:-4px">' + FUN.tools('saju') + '</div>' + progress(overall()) + '<span class="xs muted" style="text-align:right">' + leftLine() + '</span>' + '</div>' + cheer('scenario', S.si) +
+    FUN.scene(S.si + 3, SC_ART[it.id] || '🎬', T('이런 순간') + ' · ' + (S.si + 1), it.text) +
+    T('<div class="col" style="gap:8px" role="radiogroup" aria-label="선택지">') + it.options.map(function (o, i) {
       var on = cur === i;
-      return '<button class="opt' + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '" data-sc="' + i + '"><span class="dot"></span><span>' + esc(o.text) + '</span></button>';
-    }).join('') + '</div></div>';
+      return '<button class="opt fun-cc' + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '" data-sc="' + i + '"><span class="fun-ci" aria-hidden="true">' + (art[i] || '•') + '</span><span style="flex:1">' + esc(o.text) + '</span></button>';
+    }).join('') + '</div>' +
+    (FUN.micOk() ? T('<p class="xs muted" style="text-align:center;margin:0">"첫 번째", "세 번째"처럼 말해도 돼요</p>') : '') + '</div>';
 };
 V.interlude2 = function () {
   var il = STAGE.scenario.interlude, sj = calcSajuSafe(), dm = SJ.dayMasters[sj.dayStem];
@@ -10150,17 +10164,33 @@ V.interlude2 = function () {
     T('<div class="hero" style="gap:8px"><span class="small" style="color:#C9C7E8">나의 일간</span><span class="serif" style="font-size:44px;font-weight:700;line-height:1.1">') + sj.dayStem + '</span><b style="font-size:17px">' + dm.read + ' · ' + esc(dm.image) + '</b></div></div>' +
     sokK('think', T('음… 너라는 사람, 점점 보이기 시작해. 마지막 단계만 남았어.')) + checkpoint() + T('<button class="btn btn-pri" style="margin-top:auto" data-go="introElement">마지막 단계로</button></div>');
 };
+/* 재미 버전(12/6): 4단계 '타고난 나 vs 살아온 나' 10장면 = 장면 카드 + 소크 스티커 5단계(성향 문항과 같은 척도). 점수는 Q.scale.values[k] 그대로 */
+var EL_ART = { el01: '🚀🌱', el02: '🔥😆', el03: '⛰️🤝', el04: '⚖️🗡️', el05: '🌊🍃', el06: '📚🌳', el07: '🎤🎉', el08: '🏡🐢', el09: '✂️🎯', el10: '🌙🧘' };
 V.element = function () {
   var it = EL_ITEMS[S.ei];
   return '<div class="screen"><div class="col" style="gap:10px">' +
-    T('<div class="row between"><button class="iconbtn" data-act="elPrev" aria-label="이전 문항">') + ICON.back + T('</button><span class="small muted" style="font-weight:500">4 / 4 단계 · ') + (S.ei + 1) + ' / 10</span>' + editBirthBtn() + '</div>' + progress(overall()) + '<span class="xs muted" style="text-align:right">' + leftLine() + '</span>' + '</div>' + cheer('element', S.ei) +
-    T('<div class="col" style="gap:14px;margin-top:12px;min-height:150px"><span class="pill pill-coral">타고난 나 vs 살아온 나</span><h1 style="font-size:23px;line-height:1.5">') + esc(it.text) + '</h1></div>' +
-    T('<div class="col" style="gap:10px" role="radiogroup" aria-label="응답">') + scaleOpts(S.answers.element[it.id], 'el') + '</div></div>';
+    T('<div class="row between"><button class="iconbtn" data-act="elPrev" aria-label="이전 문항">') + ICON.back + T('</button><span class="small muted" style="font-weight:500">4 / 4 단계 · ') + (S.ei + 1) + ' / 10</span>' + editBirthBtn() + '</div>' + '<div style="margin-top:-4px">' + FUN.tools('saju') + '</div>' + progress(overall()) + '<span class="xs muted" style="text-align:right">' + leftLine() + '</span>' + '</div>' + cheer('element', S.ei) +
+    FUN.scene(S.ei + 1, EL_ART[it.id] || '🌗', T('타고난 나 vs 살아온 나') + ' · ' + (S.ei + 1), it.text) +
+    FUN.stickers('elk', likK(S.answers.element[it.id]), Q.scale.labels, { disp: likDisp(), poses: LIK_POSES }) +
+    (FUN.micOk() ? T('<p class="xs muted" style="text-align:center;margin:0">"그런 편", "보통", "전혀"처럼 말해도 돼요</p>') : T('<p class="xs muted" style="text-align:center;margin:0">답을 고르면 다음 문항으로 넘어가요</p>')) + '</div>';
 };
+/* 분석 중 → 결과 공개 연출(12/6): 단계마다 소크 한마디, 끝나면 '나의 MyMyMe 유형' 카드를 뒤집어 공개(누르지 않아도 잠시 뒤 자동). 결과 계산은 그대로 */
+var AN = { reveal: false };
 V.analyzing = function () {
-  return T('<div class="screen" style="align-items:center;justify-content:center;gap:22px">') + (typeof sokSvg === 'function' ? '<div class="sokbob">' + sokSvg('analyze', 120) + '</div>' : '<div class="spin" aria-hidden="true"></div>') + T('<h2>당신을 읽는 중이에요</h2>') + (homeNew() && typeof sokSvg === 'function' ? '<span class="small muted" style="margin-top:-14px">음… 너라는 사람, 흥미로운데?</span>' : '') +
+  if (AN.reveal && S.result) {
+    var sj = S.result.saju, nm = typeName(sj.dayStem, S.result.per.code);
+    return '<div class="screen" style="align-items:center;justify-content:center;gap:18px">' + (typeof sokSvg === 'function' ? sokSvg('cheer', 84) : '') + '<h2 style="margin:0;text-align:center">' + T('다 읽었어! 카드를 뒤집어 봐') + '</h2>' +
+      '<div class="fun-flip" id="anFlip" style="align-self:stretch"><div class="fun-fc"><button class="fun-face fun-front" data-act="anFlip"><span style="font-size:60px" aria-hidden="true">🪞</span><b style="font-size:20px">' + T('나의 MyMyMe 유형은?') + '</b><span style="opacity:.75;font-size:14px">' + T('탭해서 뒤집기') + '</span></button>' +
+      '<div class="fun-face fun-back"><span class="small" style="opacity:.8">' + esc(stemLab(sj.dayStem)) + ' · ' + esc(S.result.per.code) + '</span><b class="serif" style="font-size:28px;line-height:1.35">' + esc(nm) + '</b><span class="small" style="opacity:.85">' + T('결과로 이동하는 중…') + '</span></div></div></div></div>';
+  }
+  return T('<div class="screen" style="align-items:center;justify-content:center;gap:22px">') + (typeof sokSvg === 'function' ? '<div class="sokbob">' + sokSvg('analyze', 120) + '</div>' : '<div class="spin" aria-hidden="true"></div>') + T('<h2>당신을 읽는 중이에요</h2>') + (homeNew() && typeof sokSvg === 'function' ? '<span class="small muted" id="anSay" style="margin-top:-14px;min-height:20px" aria-live="polite">' + T('음… 너라는 사람, 흥미로운데?') + '</span>' : '') +
     '<div class="col" id="steps" style="gap:10px;align-self:stretch">' + STAGE.analyzing.steps.map(function (s, i) { return '<div class="row card" style="padding:12px 16px" data-step="' + i + '"><span class="xs muted" style="width:20px">' + (i + 1) + '</span><span style="flex:1">' + esc(s) + '</span><span class="st"></span></div>'; }).join('') + '</div></div>';
 };
+function anFlip() {
+  var fl = document.getElementById('anFlip'); if (!fl || fl.classList.contains('open')) return;
+  fl.classList.add('open'); FUN.buzz(); track('fun_reveal', { svc: 'saju' });
+  setTimeout(function () { if (S.view !== 'analyzing') return; AN.reveal = false; go('result'); setTimeout(function () { FUN.confetti(); }, 250); }, 1700);
+}
 
 /* ---------- 결과 계산 ---------- */
 function birthObj() {
@@ -10374,7 +10404,7 @@ function makeCard() {
     x.fillStyle = '#C9C7E8'; x.font = '500 34px ' + SANS; x.fillText(T('당신의 유형'), 80, 262);
     x.fillStyle = '#FFFFFF'; x.font = '700 88px ' + SERIF; var y = 372;
     wrapText(x, rname, 920).forEach(function (l) { x.fillText(l, 80, y); y += 108; });
-    x.font = '700 32px ' + SANS; var tags = [dm.read + '(' + sj.dayStem + T(') 일간'), vr.label + SP + ty.name, r.per.code], tx = 80; y += 4;
+    x.font = '700 32px ' + SANS; var tags = [stemLab(sj.dayStem) + ' ' + T('일간'), vr.label + SP + ty.name, r.per.code], tx = 80; y += 4;
     tags.forEach(function (t, i) { var w = x.measureText(t).width + 44; x.fillStyle = i === 1 ? 'rgba(224,122,95,0.32)' : 'rgba(247,245,240,0.14)'; x.beginPath(); if (x.roundRect) x.roundRect(tx, y - 40, w, 58, 29); else x.rect(tx, y - 40, w, 58); x.fill(); x.fillStyle = i === 1 ? '#FFE3D9' : '#F7F5F0'; x.fillText(t, tx + 22, y); tx += w + 14; });
     y += 84; x.fillStyle = '#E4E2F2'; x.font = '500 36px ' + SANS;
     wrapText(x, ty.tagline, 920).forEach(function (l) { x.fillText(l, 80, y); y += 54; });
@@ -10546,7 +10576,7 @@ function peerGroup(title, g, mine) {
 }
 function peersCard(r) {
   if (VIEW) return '';
-  var b = S.birth, dm = SJ.dayMasters[r.saju.dayStem], stemLab = dm.read + '(' + r.saju.dayStem + ')';
+  var b = S.birth, dm = SJ.dayMasters[r.saju.dayStem], stemLab = window.stemLab(r.saju.dayStem);
   var head = '<div class="row between" style="align-items:baseline"><b>' + T('나와 같은 사람들은?') + '</b><span class="xs muted">' + T('참여자 통계') + '</span></div>';
   if (false) {
     return '<div class="card col" style="gap:12px;border:1.5px solid var(--acc)">' + head +
@@ -10563,7 +10593,7 @@ function peersCard(r) {
   if (d.warming) return '<div class="card col" style="gap:8px">' + head + '<p class="small muted">' + T('참여자가 조금 더 모이면 통계가 열려요.') + ' (' + d.total + T('명') + ')</p></div>';
   var bl = b.blood ? b.blood + T('형') : '', gd = b.gender === 'f' ? T('여성') : b.gender === 'm' ? T('남성') : '';
   return '<div class="card col" style="gap:12px">' + head +
-    '<p class="small" style="color:#33364F">' + T('지금까지') + ' <b>' + d.total + T('명') + '</b>' + T('이 참여했어요. 나와 같은 일간 + 성격 코드 조합은') + ' <b>' + d.combo.share + '%</b> (' + d.combo.n + T('명') + ')' + T('예요.') + '</p>' +
+    '<p class="small" style="color:#33364F">' + TV('지금까지 {n}명이 참여했어요. 나와 같은 일간 + 성격 코드 조합은 {p}({c}명)예요.', { n: '<b>' + d.total + '</b>', p: '<b>' + d.combo.share + '%</b>', c: d.combo.n }) + '</p>' +
     peerGroup(stemLab + T(' 일간'), d.stem, r.per.code) +
     (d.stem && !d.stem.hidden && d.stem.avg ? '<div class="col" style="gap:8px">' + peerAxes(d.stem.avg, r.per.pct) + '</div>' : '') +
     (d.stemBlood ? peerGroup(stemLab + ' × ' + bl, d.stemBlood, r.per.code) : '') +
@@ -10583,7 +10613,7 @@ function axisBars(pct, dark) {
 function heroHtml(r) {
   var sj = r.saju, dm = SJ.dayMasters[sj.dayStem], ty = TY.types[r.per.code], vr = TY.variants[r.per.variant];
   return T('<div class="hero"><span class="small" style="color:#C9C7E8">당신의 유형</span><h1 style="font-size:30px">') + esc(typeName(sj.dayStem, r.per.code)) + '</h1>' +
-    '<div class="row" style="flex-wrap:wrap"><span class="tag">' + dm.read + '(' + sj.dayStem + T(') 일간</span><span class="tag" style="background:rgba(224,122,95,.28);color:#FFE3D9">') + vr.label + SP + esc(ty.name) + '</span><span class="tag" style="font-weight:700;letter-spacing:1px">' + r.per.code + '</span></div>' +
+    '<div class="row" style="flex-wrap:wrap"><span class="tag">' + stemLab(sj.dayStem) + ' ' + T('일간') + '</span><span class="tag" style="background:rgba(224,122,95,.28);color:#FFE3D9">' + vr.label + SP + esc(ty.name) + '</span><span class="tag" style="font-weight:700;letter-spacing:1px">' + r.per.code + '</span></div>' +
     '<p style="font-size:15px;color:#E4E2F2">' + esc(firstSentence(dm.essence)) + SP + esc(ty.summary) + '</p>' +
     '<div class="col" style="gap:10px;margin-top:4px">' + axisBars(r.per.pct, true) + '</div></div>';
 }
@@ -10592,7 +10622,7 @@ function resultCards(r) {
   return T('<div class="card col" style="gap:10px"><b>나의 강점</b><div class="row" style="flex-wrap:wrap">') + dm.strengths.concat(ty.strengths).slice(0, 5).map(function (s) { return '<span class="pill pill-acc">' + esc(s) + '</span>'; }).join('') + '</div>' +
     '<p class="small" style="color:#33364F">' + esc(ty.tagline) + DOT + esc(vr.body) + '</p></div>' +
     T('<div class="card col" style="gap:8px"><div class="row between"><b>16가지 성격 유형 코드</b><span class="serif" style="font-size:22px;font-weight:700;letter-spacing:2px">') + r.per.code + '</span></div>' +
-    T('<p class="small" style="color:#33364F">에너지·인식·판단·생활 4개 축의 결과를 4글자로 나타낸 코드예요. MyMyMe에서는 <b>') + esc(ty.name) + T('</b> 유형이에요.</p></div>') +
+    '<p class="small" style="color:#33364F">' + T('에너지·인식·판단·생활 4개 축의 결과를 4글자로 나타낸 코드예요.') + ' ' + TV('MyMyMe에서는 {t} 유형이에요.', { t: '<b>' + esc(ty.name) + '</b>' }) + '</p></div>' +
     (bc ? T('<div class="card col" style="gap:10px"><div class="row between"><b>혈액형 이미지 vs 실제 나</b><span class="pill pill-coral">') + bc.bt + T('형 · ') + esc(bc.info.image) + '</span></div>' +
       bc.rows.map(function (x) { return '<div class="row between small"><span class="muted">' + esc(x.title) + T('</span><span>이미지 <b>') + x.image + T('</b> → 실제 <b style="color:') + (x.ok ? 'var(--ok)' : 'var(--coral-d)') + '">' + x.me + '</b></span></div>'; }).join('') +
       '<p class="small" style="color:#33364F">' + esc(EX.blood.verdict[bc.verdict]) + '</p><p class="xs muted">' + esc(EX.blood.disclaimer) + '</p></div>' : '') +
@@ -10923,7 +10953,7 @@ function reportBody(tab) {
       T('<div class="card col" style="gap:9px"><b class="small">오행의 균형</b>') + E.ELEMENTS.map(function (e) {
         return '<div class="row" style="gap:10px"><span style="width:48px" class="small">' + elName(e) + '</span><div class="lbar" style="flex:1"><div style="width:' + Math.min(100, sj.counts[e] / 4 * 100) + '%;background:' + elColor(e) + '"></div></div><b class="small" style="width:16px;text-align:right">' + sj.counts[e] + '</b></div>';
       }).join('') + '</div>' +
-      '<div class="card col" style="gap:8px"><b>' + dm.read + '(' + sj.dayStem + ') · ' + esc(dm.image) + '</b><p style="font-size:15px;color:#33364F">' + esc(dm.essence) + '</p>' +
+      '<div class="card col" style="gap:8px"><b>' + stemLab(sj.dayStem) + ' · ' + esc(dm.image) + '</b><p style="font-size:15px;color:#33364F">' + esc(dm.essence) + '</p>' +
       T('<p class="small"><b>강점</b> ') + esc(dm.strengths.join(', ')) + T(' · <b>그림자</b> ') + esc(dm.shadow.join(', ')) + '</p></div>' +
       sj.excess.map(function (e) { return '<div class="card"><b class="small">' + elName(e) + T('이 강해요</b><p class="small" style="margin-top:4px;color:#33364F">') + esc(SJ.balance[e].excess) + '</p></div>'; }).join('') +
       sj.lack.map(function (e) { return '<div class="card"><b class="small">' + elName(e) + T('이 비어 있어요</b><p class="small" style="margin-top:4px;color:#33364F">') + esc(SJ.balance[e].lack) + '</p></div>'; }).join('');
@@ -10955,8 +10985,8 @@ function reportBody(tab) {
     var good = TY.types[matchCode(r.per.code, 'good')], bad = TY.types[matchCode(r.per.code, 'bad')];
     var gdm = SJ.dayMasters[stemOf(GEN_BY[sj.dayEl], true)], bdm = SJ.dayMasters[stemOf(CTRL_BY[sj.dayEl], false)];
     body = T('<h2>연애 스타일</h2><p style="font-size:15px;color:#33364F">') + esc(dm.love) + '</p><p style="font-size:15px;color:#33364F">' + esc(ty.love) + '</p>' +
-      T('<div class="row" style="align-items:stretch"><div class="card" style="flex:1;background:var(--ok-l);border:0"><span class="xs" style="color:var(--ok);font-weight:700">잘 맞는 유형</span><p style="font-weight:700;margin-top:4px;line-height:1.5">') + esc(gdm.prefix + ' ' + good.noun) + T('</p><p class="xs" style="color:var(--sub);margin-top:4px">나를 북돋아 주는 ') + elName(GEN_BY[sj.dayEl]) + T('의 기운 · ') + esc(good.tagline) + '</p></div>' +
-      T('<div class="card" style="flex:1;background:#FBE9E3;border:0"><span class="xs" style="color:var(--coral-d);font-weight:700">부딪히는 유형</span><p style="font-weight:700;margin-top:4px;line-height:1.5">') + esc(bdm.prefix + ' ' + bad.noun) + T('</p><p class="xs" style="color:var(--sub);margin-top:4px">나를 다듬는 ') + elName(CTRL_BY[sj.dayEl]) + T('의 기운 · 끌리지만 맞춰가는 노력이 필요해요</p></div></div>');
+      T('<div class="row" style="align-items:stretch"><div class="card" style="flex:1;background:var(--ok-l);border:0"><span class="xs" style="color:var(--ok);font-weight:700">잘 맞는 유형</span><p style="font-weight:700;margin-top:4px;line-height:1.5">') + esc(nameFmt(gdm.prefix, good.noun)) + T('</p><p class="xs" style="color:var(--sub);margin-top:4px">나를 북돋아 주는 ') + elName(GEN_BY[sj.dayEl]) + T('의 기운 · ') + esc(good.tagline) + '</p></div>' +
+      T('<div class="card" style="flex:1;background:#FBE9E3;border:0"><span class="xs" style="color:var(--coral-d);font-weight:700">부딪히는 유형</span><p style="font-weight:700;margin-top:4px;line-height:1.5">') + esc(nameFmt(bdm.prefix, bad.noun)) + T('</p><p class="xs" style="color:var(--sub);margin-top:4px">나를 다듬는 ') + elName(CTRL_BY[sj.dayEl]) + T('의 기운 · 끌리지만 맞춰가는 노력이 필요해요</p></div></div>');
   } else if (tab === 'money') {
     var wEl = { wood: 'earth', fire: 'metal', earth: 'water', metal: 'wood', water: 'fire' }[sj.dayEl], wn = sj.counts[wEl];
     body = T('<h2>돈이 모이는 방식</h2><p style="font-size:15px;color:#33364F">') + esc(dm.money) + '</p>' +
@@ -11046,13 +11076,13 @@ function refDone() {
 function inviteCard() {
   var n = COIN.coupons || 0;
   return '<div class="card col" style="gap:8px;border:1.5px solid var(--acc);background:#F6F5FE"><div class="row between"><b class="small">🎟️ ' + T('충전 쿠폰') + '</b><span class="pill pill-acc">' + n + T('장') + '</span></div>' +
-    '<span class="xs" style="color:#33364F">' + T('쿠폰 1장을 쓰면 +' + COUPON_FILL + '코인이에요. 친구를 초대하면 받을 수 있어요.') + '</span>' +
+    '<span class="xs" style="color:#33364F">' + TV('쿠폰 1장을 쓰면 +{n}코인이에요. 친구를 초대하면 받을 수 있어요.', { n: COUPON_FILL }) + '</span>' +
     '<div class="row" style="gap:8px">' + (n > 0 ? '<button class="btn btn-pri" data-act="couponUse" style="flex:1">' + T('쿠폰 쓰기') + '</button>' : '') + '<button class="btn ' + (n > 0 ? 'btn-sec' : 'btn-pri') + '" data-act="invite" style="flex:1">' + T('친구 초대하기') + '</button></div></div>';
 }
 function inviteModal() {
   var link = invLink();
   openModal('<div class="row between"><h2>' + T('친구 초대하고 쿠폰 받기') + '</h2><button class="btn btn-ghost" data-act="closeModal">' + T('닫기') + '</button></div>' +
-    '<div class="hero" style="gap:6px;text-align:center;align-items:center"><span style="font-size:36px">🎟️</span><b style="font-size:18px">' + T('친구 1명 = 충전 쿠폰 1장') + '</b><span class="small" style="color:#E9E7FA">' + T('쿠폰 1장 = 마마미코인 +' + COUPON_FILL + '개') + '</span></div>' +
+    '<div class="hero" style="gap:6px;text-align:center;align-items:center"><span style="font-size:36px">🎟️</span><b style="font-size:18px">' + T('친구 1명 = 충전 쿠폰 1장') + '</b><span class="small" style="color:#E9E7FA">' + TV('쿠폰 1장 = 마마미코인 +{n}개', { n: COUPON_FILL }) + '</span></div>' +
     '<div class="card col" style="gap:0;padding:6px 16px">' + [
       T('아래 버튼으로 내 초대 링크를 친구에게 보내요'),
       T('친구가 그 링크로 들어와 아무 테스트나 끝까지 하면 쿠폰 1장이 생겨요'),
@@ -11082,7 +11112,7 @@ function claimGifts() {
 }
 function coinRefund(item, amt) { COIN.bal += amt; coinLog('refund', amt, item); track('coin', { op: 'refund', item: item, amt: amt, bal: COIN.bal }); }
 function owns(key) { return DEMO ? !!key : !!(key && COIN.own[key]); }
-function itemName(k) { if (k === 'facex' && typeof fcT === 'function') return fcT('deepTitle'); return { nickx: '닉네임·영어 이름 후보 10개', babyx: '아기 이름 후보 10개', lovex: '연애 스타일 심층 리포트', burnoutx: '번아웃 지수 7일 충전 플랜', careerx: '나에게 맞는 일 심층 리포트', adhdx: 'ADHD력 심층 리포트', daycard: '오늘의 카드', mapdone: '나 탐구 지도 완성', ny2027: T('2027 신년운세'), group: T('그룹 관계 지도'), consult: T('추가 고민 상담'), brainx: T('두뇌 퍼즐 해설'), moneyx: T('재테크 DNA 심층 리포트'), aix: T('AI 활용력 심층 리포트'), genx: '세대 감각 심층 리포트', templex: '나의 절 여행 지도', palmx: '손금 도감 심층 리포트', level: T('두뇌 챌린지 단계 열기'), welcome: T('베타 참여 선물'), shopvisit: '오늘의 추천템 둘러보기', streak7: '7일 연속 방문 도장', gift: T('운영자 선물'), coupon: T('충전 쿠폰'), refbonus: T('초대받은 친구 보너스') }[k] || k; }
+function itemName(k) { if (k === 'facex' && typeof fcT === 'function') return fcT('deepTitle'); return { nickx: T('닉네임·영어 이름 후보 10개'), babyx: T('아기 이름 후보 10개'), lovex: T('연애 스타일 심층 리포트'), burnoutx: T('번아웃 지수 7일 충전 플랜'), careerx: T('나에게 맞는 일 심층 리포트'), adhdx: T('ADHD력 심층 리포트'), daycard: T('오늘의 카드'), mapdone: T('나 탐구 지도 완성'), ny2027: T('2027 신년운세'), group: T('그룹 관계 지도'), consult: T('추가 고민 상담'), brainx: T('두뇌 퍼즐 해설'), moneyx: T('재테크 DNA 심층 리포트'), aix: T('AI 활용력 심층 리포트'), genx: T('세대 감각 심층 리포트'), templex: T('나의 절 여행 지도'), palmx: T('손금 도감 심층 리포트'), level: T('두뇌 챌린지 단계 열기'), welcome: T('베타 참여 선물'), shopvisit: T('오늘의 추천템 둘러보기'), streak7: T('7일 연속 방문 도장'), gift: T('운영자 선물'), coupon: T('충전 쿠폰'), refbonus: T('초대받은 친구 보너스') }[k] || k; }
 var COIN_ICON = '<span aria-hidden="true">🪙</span>';
 function coinChip() { return '<button class="chip" style="flex:none;min-height:36px;padding:0 12px;font-weight:700" data-act="wallet" aria-label="' + T('마마미코인 지갑') + '">' + COIN_ICON + ' ' + COIN.bal + '</button>'; }
 var PENDING = null;
@@ -11095,9 +11125,9 @@ function buy(item, key, then) {
     openModal('<div class="row between"><h2>' + T('코인이 부족해요') + '</h2><button class="btn btn-ghost" data-act="closeModal">' + T('닫기') + '</button></div>' +
       '<div class="card col" style="gap:8px;align-items:center;text-align:center"><span style="font-size:34px">🪙</span><b>' + esc(itemName(item)) + ' · ' + price + T('코인') + '</b><span class="small muted">' + T('지금 가진 코인') + ' ' + COIN.bal + '</span></div>' +
       (typeof payShortCta === 'function' ? payShortCta(item, key) : '') +
-      ((COIN.coupons || 0) > 0 ? '<button class="btn btn-pri" data-act="couponUse">🎟️ ' + T('충전 쿠폰 쓰고 20코인 채우기') + ' (' + COIN.coupons + T('장') + ')</button>' : '') +
+      ((COIN.coupons || 0) > 0 ? '<button class="btn btn-pri" data-act="couponUse">🎟️ ' + TV('충전 쿠폰 쓰고 {n}코인 채우기', { n: COUPON_FILL }) + ' (' + COIN.coupons + T('장') + ')</button>' : '') +
       (homeNew() ? earnCard() : '') +
-      '<div class="card col" style="gap:6px;border:1.5px solid var(--acc);background:#F6F5FE"><b class="small">🎟️ ' + T('친구 초대하고 충전 쿠폰 받기') + '</b><span class="xs" style="color:#33364F">' + T('내 초대 링크로 들어온 친구가 테스트를 하나 끝내면 쿠폰 1장! 쿠폰 1장 = +' + COUPON_FILL + '코인이에요.') + '</span><button class="btn ' + ((COIN.coupons || 0) > 0 ? 'btn-sec' : 'btn-pri') + '" data-act="invite">' + T('친구 초대하기') + '</button></div>' +
+      '<div class="card col" style="gap:6px;border:1.5px solid var(--acc);background:#F6F5FE"><b class="small">🎟️ ' + T('친구 초대하고 충전 쿠폰 받기') + '</b><span class="xs" style="color:#33364F">' + TV('내 초대 링크로 들어온 친구가 테스트를 하나 끝내면 쿠폰 1장! 쿠폰 1장 = +{n}코인이에요.', { n: COUPON_FILL }) + '</span><button class="btn ' + ((COIN.coupons || 0) > 0 ? 'btn-sec' : 'btn-pri') + '" data-act="invite">' + T('친구 초대하기') + '</button></div>' +
       '<button class="btn btn-ghost" data-act="closeModal">' + T('닫기') + '</button>');
     return;
   }
@@ -11123,27 +11153,27 @@ function walletRows(row) {
   var OPEN = 'var(--ok)', TODO = 'var(--coral-d)', READY = 'var(--acc-d)';
   var btn = function (label, attr) { return '<button class="chip" style="flex:none;padding:0 10px" ' + attr + '>' + label + '</button>'; };
   var hasR = !!S.result, out = '';
-  out += row('ny2027', (owns('ny2027') ? st('열림', OPEN) + '언제든 다시 볼 수 있어요' : hasR ? st('열 수 있음', READY) + '누르면 15코인으로 열려요 · 열두 달 흐름·성향 맞춤 조언' : st('결과 먼저', TODO) + '사주×성향 정밀 분석을 마치면 열 수 있어요'),
-    hasR ? btn(owns('ny2027') ? '보기' : '열기', 'data-act="openNY"') : btn('시작', 'data-act="walletNeed" data-need="birth"'));
-  out += row('group', hasR ? st('열 수 있음', READY) + '궁합 보기 창에서 친구 코드를 2개 이상 넣으면 열려요' : st('결과 먼저', TODO) + '사주×성향 결과가 있어야 궁합을 볼 수 있어요',
-    hasR ? btn('궁합', 'data-act="compat"') : btn('시작', 'data-act="walletNeed" data-need="birth"'));
+  out += row('ny2027', (owns('ny2027') ? st(T('열림'), OPEN) + T('언제든 다시 볼 수 있어요') : hasR ? st(T('열 수 있음'), READY) + TV('누르면 {n}코인으로 열려요 · 열두 달 흐름·성향 맞춤 조언', { n: PRICE.ny2027 }) : st(T('결과 먼저'), TODO) + T('사주×성향 정밀 분석을 마치면 열 수 있어요')),
+    hasR ? btn(owns('ny2027') ? T('보기') : T('열기'), 'data-act="openNY"') : btn(T('시작'), 'data-act="walletNeed" data-need="birth"'));
+  out += row('group', hasR ? st(T('열 수 있음'), READY) + T('궁합 보기 창에서 친구 코드를 2개 이상 넣으면 열려요') : st(T('결과 먼저'), TODO) + T('사주×성향 결과가 있어야 궁합을 볼 수 있어요'),
+    hasR ? btn(T('궁합'), 'data-act="compat"') : btn(T('시작'), 'data-act="walletNeed" data-need="birth"'));
   var svc = function (k, done, resView, introView, label, mins, what) {
-    return row(k, owns(k) ? st('열림', OPEN) + '결과 화면에서 다시 볼 수 있어요' : done ? st('열 수 있음', READY) + '결과 화면 아래 \'' + itemName(k) + '\' 버튼으로 열어요 · ' + what : st('테스트 먼저', TODO) + '약 ' + mins + '분 테스트를 마치면 열 수 있어요 · ' + what,
-      btn(owns(k) ? '보기' : done ? '결과로' : '시작', 'data-go="' + (done ? resView : introView) + '"'));
+    return row(k, owns(k) ? st(T('열림'), OPEN) + T('결과 화면에서 다시 볼 수 있어요') : done ? st(T('열 수 있음'), READY) + TV('결과 화면 아래 \'{x}\' 버튼으로 열어요', { x: itemName(k) }) + ' · ' + what : st(T('테스트 먼저'), TODO) + TV('약 {n}분 테스트를 마치면 열 수 있어요', { n: mins }) + ' · ' + what,
+      btn(owns(k) ? T('보기') : done ? T('결과로') : T('시작'), 'data-go="' + (done ? resView : introView) + '"'));
   };
-  out += svc('brainx', brDone(), 'brainResult', 'brainIntro', '퍼즐', 10, '20문제 정답·오답과 풀이');
-  if (gnOn()) out += svc('genx', gnDone(), 'genResult', 'genIntro', '세대', 5, '세대별 소통 가이드·요즘 말 단어장');
-  out += svc('aix', aqDone(), 'aiqResult', 'aiqIntro', 'AI', 6, '성향 맞춤 활용법·7일 루틴');
-  out += svc('moneyx', mnDone(), 'moneyResult', 'moneyIntro', '재테크', 6, '7가지 스타일 일치도·함정 3가지');
-  if (tpOn()) out += svc('templex', tpDone(), 'templeResult', 'templeIntro', '절', 4, '계절별 4곳·전국 10곳·7일 루틴');
-  if (typeof fcOn === 'function' && fcOn()) out += svc('facex', fcDone(), 'faceResult', 'faceIntro', '관상', 2, '초년·중년·말년 흐름·관계·일·재물');
-  if (pmOn()) out += svc('palmx', pmDone(), 'palmResult', 'palmIntro', '손금', 3, '남은 선 풀이 5개·연애·일 조언·손 습관');
-  if (nmOn()) out += svc('nickx', !!(NM.mk && NM.mk.nick), 'nameMake', 'nameIntro', '닉네임·영어 이름 짓기', 2, '사주에 모자란 기운을 채우는 이름 10개');
-  if (nmOn()) out += svc('babyx', !!(NM.mk && NM.mk.baby), 'nameMake', 'nameIntro', '아기 이름 짓기', 2, '한자 뜻·획수·소리 오행을 담은 이름 10개');
-  if (lvOn()) out += svc('lovex', lvDone(), 'loveResult', 'loveIntro', '나의 연애 스타일', 3, '어울리는 데이트·마음을 전하는 첫 문장·다툴 때 한마디');
-  if (boOn()) out += svc('burnoutx', boDone(), 'burnoutResult', 'burnoutIntro', '나의 번아웃 지수', 3, '7일 충전 플랜·두 번째로 지친 곳·에너지가 새는 장면');
-  if (cvOn()) out += svc('careerx', cvDone(), 'careerResult', 'careerIntro', '나에게 맞는 일', 3, '2주 커리어 실험·섞인 스타일 직무·자기소개 첫 문장');
-  if (adOn()) out += svc('adhdx', adDone(), 'adhdResult', 'adhdIntro', 'ADHD력', 3, '7일 집중 챌린지·스타일별 강점과 해 볼 것');
+  out += svc('brainx', brDone(), 'brainResult', 'brainIntro', '', 10, T('20문제 정답·오답과 풀이'));
+  if (gnOn()) out += svc('genx', gnDone(), 'genResult', 'genIntro', '', 5, T('세대별 소통 가이드·요즘 말 단어장'));
+  out += svc('aix', aqDone(), 'aiqResult', 'aiqIntro', '', 6, T('성향 맞춤 활용법·7일 루틴'));
+  out += svc('moneyx', mnDone(), 'moneyResult', 'moneyIntro', '', 6, T('7가지 스타일 일치도·함정 3가지'));
+  if (tpOn()) out += svc('templex', tpDone(), 'templeResult', 'templeIntro', '', 4, T('계절별 4곳·전국 10곳·7일 루틴'));
+  if (typeof fcOn === 'function' && fcOn()) out += svc('facex', fcDone(), 'faceResult', 'faceIntro', '', 2, fcT('deepSub'));
+  if (pmOn()) out += svc('palmx', pmDone(), 'palmResult', 'palmIntro', '', 3, T('남은 선 풀이 5개·연애·일 조언·손 습관'));
+  if (nmOn()) out += svc('nickx', !!(NM.mk && NM.mk.nick), 'nameMake', 'nameIntro', '', 2, T('사주에 모자란 기운을 채우는 이름 10개'));
+  if (nmOn()) out += svc('babyx', !!(NM.mk && NM.mk.baby), 'nameMake', 'nameIntro', '', 2, T('한자 뜻·획수·소리 오행을 담은 이름 10개'));
+  if (lvOn()) out += svc('lovex', lvDone(), 'loveResult', 'loveIntro', '', 3, T('어울리는 데이트·마음을 전하는 첫 문장·다툴 때 한마디'));
+  if (boOn()) out += svc('burnoutx', boDone(), 'burnoutResult', 'burnoutIntro', '', 3, T('7일 충전 플랜·두 번째로 지친 곳·에너지가 새는 장면'));
+  if (cvOn()) out += svc('careerx', cvDone(), 'careerResult', 'careerIntro', '', 3, T('2주 커리어 실험·섞인 스타일 직무·자기소개 첫 문장'));
+  if (adOn()) out += svc('adhdx', adDone(), 'adhdResult', 'adhdIntro', '', 3, T('7일 집중 챌린지·스타일별 강점과 해 볼 것'));
   return out;
 }
 /* ---------- 코인 채우기: 칼렛스토어 둘러보기(+10, 하루 1번) · 쿠팡 파트너스 추천템(보상 없음) ----------
@@ -11162,16 +11192,16 @@ function shopDone() { return COIN.shopDay === TODAY || shopWeekN() >= SHOP_WEEK;
 function earnCard() {
   shopLoad();
   var picks = shopPicks(), out = '<div class="card col" style="gap:0;padding:6px 16px" data-shopslot="earn"><b class="small" style="padding:8px 0">' + T('코인 채우는 방법') + '</b>';
-  if (homeNew() && picks.length) out += '<div class="col" style="gap:2px;padding:10px 0 4px;border-top:1px solid var(--line)"><div class="row between"><b class="small">🌿 오늘의 추천템 둘러보기 <span style="color:var(--ok)">+' + SHOP_COIN + '</span></b>' + (shopDone() ? '<span class="xs" style="color:var(--ok);font-weight:700">받음 ✓</span>' : '') + '</div><span class="xs muted">' + (shopDone() ? (shopWeekN() >= SHOP_WEEK ? '이번 주 ' + SHOP_WEEK + '번 다 받았어요 · 월요일에 다시 열려요' : '오늘은 받았어요 · 내일 또 받을 수 있어요 (이번 주 ' + shopWeekN() + '/' + SHOP_WEEK + ')') : '아래 상품 중 하나를 ' + SHOP_SEC + '초 넘게 둘러보고 돌아오면 받아요 · 하루 1번') + '</span></div>' +
+  if (homeNew() && shopOn() && picks.length) out += '<div class="col" style="gap:2px;padding:10px 0 4px;border-top:1px solid var(--line)"><div class="row between"><b class="small">🌿 오늘의 추천템 둘러보기 <span style="color:var(--ok)">+' + SHOP_COIN + '</span></b>' + (shopDone() ? '<span class="xs" style="color:var(--ok);font-weight:700">받음 ✓</span>' : '') + '</div><span class="xs muted">' + (shopDone() ? (shopWeekN() >= SHOP_WEEK ? '이번 주 ' + SHOP_WEEK + '번 다 받았어요 · 월요일에 다시 열려요' : '오늘은 받았어요 · 내일 또 받을 수 있어요 (이번 주 ' + shopWeekN() + '/' + SHOP_WEEK + ')') : '아래 상품 중 하나를 ' + SHOP_SEC + '초 넘게 둘러보고 돌아오면 받아요 · 하루 1번') + '</span></div>' +
     picks.map(function (x) { return '<div class="row between" style="gap:10px;padding:7px 0 7px 10px"><span class="col" style="flex:1;gap:1px;min-width:0"><span class="small" style="font-weight:600">' + esc(x.name) + '</span>' + (x.desc ? '<span class="xs muted">' + esc(x.desc) + '</span>' : '') + '</span><button class="btn ' + (shopDone() ? 'btn-sec' : 'btn-pri') + '" style="min-height:34px;padding:0 12px;font-size:13px;width:auto;flex:none" data-act="shopVisit" data-id="' + esc(x.id) + '">' + T('보기') + '</button></div>'; }).join('');
-  if (homeNew() && S.result) out += '<div class="row between" style="gap:10px;padding:10px 0;border-top:1px solid var(--line)"><span class="col" style="flex:1;gap:2px"><b class="small">🃏 오늘의 카드 열기 <span style="color:var(--ok)">+' + DAYCARD_COIN + '</span></b><span class="xs muted">' + (COIN.dayCard === TODAY ? '오늘은 받았어요' : '홈 화면의 오늘의 카드 · 하루 1번') + '</span></span>' + (COIN.dayCard === TODAY ? '<span class="xs" style="color:var(--ok);font-weight:700;flex:none">받음 ✓</span>' : '<button class="btn btn-sec" style="min-height:36px;padding:0 12px;font-size:13px;width:auto;flex:none" data-act="earnDay">' + T('열기') + '</button>') + '</div>';
-  if (homeNew() && SHOP.cp.length) out += '<div class="col" style="gap:2px;padding:10px 0 4px;border-top:1px solid var(--line)"><b class="small">🛍️ 함께 보면 좋은 추천템</b><span class="xs muted">쿠팡 파트너스 활동으로 수수료를 받는 링크예요</span></div>' +
+  if (homeNew() && S.result) out += '<div class="row between" style="gap:10px;padding:10px 0;border-top:1px solid var(--line)"><span class="col" style="flex:1;gap:2px"><b class="small">🃏 ' + T('오늘의 카드 열기') + ' <span style="color:var(--ok)">+' + DAYCARD_COIN + '</span></b><span class="xs muted">' + (COIN.dayCard === TODAY ? T('오늘은 받았어요') : T('홈 화면의 오늘의 카드 · 하루 1번')) + '</span></span>' + (COIN.dayCard === TODAY ? '<span class="xs" style="color:var(--ok);font-weight:700;flex:none">' + T('받음 ✓') + '</span>' : '<button class="btn btn-sec" style="min-height:36px;padding:0 12px;font-size:13px;width:auto;flex:none" data-act="earnDay">' + T('열기') + '</button>') + '</div>';
+  if (homeNew() && shopOn() && SHOP.cp.length) out += '<div class="col" style="gap:2px;padding:10px 0 4px;border-top:1px solid var(--line)"><b class="small">🛍️ 함께 보면 좋은 추천템</b><span class="xs muted">쿠팡 파트너스 활동으로 수수료를 받는 링크예요</span></div>' +
     SHOP.cp.slice(0, SHOP_SHOW).map(function (x) { return '<a class="row between" style="gap:10px;padding:7px 0 7px 10px;text-decoration:none;color:inherit" href="' + esc(x.url) + '" target="_blank" rel="noopener sponsored" data-cp="' + esc(x.id) + '"><span class="col" style="flex:1;gap:1px;min-width:0"><span class="small" style="font-weight:600">' + esc(x.name) + '</span>' + (x.desc ? '<span class="xs muted">' + esc(x.desc) + '</span>' : '') + '</span><span class="btn btn-sec" style="min-height:34px;padding:0 12px;font-size:13px;width:auto;flex:none;display:inline-flex;align-items:center">' + T('보기') + '</span></a>'; }).join('');
   out += '<div class="row between" style="gap:10px;padding:10px 0;border-top:1px solid var(--line)"><span class="col" style="flex:1;gap:2px"><b class="small">🎟️ ' + T('친구 초대') + ' <span style="color:var(--ok)">' + T('쿠폰 = +') + COUPON_FILL + T('코인') + '</span></b><span class="xs muted">' + T('친구가 첫 테스트를 마치면 충전 쿠폰이 와요') + '</span></span><button class="btn btn-sec" style="min-height:36px;padding:0 12px;font-size:13px;width:auto;flex:none" data-act="invite">' + T('초대') + '</button></div>';
-  return out + (homeNew() && (picks.length || SHOP.cp.length) ? '<p class="xs muted" style="padding:6px 0 8px">MyMyMe와 어울리는 상품을 추천합니다. 구매하지 않아도 코인을 받아요.</p>' : '') + '</div>';
+  return out + (homeNew() && shopOn() && (picks.length || SHOP.cp.length) ? '<p class="xs muted" style="padding:6px 0 8px">MyMyMe와 어울리는 상품을 추천합니다. 구매하지 않아도 코인을 받아요.</p>' : '') + '</div>';
 }
 function cpCard() {
-  if (!homeNew() || !SHOP.cp.length) return '';
+  if (!homeNew() || !shopOn() || !SHOP.cp.length) return '';
   return '<div class="card col" style="gap:0;padding:6px 16px" data-shopslot="cp"><b class="small" style="padding:8px 0">MyMyMe가 고른 추천템</b>' + SHOP.cp.map(function (x) {
     return '<a class="row between" style="gap:10px;padding:10px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit" href="' + esc(x.url) + '" target="_blank" rel="noopener sponsored" data-cp="' + esc(x.id) + '"><span class="col" style="flex:1;gap:2px;min-width:0"><b class="small">' + esc(x.name) + '</b>' + (x.desc ? '<span class="xs muted">' + esc(x.desc) + '</span>' : '') + '</span><span class="xs" style="color:var(--acc-d);font-weight:700;flex:none">보기 ↗</span></a>'; }).join('') +
     '<p class="xs muted" style="padding:6px 0 8px">이 영역은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></div>';
@@ -11204,7 +11234,7 @@ function walletModal() {
     (typeof accountCard === 'function' ? accountCard() : '') + inviteCard() + earnCard() +
     '<div class="card col" style="gap:0;padding:6px 16px"><b class="small" style="padding:8px 0">' + T('코인으로 열 수 있는 것') + '</b>' +
     (homeNew() ? walletRows(row) : walletLegacy(row)) +
-    row('consult', homeNew() ? '<span class="xs" style="font-weight:700;color:var(--acc-d)">자동 차감</span> · 고민 상담은 3회까지 무료, 4회차부터 보낼 때 3코인이 빠져요 (버튼 없이 상담 화면에서 사용)' : T('무료 3회 이후 1회당'), '') + '</div>' +
+    row('consult', homeNew() ? '<span class="xs" style="font-weight:700;color:var(--acc-d)">' + T('자동 차감') + '</span> · ' + TV('고민 상담은 3회까지 무료, 4회차부터 보낼 때 {n}코인이 빠져요 (버튼 없이 상담 화면에서 사용)', { n: PRICE.consult }) : T('무료 3회 이후 1회당'), '') + '</div>' +
     (typeof payHistoryCard === 'function' ? payHistoryCard() : '') +
     (COIN.log.length ? '<div class="card col" style="gap:0;padding:6px 16px"><b class="small" style="padding:8px 0">' + T('사용 내역') + '</b>' + COIN.log.slice(0, 12).map(function (l) {
       var plus = l.op === 'grant' || l.op === 'refund' || l.op === 'gift' || l.op === 'coupon' || l.op === 'refbonus', d = new Date(l.t);
@@ -11225,7 +11255,7 @@ function nyTeaser(r) {
   var d = nyData(r), own = owns('ny2027');
   return '<button class="card col" data-act="openNY" style="gap:8px;text-align:left;width:100%;cursor:pointer;border:1.5px solid #C9A227;background:linear-gradient(135deg,#FFFBEA,#FFF3F0)">' +
     '<div class="row between"><span class="pill" style="background:#C9A227;color:#fff">' + (own ? T('열람 중') : COIN_ICON + ' ' + PRICE.ny2027 + T('코인')) + '</span><span class="xs muted">' + d.f.gz + '</span></div>' +
-    '<b style="font-size:19px">' + esc(d.NY.title) + '</b><span class="small" style="color:#33364F">' + T('2027년 당신은 ') + '<b>\'' + esc(d.rel.title) + '\'</b>' + T('를 맞아요. 좋은 달 3개와 조심할 달, 연애·재물·일·건강을 달마다 풀었어요.') + '</span>' +
+    '<b style="font-size:19px">' + esc(d.NY.title) + '</b><span class="small" style="color:#33364F">' + TV('2027년 당신은 {t}를 맞아요. 좋은 달 3개와 조심할 달, 연애·재물·일·건강을 달마다 풀었어요.', { t: '<b>' + (LANG === 'ja' ? '「' : CJK ? '“' : '‘') + esc(d.rel.title) + (LANG === 'ja' ? '」' : CJK ? '”' : '’') + '</b>' }) + '</span>' +
     (own ? '' : '<span class="small" style="color:#33364F">' + T('미리 보기 · 가장 좋은 달은 ') + '<b>' + monthName(d.best[0] + 1) + '</b>' + T(' (나머지 2개는 열면 보여요)') + '</span>') +
     '<span class="small" style="font-weight:700;color:var(--acc)">' + (own ? T('신년운세 보기 →') : T('신년운세 열기 →')) + '</span></button>';
 }
@@ -11914,7 +11944,10 @@ function gnMic() {
   if (GN.i >= 16 && GN.rev === GN.i) return;
   FUN.listen('num', function (v) { if (S.view !== 'gen') return; var el = GN.i < 16 ? document.querySelector('[data-gnopt="' + v + '"]') : document.querySelectorAll('[data-gnq]')[v]; if (el) el.click(); });
 }
-document.addEventListener('DOMContentLoaded', function () { if (typeof FUN === 'undefined') return; var prev = FUN.onMic; FUN.onMic = function () { if (S.view === 'likert') return FUN.listen('lk5', function (v) { if (S.view !== 'likert' || v == null) return; var b = document.querySelector('[data-likk="' + v + '"]'); if (b) b.click(); }); if (prev) prev(); }; });
+document.addEventListener('DOMContentLoaded', function () { if (typeof FUN === 'undefined') return; var prev = FUN.onMic; FUN.onMic = function () { if (S.view === 'likert') return FUN.listen('lk5', function (v) { if (S.view !== 'likert' || v == null) return; var b = document.querySelector('[data-likk="' + v + '"]'); if (b) b.click(); });
+  if (S.view === 'element') return FUN.listen('lk5', function (v) { if (S.view !== 'element' || v == null) return; var b = document.querySelector('[data-elk="' + v + '"]'); if (b) b.click(); });
+  if (S.view === 'scenario') return FUN.listen('num', function (v) { if (S.view !== 'scenario' || v == null) return; var b = document.querySelector('[data-sc="' + v + '"]'); if (b) b.click(); });
+  if (prev) prev(); }; });
 document.addEventListener('DOMContentLoaded', function () { if (typeof FUN === 'undefined') return; var prev = FUN.onMic; FUN.onMic = function () { if (S.view === 'gen') return gnMic(); if (prev) prev(); }; });
 function gnAdvance() {
   setTimeout(function () {
@@ -12059,7 +12092,7 @@ function compatModal(res) {
     '';
   if (res) {
     var fr = SJ.dayMasters[res.dayStem], me = SJ.dayMasters[r.saju.dayStem], kind = E.compatibility(r.saju.dayEl, res.dayEl);
-    inner += T('<div class="card col" style="gap:8px"><div class="row between"><div class="col"><span class="xs muted">나</span><b>') + esc(me.prefix + ' ' + TY.types[r.per.code].noun) + T('</b></div><span class="serif" style="font-size:22px">×</span><div class="col" style="align-items:flex-end"><span class="xs muted">친구</span><b>') + esc(fr.read + ' · ' + fr.image) + '</b></div></div>' +
+    inner += T('<div class="card col" style="gap:8px"><div class="row between"><div class="col"><span class="xs muted">나</span><b>') + esc(nameFmt(me.prefix, TY.types[r.per.code].noun)) + T('</b></div><span class="serif" style="font-size:22px">×</span><div class="col" style="align-items:flex-end"><span class="xs muted">친구</span><b>') + esc(fr.read + ' · ' + fr.image) + '</b></div></div>' +
       '<p style="font-size:15px;color:#33364F">' + esc(SJ.compatibility[kind]) + '</p><p class="xs muted">' + elName(r.saju.dayEl) + ' × ' + elName(res.dayEl) + T(' · 친구가 성향 문항까지 마치면 더 깊은 궁합을 볼 수 있어요(정식 버전).</p></div>');
   }
   openModal(inner);
@@ -12216,12 +12249,17 @@ function footer() {
 }
 
 /* ---------- 렌더 & 이벤트 ---------- */
+var VIEW_GATES = [[/^pet/, 'ptOn'], [/^love/, 'lvOn'], [/^dream/, 'drOn'], [/^name(Intro|My|Pair|Make)$/, 'nmOn'], [/^career/, 'cvOn'], [/^burnout/, 'boOn'], [/^gen(Intro|Result)?$/, 'gnOn'], [/^temple/, 'tpOn'], [/^nyFree$/, 'nyfOn'], [/^stay/, 'stOn'], [/^palm/, 'pmOn'], [/^adhd/, 'adOn']];
+function viewGate(v) { for (var i = 0; i < VIEW_GATES.length; i++) if (VIEW_GATES[i][0].test(v || '')) { var f = window[VIEW_GATES[i][1]]; return typeof f === 'function' ? f : null; } return null; }
 function render() {
   if (S.view !== 'shared' && VIEW) VIEW = null;
   if (S.view !== 'pair' && PAIR) PAIR = null;
   if (!VIEW && !PAIR && /[?&](v|pair|with)=/.test(location.search) && history.replaceState) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
   if ((S.view === 'result' || S.view === 'report') && !S.result) S.view = 'home';
   if (S.view === 'newyear' && !S.result) S.view = 'home';
+  /* 언어별로 열린 서비스만: 한국어 전용 화면(반려동물·연애·꿈·이름·직업·번아웃·세대·절·2027 무료)은 외국어에서 홈으로.
+     ?go= 딥링크·언어 바꾸기·저장된 화면 모두 여기서 막는다 → 외국어 화면에 한국어 서비스가 섞여 보이지 않게 */
+  var gate = viewGate(S.view); if (gate && !gate()) S.view = 'home';
   if (/^(introLikert|likert|introScenario|scenario|introElement|element|interlude1|interlude2|analyzing)$/.test(S.view) && !(S.birth && S.birth.y && S.birth.m && S.birth.d)) S.view = 'birth';
   if (typeof V[S.view] !== 'function') S.view = 'home';
   if ((S.view === 'shared' && !VIEW) || (S.view === 'pair' && !PAIR)) S.view = S.result ? 'result' : 'home';
@@ -12246,7 +12284,7 @@ function render() {
   var showFoot = ['home', 'result', 'report', 'lang', 'shared', 'pair', 'brainIntro', 'brainResult', 'newyear', 'chMap', 'moneyIntro', 'moneyResult', 'aiqIntro', 'aiqResult', 'genIntro', 'genResult', 'templeIntro', 'templeResult', 'palmIntro', 'palmResult', 'adhdIntro', 'adhdResult', 'careerIntro', 'careerResult', 'burnoutIntro', 'burnoutResult', 'loveIntro', 'loveResult', 'nameIntro', 'nameMy', 'namePair', 'nameMake', 'stayIntro', 'stayResult', 'stayAsk', 'nyFree', 'kornameIntro', 'kornameResult', 'dreamIntro', 'dreamResult', 'petIntro', 'petResult', 'faceIntro', 'faceResult'].indexOf(S.view) >= 0;
   document.getElementById('foot').innerHTML = showFoot ? footer() : '';
   var seo = document.getElementById('seo'); if (seo) seo.style.display = S.view === 'home' && LANG === 'ko' ? '' : 'none';  /* 외국어 소개 페이지는 9일 차에 */
-  if (S.view === 'analyzing') runAnalyzing();
+  if (S.view === 'analyzing' && !AN.reveal) runAnalyzing();
   if (S.view === 'today1') d1Draw();
   if (S.view === 'adhdResult') adDraw();
   if (S.view === 'careerResult') cvDraw();
@@ -12265,8 +12303,9 @@ function render() {
 function runAnalyzing() {
   var steps = document.querySelectorAll('[data-step]'), i = 0;
   var t = setInterval(function () {
-    if (i < steps.length) { steps[i].querySelector('.st').innerHTML = ICON.check; i++; }
-    else { clearInterval(t); go('result'); }
+    var lines = [T('타고난 기운부터 살펴보는 중…'), T('오, 성향이 또렷하게 보여'), T('둘이 어떻게 만나는지 맞춰 보는 중'), T('거의 다 됐어!')];
+    if (i < steps.length) { steps[i].querySelector('.st').innerHTML = ICON.check; var say = document.getElementById('anSay'); if (say) say.textContent = lines[Math.min(i, lines.length - 1)]; i++; }
+    else { clearInterval(t); if (S.quick || DEMO || !S.result) { go('result'); return; } AN.reveal = true; render(); setTimeout(anFlip, 1800); }
   }, S.quick ? 250 : 900);
 }
 function readBirth() {
@@ -12466,17 +12505,29 @@ document.addEventListener('click', function (ev) {
     qAnswered(); S.answers.likert[LIK_ORDER[S.li]] = lv; save(); LIK_LOCK = 1; el.classList.add('pick'); el.setAttribute('aria-pressed', 'true');
     FUN.react(kk, likReact(kk)); setTimeout(function () { LIK_LOCK = 0; if (S.view === 'likert') advanceLikert(); }, 650); return;
   }
-  if (d.sc !== undefined) {
-    qAnswered(); S.answers.scenario[SC_ITEMS[S.si].id] = +d.sc; save(); render();
-    setTimeout(function () { if (S.si === 11) { qFlush('section'); track('scenario_done'); go('interlude2'); } else { S.si++; save(); render(); } }, 180); return;
+  if (d.sc !== undefined) {   // 고른 번호 그대로 저장(점수 같음) → 소크 한마디 → 다음 장면
+    if (SC_LOCK) return; var sci = +d.sc;
+    qAnswered(); S.answers.scenario[SC_ITEMS[S.si].id] = sci; save(); SC_LOCK = 1;
+    document.querySelectorAll('[data-sc]').forEach(function (x) { var on = x === el; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
+    FUN._poses = SC_POSES; FUN.react(sci, scReact(sci + S.si));
+    setTimeout(function () { SC_LOCK = 0; if (S.view !== 'scenario') return; if (S.si === 11) { qFlush('section'); track('scenario_done'); go('interlude2'); } else { S.si++; save(); render(); } }, 650); return;
+  }
+  if (d.elk !== undefined && S.view === 'element') {   // 소크 스티커 k번째 → 기존 점수값(Q.scale.values[k]) 그대로
+    if (LIK_LOCK) return; var ek = +d.elk, ev = Q.scale.values[ek]; if (ev === undefined) return;
+    qAnswered(); S.answers.element[EL_ITEMS[S.ei].id] = ev; save(); LIK_LOCK = 1; el.classList.add('pick'); el.setAttribute('aria-pressed', 'true');
+    FUN.react(ek, likReact(ek));
+    setTimeout(function () { LIK_LOCK = 0; if (S.view !== 'element') return; if (S.ei === 9) { qFlush('section'); S.finishedAt = Date.now(); compute(); var rr = S.result;
+        track('finish', resultPayload(rr)); AN.reveal = false;
+        go('analyzing'); } else { S.ei++; save(); render(); } }, 650); return;
   }
   if (d.el !== undefined) {
     qAnswered(); S.answers.element[EL_ITEMS[S.ei].id] = +d.el; save(); render();
     setTimeout(function () { if (S.ei === 9) { qFlush('section'); S.finishedAt = Date.now(); compute(); var rr = S.result;
-        track('finish', resultPayload(rr));
+        track('finish', resultPayload(rr)); AN.reveal = false;
         go('analyzing'); } else { S.ei++; save(); render(); } }, 180); return;
   }
   switch (d.act) {
+    case 'anFlip': anFlip(); break;
     case 'birthNext':
       readBirth(); var b = S.birth, err = document.getElementById('berr');
       if (!validDate(+b.y, +b.m, +b.d)) { err.textContent = T('생년월일을 정확히 입력해 주세요. (1900~2099년)'); return; }
@@ -12683,7 +12734,7 @@ document.addEventListener('click', function (ev) {
       COIN.bal -= pr; if (pd.key) COIN.own[pd.key] = Date.now(); coinLog('spend', pr, pd.item); track('coin', { op: 'spend', item: pd.item, amt: pr, bal: COIN.bal });
       closeModal(); pd.then(); break;
     case 'coinNo': PENDING = null; closeModal(); break;
-    case 'openNY': if (!S.result) { toast('신년운세는 사주×성향 정밀 분석을 마치면 열 수 있어요'); break; } buy('ny2027', 'ny2027', function () { track('ny_open'); closeModal(); go('newyear'); }); break;
+    case 'openNY': if (!S.result) { toast(T('신년운세는 사주×성향 정밀 분석을 마치면 열 수 있어요')); break; } buy('ny2027', 'ny2027', function () { track('ny_open'); closeModal(); go('newyear'); }); break;
     case 'groupMap': buy('group', groupKey(), groupMapModal); break;
     case 'nyShare':
       var nd = nyData(S.result), nt = T('2027년 나는 \'') + nd.rel.title + T('\'를 맞는대. 키워드는 ') + nd.rel.key.map(function (k) { return '#' + k; }).join(' ') + T(' · 너의 2027은? #MyMyMe 신년운세');
@@ -13166,6 +13217,7 @@ var FUN = (function () {
       '.fun-ans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.fun-ans5{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.fun-ans5 .fun-st{font-size:12px;border-radius:16px}' +
       '.fun-st{border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:18px;padding:6px 2px 9px;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;min-height:44px;transition:transform .15s}' +
       '.fun-st:active{transform:scale(.94)}.fun-st.pick{border-color:#4B3FC7;background:#EEEBFF;animation:funBounce .4s}' +
+      '.opt.fun-cc{display:flex;align-items:center;gap:12px;border-radius:18px;padding:12px 14px;text-align:left;transition:transform .15s}.opt.fun-cc:active{transform:scale(.97)}.fun-ci{font-size:26px;width:40px;height:40px;flex:none;display:grid;place-items:center;background:#F4F2FA;border-radius:12px}.opt.fun-cc.on{border-color:#4B3FC7;background:#EEEBFF;animation:funBounce .4s}.opt.fun-cc.on .fun-ci{background:#fff}' +
       '.fun-duel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}' +
       '.fun-dc{border:0;border-radius:22px;padding:16px 10px;color:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;text-align:center;min-height:200px;transition:transform .2s,opacity .2s}' +
       '.fun-dc span{font-size:54px;line-height:1}.fun-dc b{font-size:16px;line-height:1.4;word-break:keep-all}.fun-dc.lose{opacity:.35;transform:scale(.92)}.fun-dc.win{transform:scale(1.04)}' +
@@ -13178,7 +13230,7 @@ var FUN = (function () {
       '.fun-nudge{display:flex;gap:10px;align-items:flex-start;background:#FFF8EC;border:1.5px solid #F3D9AE;border-radius:18px;padding:12px;animation:funPop .35s ease}' +
       '.fun-conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:99}.fun-conf i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:funFall 1.8s linear forwards}' +
       '@keyframes funPop{from{transform:translateY(12px) scale(.97);opacity:0}to{transform:none;opacity:1}}@keyframes funBounce{40%{transform:scale(1.12)}100%{transform:scale(1)}}@keyframes funFall{to{transform:translateY(105vh) rotate(540deg)}}' +
-      '@media(prefers-reduced-motion:reduce){.fun-scene,.fun-st,.fun-dc,.fun-fc,.fun-conf i{animation:none!important;transition:none!important}}';
+      '@media(prefers-reduced-motion:reduce){.fun-scene,.fun-st,.fun-cc,.fun-dc,.fun-fc,.fun-conf i{animation:none!important;transition:none!important}}';
     document.head.appendChild(css);
   } catch (e) {}
   return F;
