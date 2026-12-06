@@ -97,7 +97,7 @@
       "summary": "Four pillars, ten day masters, five elements — a plain-English guide to how Korean saju reads your birth date.",
       "url": "/blog/what-is-k-saju",
       "image": "/blog/img/og-ksaju.png",
-      "test": "/?go=birth",
+      "test": "/?go=birth&lang=en",
       "ko": {
         "title": "K-사주란? 한국식 사주 × 16가지 성격 유형",
         "summary": "생일을 네 기둥으로 읽고, 그중 한 글자(일간)로 성격을 설명하는 한국식 사주. 16가지 성격 유형과 겹쳐 보는 입문 안내."
@@ -125,7 +125,7 @@
       "summary": "Your dog or cat’s birthday becomes one of ten pet types — how they show love, the play they join, and how you two fit.",
       "url": "/blog/pet-saju-love-language",
       "image": "/blog/img/og-petsaju.png",
-      "test": "/?go=petIntro",
+      "test": "/?lang=en",
       "ko": {
         "title": "반려동물 사주: 강아지·고양이 생일로 보는 사랑 표현법",
         "summary": "생일(데려온 날도 OK) 하나로 열 가지 반려동물 유형 중 우리 애 유형, 사랑 표현법, 좋아할 놀이를 재미로 풀어 봐요."
