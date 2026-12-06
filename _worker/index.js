@@ -124,7 +124,7 @@ async function compatShare(req, env, url) {
     .on('title', { element(e) { e.setInnerContent(title + ' | MyMyMe'); } })
     .transform(new Response(page.body, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' } }));
 }
-const FX_CUR = ['USD', 'JPY', 'CNY', 'TWD'];
+const FX_CUR = ['USD', 'JPY', 'CNY', 'TWD', 'THB', 'VND', 'EUR', 'BRL', 'MXN', 'CHF', 'SAR', 'AED'];   // 외국어 7개 추가 계획 화폐까지 미리
 async function fxApi(env) {
   const now = Date.now();
   let c = env.PUSH ? await env.PUSH.get('fx:krw', 'json') : null;
