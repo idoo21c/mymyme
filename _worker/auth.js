@@ -18,7 +18,8 @@ const rand = (n) => b64u(crypto.getRandomValues(new Uint8Array(n || 32)));
 const now = () => Date.now();
 const okEmail = (e) => /^[^\s@<>"]{1,64}@[^\s@<>"]{1,190}\.[a-z]{2,}$/i.test(e || '');
 const mask = (e) => { if (!e) return ''; const [a, d] = e.split('@'); return a.slice(0, 1) + '•••@' + d; };
-const LANGS = ['ko', 'en', 'ja', 'zh-CN', 'zh-TW'];
+const LANGS = ['ko', 'en', 'ja', 'zh-CN', 'zh-TW', 'th'];
+const NOTIFY = ['hanseal'];   // 출시 알림을 받을 수 있는 주제
 
 async function hmac(env, s) {
   const k = await crypto.subtle.importKey('raw', enc.encode(env.SESSION_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
@@ -40,6 +41,7 @@ async function schema(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS devices (id TEXT PRIMARY KEY, user_id TEXT, expires INTEGER, created INTEGER)'),
     db.prepare('CREATE TABLE IF NOT EXISTS pending (id TEXT PRIMARY KEY, provider TEXT, sub TEXT, email TEXT, user_id TEXT, lang TEXT, expires INTEGER)'),
     db.prepare('CREATE TABLE IF NOT EXISTS wallet (user_id TEXT PRIMARY KEY, free INTEGER DEFAULT 0, paid INTEGER DEFAULT 0, own TEXT DEFAULT \'[]\', migrated INTEGER DEFAULT 0, updated INTEGER)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS prefs (user_id TEXT PRIMARY KEY, mkt INTEGER DEFAULT 0, mkt_at INTEGER, notify TEXT DEFAULT \'\', updated INTEGER)'),
     db.prepare('CREATE TABLE IF NOT EXISTS ledger (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT, at INTEGER, op TEXT, pool TEXT, amt INTEGER, item TEXT)')
   ]);
   READY = true;
@@ -108,7 +110,8 @@ async function me(env, uid) {
   const u = await env.DB.prepare('SELECT id, email, created FROM users WHERE id = ?').bind(uid).first(); if (!u) return null;
   const ids = (await env.DB.prepare('SELECT provider FROM identities WHERE user_id = ?').bind(uid).all()).results.map((r) => r.provider);
   const w = await env.DB.prepare('SELECT free, paid, own, migrated FROM wallet WHERE user_id = ?').bind(uid).first() || { free: 0, paid: 0, own: '[]', migrated: 0 };
-  return { user: { email: mask(u.email), providers: ids, since: u.created }, wallet: { free: w.free, paid: w.paid, own: JSON.parse(w.own || '[]'), migrated: !!w.migrated } };
+  const pf = await env.DB.prepare('SELECT mkt, notify FROM prefs WHERE user_id = ?').bind(uid).first() || { mkt: 0, notify: '' };
+  return { user: { email: mask(u.email), providers: ids, since: u.created, mkt: !!pf.mkt, notify: (pf.notify || '').split(',').filter(Boolean) }, wallet: { free: w.free, paid: w.paid, own: JSON.parse(w.own || '[]'), migrated: !!w.migrated } };
 }
 async function sendMail(env, to, link, lang, code) {
   const T = {
@@ -116,10 +119,11 @@ async function sendMail(env, to, link, lang, code) {
     en: ['Sign in to MyMyMe', 'Tap the button to sign in. The link works for 15 minutes.', 'Sign in', "If you didn't ask for this, you can ignore this email."],
     ja: ['MyMyMe ログイン', 'ボタンを押すとログインできます。リンクの有効期限は15分です。', 'ログイン', '心当たりがない場合は、このメールを無視してください。'],
     'zh-CN': ['登录 MyMyMe', '点击下方按钮即可登录。链接15分钟内有效。', '登录', '如果不是你本人操作，请忽略这封邮件。'],
-    'zh-TW': ['登入 MyMyMe', '點擊下方按鈕即可登入。連結15分鐘內有效。', '登入', '如果不是你本人操作，請忽略這封郵件。']
+    'zh-TW': ['登入 MyMyMe', '點擊下方按鈕即可登入。連結15分鐘內有效。', '登入', '如果不是你本人操作，請忽略這封郵件。'],
+    th: ['เข้าสู่ระบบ MyMyMe', 'แตะปุ่มด้านล่างเพื่อเข้าสู่ระบบ ลิงก์ใช้ได้ 15 นาที', 'เข้าสู่ระบบ', 'ถ้าคุณไม่ได้ขอ โปรดเพิกเฉยต่ออีเมลนี้']
   }[lang] || null;
   const t = T || ['마이마이미 로그인', '아래 버튼을 누르면 로그인돼요. 링크는 15분 동안만 쓸 수 있어요.', '로그인하기', '직접 요청하지 않았다면 이 메일은 무시해 주세요.'];
-  const C = { ko: '앱에서 로그인 중이라면 이 코드를 넣어 주세요', en: 'Signing in from the app? Enter this code', ja: 'アプリでログイン中ならこのコードを入力してください', 'zh-CN': '如果在应用中登录，请输入此验证码', 'zh-TW': '如果在應用程式中登入，請輸入此驗證碼' }[lang] || '앱에서 로그인 중이라면 이 코드를 넣어 주세요';
+  const C = { ko: '앱에서 로그인 중이라면 이 코드를 넣어 주세요', en: 'Signing in from the app? Enter this code', ja: 'アプリでログイン中ならこのコードを入力してください', 'zh-CN': '如果在应用中登录，请输入此验证码', 'zh-TW': '如果在應用程式中登入，請輸入此驗證碼', th: 'ถ้ากำลังเข้าสู่ระบบในแอป ให้กรอกรหัสนี้' }[lang] || '앱에서 로그인 중이라면 이 코드를 넣어 주세요';
   const html = '<div style="font-family:sans-serif;max-width:440px;margin:0 auto;padding:24px;color:#1E2033"><h2 style="margin:0 0 12px">' + t[0] + '</h2><p>' + t[1] + '</p>' + (code ? '<p style="margin:16px 0 4px;color:#5B5E73;font-size:13px">' + C + '</p><p style="font-size:30px;font-weight:800;letter-spacing:6px;margin:0 0 16px">' + code + '</p>' : '') + '<p><a href="' + link + '" style="display:inline-block;background:#4B3FC7;color:#fff;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:700">' + t[2] + '</a></p><p style="color:#8A8DA3;font-size:12px">' + t[3] + '</p></div>';
   if (env.MAIL_API_KEY === 'dev-log') { console.log('[dev-log] login link for ' + to + ': ' + link + ' code ' + code); return true; }   // 로컬 시험 전용(실제 발송 안 함)
   const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + env.MAIL_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: 'MyMyMe <login@mymyme.app>', to: [to], subject: t[0], html }) });
@@ -237,6 +241,13 @@ export async function authApi(req, env, url) {
   const uid = await sessionUser(req, env);
   if (!uid) return J({ ok: false, reason: 'login' }, 401);
 
+  if (p === '/api/auth/notify' && post) {   // 출시 알림 신청(예: 한씰 도장). 주제 이름만 남긴다
+    const topic = String(body.topic || ''); if (!NOTIFY.includes(topic)) return J({ ok: false, reason: 'topic' }, 400);
+    const cur = await env.DB.prepare('SELECT notify FROM prefs WHERE user_id = ?').bind(uid).first();
+    const set = new Set(((cur && cur.notify) || '').split(',').filter(Boolean)); if (body.on === 0) set.delete(topic); else set.add(topic);
+    await env.DB.prepare('INSERT INTO prefs (user_id, notify, updated) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET notify = excluded.notify, updated = excluded.updated').bind(uid, [...set].join(','), now()).run();
+    return J({ ok: true, notify: [...set] });
+  }
   if (p === '/api/auth/device' && post) {   // 로그인한 기기에 열쇠 하나 발급(기기에만 저장, 1년)
     const nt = rand(32);
     await env.DB.prepare('INSERT INTO devices (id, user_id, expires, created) VALUES (?, ?, ?, ?)').bind(await hmac(env, nt), uid, now() + DEVICE_DAYS * DAY, now()).run();
@@ -251,7 +262,7 @@ export async function authApi(req, env, url) {
     const db = env.DB;
     await db.batch([
       db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(uid), db.prepare('DELETE FROM devices WHERE user_id = ?').bind(uid), db.prepare('DELETE FROM identities WHERE user_id = ?').bind(uid),
-      db.prepare('DELETE FROM wallet WHERE user_id = ?').bind(uid), db.prepare('DELETE FROM pending WHERE user_id = ?').bind(uid),
+      db.prepare('DELETE FROM wallet WHERE user_id = ?').bind(uid), db.prepare('DELETE FROM pending WHERE user_id = ?').bind(uid), db.prepare('DELETE FROM prefs WHERE user_id = ?').bind(uid),
       db.prepare("DELETE FROM ledger WHERE user_id = ? AND op NOT IN ('pay', 'refund-pay')").bind(uid),
       db.prepare("UPDATE ledger SET user_id = 'deleted' WHERE user_id = ?").bind(uid), db.prepare('DELETE FROM users WHERE id = ?').bind(uid)
     ]);
