@@ -8989,7 +8989,7 @@ var CHALLENGE = [[{"d":"N","kind":"series","q":[20,26,32,38,44],"o":[50,51,49,52
 if (typeof module !== 'undefined') module.exports = CHALLENGE;
 </script>
 <script>
-var MM_PACKS = {"en": "lang-en.c84f3e63.js", "ja": "lang-ja.76007b0d.js", "zh-CN": "lang-zh-CN.5c8b8fe5.js", "zh-TW": "lang-zh-TW.016faf40.js"};
+var MM_PACKS = {"en": "lang-en.b7ca0b79.js", "ja": "lang-ja.20221ffc.js", "zh-CN": "lang-zh-CN.cb0f890c.js", "zh-TW": "lang-zh-TW.e90a9c96.js"};
 var MM_LANGS = ['ko'].concat(Object.keys(MM_PACKS));
 var MM_LANG = (function () {
   var q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
@@ -9015,7 +9015,7 @@ function typeName(stem, code) { var dm = SJ.dayMasters[stem], ty = TY.types[code
 /* 위기 안내: 사용자가 있는 나라(시간대 → 언어 지역 순)에 맞는 상담 번호. 모르면 언어 기본, 그래도 없으면 findahelpline.com
    번호 출처: 각국 보건부·운영 기관 안내 (2026-11 확인) */
 var CRISIS_REG = {
-  KR: { n: '109', name: '자살예방상담전화 109', em: '112 · 119' },
+  KR: { n: '109', name: '자살예방상담전화 109', en: 'Korea Suicide Prevention Hotline 109', ja: '韓国 自殺予防相談電話 109', zh: '韩国自杀预防咨询电话 109', tw: '韓國自殺防治諮詢專線 109', em: '112 · 119' },
   US: { n: '988', name: '988 Suicide & Crisis Lifeline', em: '911' },
   CA: { n: '988', name: '988 Suicide Crisis Helpline', em: '911' },
   GB: { n: '116123', name: 'Samaritans 116 123', em: '999' },
@@ -9043,7 +9043,7 @@ function userRegion() {
 }
 function crisisInfo() {
   var r = userRegion(), c = r === 'XX' ? null : (CRISIS_REG[r] || CRISIS_REG[LANG_REG[LANG]]);
-  return c ? { n: c.n, name: c.name, em: c.em, local: !CRISIS_REG[r] || r === LANG_REG[LANG] || (LANG === 'en' && r === 'US') }
+  return c ? { n: c.n, name: (LANG === 'ko' ? c.name : c[{ en: 'en', ja: 'ja', 'zh-CN': 'zh', 'zh-TW': 'tw' }[LANG]] || c.name), em: c.em, local: !CRISIS_REG[r] || r === LANG_REG[LANG] || (LANG === 'en' && r === 'US') }
     : { n: '', name: 'findahelpline.com', em: '', url: 'https://findahelpline.com', local: false };
 }
 function crisisBtn(label) {
@@ -9095,7 +9095,7 @@ if (DEMO) { try { Storage.prototype.setItem = function () {}; Storage.prototype.
 var PUBLIC = true;
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbx2G0QG_yhq32sInKS2ScJDQsfuMxgpo4yIwiy5BEvhhK5LCy239wUOnT-Dz-FZsfGE/exec";
 var SITE_URL = "https://mymyme.app/";
-var BUILD = "1796491134";
+var BUILD = "1796522540";
 var SID = (function () { try { var v = localStorage.getItem('mymyme_sid'); if (!v) { v = Math.random().toString(36).slice(2, 12); localStorage.setItem('mymyme_sid', v); } return v; } catch (e) { return 'anon'; } })();
 function post(body) { if (!ENDPOINT || DEMO) return Promise.resolve(null); body.sid = SID; if (body.kind === 'hello' || body.kind === 'secret') body.lang = LANG; return fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
 function track(type, data) { post({ kind: 'event', type: type, data: data || {} }); if (REF_FINISH.indexOf(type) >= 0) refDone(); }
@@ -14014,6 +14014,10 @@ function payFxNote() {   // 외국어 화면: 환율 기준·출처(ExchangeRate
   if (!PAY_FX) return '<p class="xs muted" style="margin:0">' + T('환율을 불러오지 못해 원화로 보여 드려요.') + '</p>';
   return '<p class="xs muted" style="margin:0;line-height:1.6">' + T('원화 가격을 오늘 환율로 바꿔 반올림한 금액이에요.') + ' <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></p>';
 }
+function payTxt(k) {   // 상품 이름표: 정적 T() 문장이어야 언어팩에 들어간다
+  return { '맛보기': T('맛보기'), '+10% 보너스': T('+10% 보너스'), '+20% 보너스': T('+20% 보너스'), '심층 리포트 11개': T('심층 리포트 11개'), '가장 많이 남는 상품': T('가장 많이 남는 상품'),
+    '월간': T('월간'), '연간': T('연간'), '/월': T('/월'), '/년': T('/년'), '언제든 해지': T('언제든 해지'), '두 달 값 무료 · 한 번에 결제': T('두 달 값 무료 · 한 번에 결제') }[k] || k;
+}
 function payPack(id) { return PAY_PACKS.filter(function (p) { return p.id === id; })[0] || PAY_PACKS[1]; }
 function payClosedNote() {
   return PAY.open ? '' : '<p class="xs" style="margin:0;padding:9px 12px;border-radius:10px;background:#FFF6E0;color:#8A5A00;line-height:1.6">' + T('베타 기간이라 결제는 2027년 1월 1일부터 열려요. 지금 가진 베타 코인은 무료 코인으로 그대로 남아요.') + '</p>';
@@ -14029,7 +14033,7 @@ V.charge = function () {
   return '<div class="screen">' + head + payHero() + nx +
     '<div class="col" style="gap:8px">' + PAY_PACKS.map(function (p) { var on = PAY.pick === p.id;
       return '<button class="card row between" data-pay="pick" data-id="' + p.id + '" aria-pressed="' + on + '" style="text-align:left;width:100%;cursor:pointer;border:1.5px solid ' + (on ? 'var(--acc)' : 'var(--line)') + ';background:' + (on ? '#F6F5FE' : '#fff') + '">' +
-        '<span class="col" style="gap:2px"><b>' + COIN_ICON + ' ' + p.coin + (p.tag ? ' <span class="pill" style="font-size:11px;background:#FDECE6;color:#C0553A">' + T(p.tag) + '</span>' : '') + '</b><span class="xs muted">' + T(p.sub) + '</span></span><b>' + won(p.won) + '</b></button>'; }).join('') + '</div>' +
+        '<span class="col" style="gap:2px"><b>' + COIN_ICON + ' ' + p.coin + (p.tag ? ' <span class="pill" style="font-size:11px;background:#FDECE6;color:#C0553A">' + payTxt(p.tag) + '</span>' : '') + '</b><span class="xs muted">' + payTxt(p.sub) + '</span></span><b>' + won(p.won) + '</b></button>'; }).join('') + '</div>' +
     '<button class="card row between" data-go="plus" style="text-align:left;width:100%;cursor:pointer;background:#FFFBEA;border-color:#F0DFA0"><span class="col" style="gap:2px"><b>✨ ' + T('마마미 플러스') + '</b><span class="xs muted">' + T('모든 심층 리포트 + 비밀상담소 + 매달 보너스 20코인') + '</span></span><b class="small" style="white-space:nowrap;flex:none">' + T('월') + ' ' + won(4900) + ' ›</b></button>' +
     payClosedNote() + payFxNote() +
     '<button class="btn btn-pri" data-pay="checkout">' + won(payPack(PAY.pick).won) + ' ' + T('충전하기') + '</button>' +
@@ -14043,7 +14047,7 @@ V.plus = function () {
     '<div class="hero" style="gap:6px;background:linear-gradient(160deg,#B8862D,#5E3F12)"><b style="font-size:24px">✨ ' + T('마마미 플러스') + '</b><span class="small" style="color:#F6E7C8">' + T('하나씩 다 열면 8,500원 → 한 달 4,900원') + '</span></div>' +
     '<div class="card col" style="gap:8px">' + [T('지금 있는 심층 리포트 모두 열림'), T('새로 나오는 서비스 리포트도 자동으로'), T('비밀상담소 상담을 코인 없이 (하루 상한)'), T('매달 보너스 20코인 (신년운세·단체 궁합용)')].map(function (x) { return '<span class="small" style="color:#33364F">✓ ' + x + '</span>'; }).join('') + '</div>' +
     '<div class="col" style="gap:8px">' + PAY_PLANS.map(function (p) { var on = PAY.plan === p.id;
-      return '<button class="card row between" data-pay="plan" data-id="' + p.id + '" aria-pressed="' + on + '" style="text-align:left;width:100%;cursor:pointer;border:1.5px solid ' + (on ? '#C9A227' : 'var(--line)') + ';background:' + (on ? '#FFFBEA' : '#fff') + '"><span class="col" style="gap:2px"><b>' + T(p.name) + '</b><span class="xs muted">' + T(p.sub) + '</span></span><b>' + won(p.won) + T(p.per) + '</b></button>'; }).join('') + '</div>' +
+      return '<button class="card row between" data-pay="plan" data-id="' + p.id + '" aria-pressed="' + on + '" style="text-align:left;width:100%;cursor:pointer;border:1.5px solid ' + (on ? '#C9A227' : 'var(--line)') + ';background:' + (on ? '#FFFBEA' : '#fff') + '"><span class="col" style="gap:2px"><b>' + payTxt(p.name) + '</b><span class="xs muted">' + payTxt(p.sub) + '</span></span><b>' + won(p.won) + payTxt(p.per) + '</b></button>'; }).join('') + '</div>' +
     payClosedNote() + payFxNote() +
     '<button class="btn" data-pay="checkout" data-kind="plus" style="background:#FFD75E;color:#2B2370;border:0;font-weight:800">' + T('플러스 시작하기') + '</button>' +
     '<p class="xs muted" style="text-align:center;margin:0">' + T('갱신 3일 전에 알려 드려요 · 해지해도 그 기간 끝까지 이용') + '</p></div>';
@@ -14052,11 +14056,11 @@ V.plus = function () {
 function payCheckout(kind) {
   if (PAY.open && typeof auOn === 'function' && auOn() && !AUTH.me) { auSheet('pay'); return; }   // 결제는 로그인한 계정에만
   var isPlus = kind === 'plus', pk = payPack(PAY.pick), pl = PAY.plan === 'y' ? PAY_PLANS[1] : PAY_PLANS[0];
-  var name = isPlus ? T('마마미 플러스') + ' · ' + T(pl.name) : COIN_ICON + ' ' + pk.coin + ' ' + T('코인'), price = isPlus ? pl.won : pk.won;
+  var name = isPlus ? T('마마미 플러스') + ' · ' + payTxt(pl.name) : COIN_ICON + ' ' + pk.coin + ' ' + T('코인'), price = isPlus ? pl.won : pk.won;
   var acct = typeof AUTH !== 'undefined' && AUTH.me ? (AUTH.me.user.email ? esc(AUTH.me.user.email) : T('카카오 계정')) : T('로그인 필요');
   var ok = PAY.agree && PAY.adult;
   openModal('<div class="row between"><h2>' + T('결제 확인') + '</h2><button class="btn btn-ghost" data-act="closeModal">' + T('닫기') + '</button></div>' +
-    '<div class="card col" style="gap:6px"><div class="row between small"><span>' + T('상품') + '</span><b>' + name + '</b></div><div class="row between small"><span>' + T('결제 금액') + '</span><b>' + won(price) + (isPlus ? T(pl.per) : '') + '</b></div><div class="row between xs muted"><span>' + T('계정') + '</span><span>' + acct + '</span></div></div>' +
+    '<div class="card col" style="gap:6px"><div class="row between small"><span>' + T('상품') + '</span><b>' + name + '</b></div><div class="row between small"><span>' + T('결제 금액') + '</span><b>' + won(price) + (isPlus ? payTxt(pl.per) : '') + '</b></div><div class="row between xs muted"><span>' + T('계정') + '</span><span>' + acct + '</span></div></div>' +
     '<div class="card col" style="gap:8px"><b class="small">' + T('결제 수단') + '</b><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">' + PAY_METHODS.map(function (m, i) { var on = PAY.method === m[0];
       return '<button class="chip" data-pay="method" data-id="' + m[0] + '" aria-pressed="' + on + '" style="justify-content:center;min-height:40px;' + (i === PAY_METHODS.length - 1 ? 'grid-column:span 2;' : '') + (on ? 'border-color:var(--acc);color:var(--acc);font-weight:700;background:#F6F5FE' : '') + '">' + T(m[1]) + '</button>'; }).join('') + '</div></div>' +
     '<div class="card col" style="gap:10px">' +
@@ -16032,7 +16036,7 @@ var SOK_TPL = "<ellipse cx=\"100\" cy=\"252\" rx=\"62\" ry=\"8\" fill=\"#1E2140\
 function sokSvg(k, size, label) {
   var p = SOK_P[k] || SOK_P.guide, w = size || 64;
   var body = SOK_TPL.replace('<!--B-->', p[0]).replace('<!--M-->', p[1]).replace('<!--FACE-->', SOK_BLUSH + p[2]).replace('<!--F-->', p[3]);
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 0 222 262" width="' + w + '" height="' + Math.round(w * 262 / 222) + '" role="img" aria-label="' + (label || ('소크 · ' + p[4])) + '" style="flex:none;display:block">' + body + '</svg>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 0 222 262" width="' + w + '" height="' + Math.round(w * 262 / 222) + '" role="img" aria-label="' + (label || (typeof LANG === 'undefined' || LANG === 'ko' ? '소크 · ' + p[4] : 'Sok')) + '" style="flex:none;display:block">' + body + '</svg>';
 }
 /* 소크 말풍선 */
 function sokSay(k, html, size) {
