@@ -166,6 +166,9 @@ export default {
     if (url.pathname.startsWith('/api/members/')) {   // 회원 관리·회원 대상 메일(관리자 전용)
       try { return await membersApi(req, env, url.pathname, isAdmin); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
     }
+    if (url.pathname === '/api/geo' && req.method === 'GET') {   // 나라별 유입 통계용: 나라 코드(2글자)만 돌려준다
+      const cc = (req.cf && req.cf.country) || ''; return json({ ok: true, cc: /^[A-Z]{2}$/.test(cc) ? cc : 'XX' });
+    }
     if (url.pathname === '/api/fx' && req.method === 'GET') {   // 해외 화면 가격 표시용 환율(원 → USD·JPY·CNY·TWD). 출처: ExchangeRate-API 공개 엔드포인트(하루 1번 갱신), 6시간 캐시
       try { return await fxApi(env); } catch (err) { return json({ ok: false, reason: 'error' }, 502); }
     }
