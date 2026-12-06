@@ -44,11 +44,12 @@ async function schema(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS prefs (user_id TEXT PRIMARY KEY, mkt INTEGER DEFAULT 0, mkt_at INTEGER, notify TEXT DEFAULT \'\', updated INTEGER)'),
     db.prepare('CREATE TABLE IF NOT EXISTS ledger (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT, at INTEGER, op TEXT, pool TEXT, amt INTEGER, item TEXT)')
   ]);
+  try { await db.prepare('ALTER TABLE prefs ADD COLUMN kch INTEGER DEFAULT 0').run(); } catch (e) {}   // 카카오톡 채널 친구 여부(카카오 로그인 회원만, 동의했을 때)
   READY = true;
 }
 function cfg(env) {
   const base = !!(env.DB && env.SESSION_SECRET);
-  return { on: base, google: base && env.GOOGLE_CLIENT_ID ? env.GOOGLE_CLIENT_ID : '', kakao: base && !!env.KAKAO_REST_KEY, email: base && !!env.MAIL_API_KEY };
+  return { on: base, google: base && env.GOOGLE_CLIENT_ID ? env.GOOGLE_CLIENT_ID : '', kakao: base && !!env.KAKAO_REST_KEY, email: base && !!env.MAIL_API_KEY, kch: /^_[A-Za-z0-9]{3,20}$/.test(env.KAKAO_CHANNEL || '') ? env.KAKAO_CHANNEL : '' };   // kch: 카카오톡 채널 공개 ID(예: _xYzAb) — '카카오톡으로 소식 받기'(채널 친구 추가) 버튼
 }
 
 /* 다른 모듈(푸시 구독·회원 관리)에서 쓰는 도우미 */
@@ -179,7 +180,15 @@ export async function authApi(req, env, url) {
       const lu = await sessionUser(req, env); if (!lu) return back('err');
       const r = await linkTo(env, lu, 'kakao', String(u.id), ''); return back(r.ok ? 'linked' : r.reason === 'taken' ? 'taken' : 'err');
     }
-    return landing(env, await finish(env, 'kakao', String(u.id), '', LANGS.includes(lg) ? lg : 'ko', a14 === '1'));   // 카카오는 회원번호만(이메일 동의 안 받음)
+    const fr = await finish(env, 'kakao', String(u.id), '', LANGS.includes(lg) ? lg : 'ko', a14 === '1');   // 카카오는 회원번호만(이메일 동의 안 받음)
+    if (fr.uid && c.kch) {   // 카카오톡 채널 친구인지(이용자가 '채널 추가 상태' 제공에 동의한 경우만 알 수 있음). 실패해도 로그인은 그대로
+      try {
+        const ch = await (await fetch('https://kapi.kakao.com/v2/api/talk/channels?channel_public_ids=' + encodeURIComponent(JSON.stringify([c.kch])), { headers: { Authorization: 'Bearer ' + tk.access_token } })).json();
+        const rel = ch && Array.isArray(ch.channels) && ch.channels[0] ? ch.channels[0].relation : '';
+        if (rel) await env.DB.prepare('INSERT INTO prefs (user_id, kch, updated) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET kch = excluded.kch, updated = excluded.updated').bind(fr.uid, rel === 'ADDED' ? 1 : 0, now()).run();
+      } catch (e) {}
+    }
+    return landing(env, fr);
   }
 
   if (p === '/api/auth/email/send' && post && c.email) {

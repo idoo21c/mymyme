@@ -611,7 +611,7 @@ function membersTab() {
   var dmax = Math.max.apply(null, (st.days || []).map(function (x) { return x.n; }).concat([1]));
   var opt = function (name, cur, list) { return list.map(function (x) { return '<button class="sec" data-mem' + name + '="' + x[0] + '" style="' + (cur === x[0] ? 'border-color:var(--ink);font-weight:700' : '') + '">' + x[1] + '</button>'; }).join(''); };
   return '<div class="kpis">' + kpi('전체 회원', st.total, '최근 7일 +' + st.d7 + ' · 30일 +' + st.d30) + kpi('메일 받을 수 있는 회원', st.mail, '카카오 회원은 이메일이 없어요') +
-      kpi('소식 받기 동의', st.mkt, '그중 메일 가능 ' + st.mktMail + '명') + kpi('한씰 알림 신청', st.hanseal, '로그인 회원 기준') + '</div>' +
+      kpi('소식 받기 동의', st.mkt, '그중 메일 가능 ' + st.mktMail + '명') + kpi('한씰 알림 신청', st.hanseal, '로그인 회원 기준') + kpi('카카오톡 채널 친구(확인된 회원)', st.kchOn ? st.kch : '설정 전', st.kchOn ? '카카오 로그인 회원 중 채널 추가 확인' : 'KAKAO_CHANNEL 값을 넣으면 켜져요') + '</div>' +
     '<div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">' + tb('로그인 방법별', st.prov || [], MEM_PROV) + tb('언어별', st.lang || [], MEM_LANG) +
       '<div class="card"><h2>최근 14일 가입</h2>' + ((st.days || []).length ? st.days.map(function (x) { return hbar(x.d.slice(5), x.n, dmax, x.n + '명'); }).join('') : '<p class="small muted">데이터 없음</p>') + '</div></div>' +
     '<div class="card col" style="gap:10px"><h2>회원에게 메일 보내기</h2>' +
@@ -628,9 +628,49 @@ function membersTab() {
       '<button id="memSend"' + (MEM.sending || !st.mailOn ? ' disabled' : '') + ' style="height:46px">' + (MEM.sending ? '보내는 중…' : '받는 사람 모두에게 보내기') + '</button>' +
       (MEM.log.length ? '<div class="col small" style="gap:4px">' + MEM.log.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' : '') +
       '<p class="xs muted" style="margin:0">앱 알림(푸시)으로 회원에게 보내려면 \'알림\' 탭에서 받는 사람을 \'로그인 회원\'·\'소식 받기 동의 회원\'으로 고르세요.</p></div>' +
+    greyBox() +
     '<div class="card"><h2>회원 목록 <span class="small muted">(최근 가입 순 · 50명씩 · 이메일은 가려서 보여요)</span></h2><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>번호</th><th>가입일</th><th>로그인 방법</th><th>이메일</th><th>언어</th><th>소식 받기</th><th>알림 신청</th></tr></thead><tbody>' +
       ((MEM.rows || []).length ? MEM.rows.map(function (r) { return '<tr><td>' + esc(r.no) + '</td><td>' + new Date(r.at).toLocaleDateString('ko-KR') + '</td><td>' + esc(r.prov.split(',').map(function (x) { return MEM_PROV[x] || x; }).join(', ')) + '</td><td>' + esc(r.email || '–') + '</td><td>' + esc(MEM_LANG[r.lang] || r.lang) + '</td><td>' + (r.mkt ? '✓ ' + new Date(r.mktAt).toLocaleDateString('ko-KR') : '–') + '</td><td>' + esc(r.notify.map(function (x) { return x === 'hanseal' ? '한씰' : x; }).join(', ') || '–') + '</td></tr>'; }).join('') : '<tr><td colspan="7" class="muted">데이터 없음</td></tr>') +
       '</tbody></table></div><div class="row" style="gap:8px;margin-top:8px"><button class="sec" data-mempage="-1"' + (MEM.page ? '' : ' disabled') + '>이전</button><span class="small" style="align-self:center">' + (MEM.page + 1) + '쪽</span><button class="sec" data-mempage="1"' + ((MEM.rows || []).length < 50 ? ' disabled' : '') + '>다음</button><button class="sec" id="memReload">새로고침</button></div></div>';
+}
+/* ---------- 그레이 콘텐츠 → 회원 소식 (피클이 /blog/feed.json 에 올린 글을 푸시·메일·카톡 채널 문구로) ----------
+   피드 형식은 docs/grey-feed.md. 피드가 아직 없으면 /blog/ 목록에서 제목·주소만 읽는다(초안은 직접 다듬기) */
+var GREY = { items: null, src: '', busy: false };
+function greyLoad() {
+  GREY.busy = true;
+  fetch('/blog/feed.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+    GREY.items = (j && Array.isArray(j.items) ? j.items : []).filter(function (x) { return x && x.id && x.title; }).slice(0, 30); GREY.src = 'feed'; GREY.busy = false; setTimeout(render, 0);
+  }).catch(function () {
+    fetch('/blog/', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (h) {
+      var d = new DOMParser().parseFromString(h || '', 'text/html'), seen = {};
+      GREY.items = [].slice.call(d.querySelectorAll('a[href^="/blog/"]')).map(function (a) { return { id: a.getAttribute('href').replace(/^\/blog\//, '').replace(/\/$/, ''), url: a.getAttribute('href'), title: (a.textContent || '').trim(), lang: 'en' }; })
+        .filter(function (x) { if (!x.id || seen[x.id] || !x.title) return false; seen[x.id] = 1; return true; });
+      GREY.src = 'blog'; GREY.busy = false; render();
+    }, function () { GREY.items = []; GREY.src = 'none'; GREY.busy = false; render(); });
+  });
+}
+function greyPick(id) { return (GREY.items || []).filter(function (x) { return x.id === id; })[0]; }
+function greyUrl(it, ch) { var u = it.url || ('/blog/' + it.id); return u + (u.indexOf('?') < 0 ? '?' : '&') + 'utm_source=' + ch + '&utm_medium=member&utm_campaign=grey-' + encodeURIComponent(it.id); }
+function greyKo(it) { return it.ko || {}; }
+function greyKakao(it) {
+  var k = greyKo(it), t = it.kakao || ((k.title || it.title) + '\n\n' + (k.summary || it.summary || ''));
+  return t.trim() + '\n\n👉 https://mymyme.app' + greyUrl(it, 'kakao');
+}
+function greyBox() {
+  if (!GREY.items && !GREY.busy) greyLoad();
+  if (!GREY.items) return '<div class="card"><h2>그레이 콘텐츠 보내기</h2><p class="small muted">불러오는 중…</p></div>';
+  return '<div class="card col" style="gap:10px"><h2>그레이 콘텐츠 보내기</h2>' +
+    '<p class="small muted" style="margin:0">' + (GREY.src === 'feed' ? '피클이 올린 콘텐츠 피드(/blog/feed.json)예요.' : GREY.src === 'blog' ? '콘텐츠 피드(/blog/feed.json)가 아직 없어 블로그 목록에서 제목만 읽었어요. 요약·카톡 문구는 피클이 피드를 올리면 자동으로 채워져요.' : '블로그 글을 찾지 못했어요.') + '</p>' +
+    (GREY.items.length ? GREY.items.map(function (it) { var k = greyKo(it); return '<div class="row" style="gap:10px;align-items:center;border-top:1px solid #EEECF4;padding-top:10px;flex-wrap:wrap"><div class="col" style="gap:2px;flex:1;min-width:220px"><b class="small">' + esc(k.title || it.title) + '</b><span class="xs muted">' + esc((it.published || '') + (it.lang ? ' · ' + it.lang : '') + (it.audience ? ' · 대상 ' + it.audience.join(',') : '')) + '</span></div>' +
+      '<button class="sec" data-grey="push" data-gid="' + esc(it.id) + '">푸시 초안</button><button class="sec" data-grey="mail" data-gid="' + esc(it.id) + '">메일 초안</button><button class="sec" data-grey="kakao" data-gid="' + esc(it.id) + '">카톡 채널 문구 복사</button></div>'; }).join('') : '') +
+    '<p class="xs muted" style="margin:0;line-height:1.6">카카오톡: \'카카오톡 채널 관리자센터 → 메시지 → 새 메시지\'에 붙여넣어 채널 친구에게 보내요(광고 메시지는 한국 시간 08:00~20:50에만). 앱 안 \'내 계정 → 카카오톡으로 소식 받기\'로 채널을 추가한 사람이 받아요. 링크에는 utm_source=kakao가 붙어 유입을 따로 셀 수 있어요.</p>' +
+    '<button class="sec" id="greyReload" style="align-self:flex-start">다시 불러오기</button></div>';
+}
+function greyAct(op, id) {
+  var it = greyPick(id); if (!it) return; var k = greyKo(it), ko = !it.lang || it.lang === 'ko' || (it.audience || []).indexOf('ko') >= 0;
+  if (op === 'kakao') { var tx = greyKakao(it); try { navigator.clipboard.writeText(tx).then(function () { alert('카톡 채널 문구를 복사했어요. 채널 관리자센터 새 메시지에 붙여넣으세요.\n\n' + tx); }); } catch (e) { prompt('복사하세요', tx); } return; }
+  if (op === 'push') { var P = it.push || {}; TAB = 'push'; PUSH.target = 'mkt'; PUSH.count = null; render(); setTimeout(function () { var t = document.getElementById('pt'), b = document.getElementById('pb'), u = document.getElementById('pu'); if (t) t.value = (P.title || k.title || it.title || '').slice(0, 60); if (b) b.value = (P.body || k.summary || it.summary || '').slice(0, 180); if (u) u.value = greyUrl(it, 'push'); }, 50); return; }
+  if (op === 'mail') { var M = it.email || {}; MEM.kind = 'ad'; MEM.lang = ko ? 'ko' : (it.lang || 'all'); render(); memCount(); setTimeout(function () { var g = function (x) { return document.getElementById(x); }; if (g('mt')) g('mt').value = (M.subject || k.title || it.title || '').slice(0, 80); if (g('mb')) g('mb').value = (M.body || k.summary || it.summary || '').slice(0, 2000); if (g('mbt')) g('mbt').value = M.button || (ko ? '전체 글 읽기' : 'Read more'); if (g('mp')) g('mp').value = greyUrl(it, 'email'); if (g('mt')) g('mt').scrollIntoView({ block: 'center' }); }, 50); }
 }
 function memMail(test) {
   var g = function (id) { return (document.getElementById(id).value || '').trim(); }, o = { kind: MEM.kind, lang: MEM.lang, topic: MEM.topic, title: g('mt'), body: g('mb'), btn: g('mbt'), path: g('mp') || '/' };
@@ -1110,7 +1150,7 @@ function previewTab() {
  * DATA.audience = 익명번호마다 { s, f(첫 활동 ms), l(마지막), n(활동일 수), dd(첫날 기준 활동한 날 번호), src, camp, e{이벤트:횟수}, r{서비스 결과}, cs(쓴 코인), cg(받은 코인), sh(코인 부족) }
  * 이름·연락처는 없다. 새 이벤트도 e에 자동으로 잡혀서 '전체 이벤트' 표와 퍼널 빌더에 바로 나온다 */
 var DR = [], DRV = null, AN = { steps: ['visit', 'start', 'finish', 'share'], range: 0 };
-var EVNAME = {mkt_on: '소식 받기 동의', mkt_off: '소식 받기 철회', hgn_open: '내 이름을 한글로 열람', hgn_done: '내 이름을 한글로 결과', hgn_share: '내 이름을 한글로 공유', hgn_seal: '한씰 도장 알림 신청', daily_open: '오늘의 운세 열람', daily_done: '행운 미션 완료', gate_view: '가입 관문 봄', gate_done: '가입 관문 → 로그인', nyf_month: '2027 달별 풀이 누름', life3_share: '인생 세 계절 공유', life3_more: '인생 세 계절 → 자세히', name_view: '이름 연구소 들어옴', name_finish: '이름 연구소 결과', name_share: '이름 연구소 공유', nyf_view: '무료 신년운세 봄', nyf_share: '무료 신년운세 공유', stay_start: '템플스테이 찾기 시작', stay_finish: '템플스테이 찾기 완료', stay_pick: '템플스테이 도시·시간', stay_book: '템플스테이 예약 사이트 이동', stay_share: '템플스테이 찾기 공유', love_start: '연애 스타일 시작', love_finish: '연애 스타일 완료', love_share: '연애 스타일 공유', pet_finish: '반려동물 사주 완료', pet_share: '반려동물 사주 공유', dream_finish: '꿈 해몽 완료', dream_share: '꿈 해몽 공유', korname_start: '한국 이름 시작', korname_finish: '한국 이름 완료', korname_share: '한국 이름 공유', korname_next: '한국 이름 → 절 찾기', burnout_start: '번아웃 지수 시작', burnout_finish: '번아웃 지수 완료', burnout_share: '번아웃 지수 공유', burnout_help: '번아웃 → 대나무숲', fun_tts: '소크가 읽어줘 켜기/끄기', fun_mic: '말로 대답 성공', career_start: '나에게 맞는 일 시작', career_finish: '나에게 맞는 일 완료', career_share: '나에게 맞는 일 공유', career_next: '나에게 맞는 일 → 사주', sok_tap: '소크 누름(하루 첫 번)', rest_share: '오늘의 쉼 → 한마디 나눔', js_error: '화면 오류(자동 복구)',  room_open: '비밀상담소 들어옴', room_door: '비밀상담소 문 선택', celeb_open: '유명인 마마미 열람', celeb_mood: '유명인 감정 버튼', celeb_post: '유명인 한마디 남김', celeb_share: '유명인 마마미 공유', adhd_start: 'ADHD력 시작', adhd_finish: 'ADHD력 완료', adhd_share: 'ADHD력 공유', adhd_help: 'ADHD력 상담 안내 클릭', adhd_next: 'ADHD력 → 사주', hello_post: '출석 한마디', hello_reply: '출석 한마디 답', forest_mood: '대나무숲 기분 카드', echo_post: '성향 숲 답 남김', forest_tab: '대나무숲 메아리 탭 전환', today1: '오늘의 쉼 카드 저장·공유', taste_sample: '맛보기 예시 결과 보기', taste_friend: '맛보기 친구 케미',  visit: '방문', start: '사주 시작', likert_done: '성향 60문항 완료', scenario_done: '상황 12문항 완료', finish: '사주 결과 확인', report: '심층 리포트 열람', share: '결과 공유', mycode: '궁합 코드 복사', compat: '궁합 보기',
+var EVNAME = {kch_add: '카카오톡 채널 추가 누름', mkt_on: '소식 받기 동의', mkt_off: '소식 받기 철회', hgn_open: '내 이름을 한글로 열람', hgn_done: '내 이름을 한글로 결과', hgn_share: '내 이름을 한글로 공유', hgn_seal: '한씰 도장 알림 신청', daily_open: '오늘의 운세 열람', daily_done: '행운 미션 완료', gate_view: '가입 관문 봄', gate_done: '가입 관문 → 로그인', nyf_month: '2027 달별 풀이 누름', life3_share: '인생 세 계절 공유', life3_more: '인생 세 계절 → 자세히', name_view: '이름 연구소 들어옴', name_finish: '이름 연구소 결과', name_share: '이름 연구소 공유', nyf_view: '무료 신년운세 봄', nyf_share: '무료 신년운세 공유', stay_start: '템플스테이 찾기 시작', stay_finish: '템플스테이 찾기 완료', stay_pick: '템플스테이 도시·시간', stay_book: '템플스테이 예약 사이트 이동', stay_share: '템플스테이 찾기 공유', love_start: '연애 스타일 시작', love_finish: '연애 스타일 완료', love_share: '연애 스타일 공유', pet_finish: '반려동물 사주 완료', pet_share: '반려동물 사주 공유', dream_finish: '꿈 해몽 완료', dream_share: '꿈 해몽 공유', korname_start: '한국 이름 시작', korname_finish: '한국 이름 완료', korname_share: '한국 이름 공유', korname_next: '한국 이름 → 절 찾기', burnout_start: '번아웃 지수 시작', burnout_finish: '번아웃 지수 완료', burnout_share: '번아웃 지수 공유', burnout_help: '번아웃 → 대나무숲', fun_tts: '소크가 읽어줘 켜기/끄기', fun_mic: '말로 대답 성공', career_start: '나에게 맞는 일 시작', career_finish: '나에게 맞는 일 완료', career_share: '나에게 맞는 일 공유', career_next: '나에게 맞는 일 → 사주', sok_tap: '소크 누름(하루 첫 번)', rest_share: '오늘의 쉼 → 한마디 나눔', js_error: '화면 오류(자동 복구)',  room_open: '비밀상담소 들어옴', room_door: '비밀상담소 문 선택', celeb_open: '유명인 마마미 열람', celeb_mood: '유명인 감정 버튼', celeb_post: '유명인 한마디 남김', celeb_share: '유명인 마마미 공유', adhd_start: 'ADHD력 시작', adhd_finish: 'ADHD력 완료', adhd_share: 'ADHD력 공유', adhd_help: 'ADHD력 상담 안내 클릭', adhd_next: 'ADHD력 → 사주', hello_post: '출석 한마디', hello_reply: '출석 한마디 답', forest_mood: '대나무숲 기분 카드', echo_post: '성향 숲 답 남김', forest_tab: '대나무숲 메아리 탭 전환', today1: '오늘의 쉼 카드 저장·공유', taste_sample: '맛보기 예시 결과 보기', taste_friend: '맛보기 친구 케미',  visit: '방문', start: '사주 시작', likert_done: '성향 60문항 완료', scenario_done: '상황 12문항 완료', finish: '사주 결과 확인', report: '심층 리포트 열람', share: '결과 공유', mycode: '궁합 코드 복사', compat: '궁합 보기',
   consult: '고민 상담', secret_post: '대나무숲 글', secret_release: '대나무숲 날려 보냄', invite_open: '궁합 초대 열기', taste: '30초 맛보기', result_update: '결과 갱신', resume: '이어서 하기',
   brain_start: '두뇌 퍼즐 시작', brain_finish: '두뇌 퍼즐 완료', challenge_start: '두뇌 챌린지 도전', challenge_finish: '두뇌 챌린지 완료', money_start: '재테크 DNA 시작', money_finish: '재테크 DNA 완료',
   aiq_start: 'AI 활용력 시작', aiq_finish: 'AI 활용력 완료', gen_start: '세대 감각 시작', gen_finish: '세대 감각 완료', temple_start: '절 테스트 시작', temple_finish: '절 테스트 완료', temple_pick: '절 추천 확인', temple_suggest: '절 추천 보냄',
@@ -1481,6 +1521,8 @@ document.addEventListener('click', function (e) {
   else if (b.dataset.mempage) { MEM.page = Math.max(0, MEM.page + (+b.dataset.mempage)); MEM.st = null; render(); }
   else if (b.id === 'memReload') { MEM.st = null; render(); }
   else if (b.id === 'memTest') memMail(true);
+  else if (b.dataset.grey) greyAct(b.dataset.grey, b.dataset.gid);
+  else if (b.id === 'greyReload') { GREY.items = null; render(); }
   else if (b.id === 'memSend') memMail(false);
   else if (b.id === 'meSave') { var mk = (document.getElementById('meKey').value || '').trim(), mc = mk.toUpperCase().replace(/^MM-?/, ''); if (/^[2-9A-HJKMNP-Z]{6}$/.test(mc)) mk = 'MM-' + mc; try { if (mk) localStorage.setItem(ME_KEY, mk); else localStorage.removeItem(ME_KEY); } catch (e) {} render(); }
   else if (b.dataset.edit) { EDIT = b.dataset.edit; render(); var ta0 = document.getElementById('ed_' + EDIT); if (ta0) ta0.focus(); }

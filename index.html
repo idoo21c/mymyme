@@ -8990,7 +8990,7 @@ var CHALLENGE = [[{"d":"N","kind":"series","q":[20,26,32,38,44],"o":[50,51,49,52
 if (typeof module !== 'undefined') module.exports = CHALLENGE;
 </script>
 <script>
-var MM_PACKS = {"en": "lang-en.de3e7fcd.js", "ja": "lang-ja.5e06370c.js", "th": "lang-th.859622f1.js", "zh-CN": "lang-zh-CN.5a417b38.js", "zh-TW": "lang-zh-TW.5fdd43d8.js"};
+var MM_PACKS = {"en": "lang-en.02212e70.js", "ja": "lang-ja.28986ea9.js", "th": "lang-th.24d0a54b.js", "zh-CN": "lang-zh-CN.dc7ae797.js", "zh-TW": "lang-zh-TW.d5f88da6.js"};
 var MM_LANGS = ['ko'].concat(Object.keys(MM_PACKS));
 var MM_LANG = (function () {
   var q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
@@ -9098,7 +9098,7 @@ if (DEMO) { try { Storage.prototype.setItem = function () {}; Storage.prototype.
 var PUBLIC = true;
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbx2G0QG_yhq32sInKS2ScJDQsfuMxgpo4yIwiy5BEvhhK5LCy239wUOnT-Dz-FZsfGE/exec";
 var SITE_URL = "https://mymyme.app/";
-var BUILD = "1796542380";
+var BUILD = "1796542673";
 var SID = (function () { try { var v = localStorage.getItem('mymyme_sid'); if (!v) { v = Math.random().toString(36).slice(2, 12); localStorage.setItem('mymyme_sid', v); } return v; } catch (e) { return 'anon'; } })();
 function post(body) { if (!ENDPOINT || DEMO) return Promise.resolve(null); body.sid = SID; if (body.kind === 'hello' || body.kind === 'secret') body.lang = LANG; return fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
 function track(type, data) { post({ kind: 'event', type: type, data: data || {} }); if (REF_FINISH.indexOf(type) >= 0) refDone(); }
@@ -13797,6 +13797,8 @@ V.account = function () {
       (!m.wallet.migrated ? '<button class="btn btn-sec" data-au="askMigrate" style="margin-top:6px">' + T('이 기기 기록 계정에 담기') + '</button>' : '') + '</div>' +
     '<div class="card row between" style="gap:12px;align-items:center"><span class="col" style="gap:2px"><b class="small">📬 ' + T('새 테스트·이벤트 소식 받기') + '</b><span class="xs muted">' + T('이메일·앱 알림 (광고성 정보)') + '</span></span>' +
       '<button class="btn ' + (m.user.mkt ? 'btn-sec' : 'btn-ghost') + '" data-au="mktToggle" aria-pressed="' + !!m.user.mkt + '" style="width:auto;min-height:40px;padding:0 14px;flex:none">' + (m.user.mkt ? T('받는 중 · 끄기') : T('받기')) + '</button></div>' +
+    (AUTH.cfg.kch && LANG === 'ko' ? '<div class="card row between" style="gap:12px;align-items:center;background:#FFFBE0;border-color:#F3E38A"><span class="col" style="gap:2px"><b class="small">💬 ' + T('카카오톡으로 소식 받기') + '</b><span class="xs muted">' + T('마마미 카카오톡 채널을 추가하면 그레이의 새 콘텐츠와 새 테스트 소식이 카톡으로 와요. 채널을 차단하면 언제든 멈춰요.') + '</span></span>' +
+      '<button class="btn" data-au="kch" style="width:auto;min-height:40px;padding:0 14px;flex:none;background:#FEE500;color:#191919;font-weight:700">' + T('채널 추가') + '</button></div>' : '') +
     '<div class="row" style="gap:8px"><button class="btn btn-ghost" style="flex:1" data-au="logout">' + T('로그아웃') + '</button><button class="btn btn-ghost" style="flex:1;color:#C0392B" data-au="delete">' + T('회원 탈퇴') + '</button></div></div>';
 };
 /* 머리줄 사람 아이콘: 로그인 상태를 한눈에 */
@@ -13833,6 +13835,7 @@ function auClick(el, d) {
   switch (d.au) {
     case 'open': closeModal(); go('account'); break;
     case 'mkt': auMktWant(!!el.checked); break;
+    case 'kch': track('kch_add', { mode: 'account' }); try { window.open('https://pf.kakao.com/' + AUTH.cfg.kch + '/friend', '_blank', 'noopener'); } catch (e) { location.href = 'https://pf.kakao.com/' + AUTH.cfg.kch + '/friend'; } break;
     case 'mktToggle':
       var on = !(AUTH.me && AUTH.me.user.mkt);
       auApi('/api/auth/mkt', { on: on ? 1 : 0 }).then(function (j) { if (j && j.ok) { AUTH.me.user.mkt = on; track(on ? 'mkt_on' : 'mkt_off', { mode: 'account' }); render(); toast(on ? T('소식 받기를 켰어요') + ' · ' + new Date(j.at).toLocaleDateString(LANG) : T('소식 받기를 껐어요')); } });

@@ -30,10 +30,11 @@ async function stats(env) {
   const mail = await one("SELECT COUNT(*) n FROM users WHERE email IS NOT NULL AND email <> ''");
   const mkt = await one('SELECT COUNT(*) n FROM prefs WHERE mkt = 1'), mktMail = await one("SELECT COUNT(*) n FROM users u JOIN prefs p ON p.user_id = u.id WHERE p.mkt = 1 AND u.email IS NOT NULL AND u.email <> ''");
   const seal = await one("SELECT COUNT(*) n FROM prefs WHERE (',' || notify || ',') LIKE '%,hanseal,%'");
+  const kch = await one('SELECT COUNT(*) n FROM prefs WHERE kch = 1');
   const prov = (await db.prepare('SELECT provider k, COUNT(DISTINCT user_id) n FROM identities GROUP BY provider').all()).results;
   const lang = (await db.prepare('SELECT lang k, COUNT(*) n FROM users GROUP BY lang').all()).results;
   const days = (await db.prepare("SELECT strftime('%Y-%m-%d', (created + 32400000) / 1000, 'unixepoch') d, COUNT(*) n FROM users WHERE created > ? GROUP BY d ORDER BY d").bind(t - 14 * DAY).all()).results;
-  return { total: tot.n || 0, d7: d7.n || 0, d30: d30.n || 0, mail: mail.n || 0, mkt: mkt.n || 0, mktMail: mktMail.n || 0, hanseal: seal.n || 0, prov, lang, days };
+  return { total: tot.n || 0, d7: d7.n || 0, d30: d30.n || 0, mail: mail.n || 0, mkt: mkt.n || 0, mktMail: mktMail.n || 0, hanseal: seal.n || 0, kch: kch.n || 0, kchOn: /^_[A-Za-z0-9]{3,20}$/.test(env.KAKAO_CHANNEL || ''), prov, lang, days };
 }
 async function list(env, b) {
   const page = Math.max(0, Math.floor(+b.page || 0)), q = 'SELECT u.id, u.email, u.lang, u.created, p.mkt, p.mkt_at, p.notify, (SELECT GROUP_CONCAT(provider) FROM identities i WHERE i.user_id = u.id) prov FROM users u LEFT JOIN prefs p ON p.user_id = u.id ORDER BY u.created DESC LIMIT 50 OFFSET ?';
