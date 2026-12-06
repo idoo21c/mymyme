@@ -12,7 +12,8 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   var req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin || url.pathname.indexOf('admin') >= 0) return;
-  if (url.pathname.indexOf('/api/') === 0 || url.pathname.indexOf('/auth/') === 0) return;   // 로그인·지갑 응답은 저장하지 않는다(개인 정보·오래된 로그인 상태 방지)
+  if (url.pathname.indexOf('/api/') === 0 || url.pathname.indexOf('/auth/') === 0) return;
+  if (url.pathname.indexOf('/hands/') === 0 || url.pathname.indexOf('/face/') === 0) return;   // 사진 분석 모델(수 MB~19MB)은 브라우저 기본 캐시에 맡긴다   // 로그인·지갑 응답은 저장하지 않는다(개인 정보·오래된 로그인 상태 방지)
   e.respondWith(fetch(req).then(function (res) {
     if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req.mode === 'navigate' ? './' : req, copy); }); }
     return res;
