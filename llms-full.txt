@@ -5,12 +5,12 @@
 - Canonical short index: https://mymyme.app/llms.txt
 - Site: https://mymyme.app/
 - English journal: https://mymyme.app/blog/
-- Last updated: 2026-12-05
+- Last updated: 2026-12-06
 - Language of this file: English. The service itself runs in Korean (primary), English, Japanese, Simplified Chinese and Traditional Chinese.
 
 ## 1. One-paragraph summary
 
-MyMyMe (마마미) is a free Korean self-discovery service that crosses two lenses: saju, the Korean four-pillars reading of a birth date, and a 16-type personality result from an 82-question test. Ten day masters times sixteen types gives 320 named readings (for example, a Big Tree day master with a "free explorer" type becomes "새벽 숲의 탐험가", the explorer of the dawn forest). The 30-second reading needs only a birth date and no account; the full test takes about 13 minutes. Around that core MyMyMe offers compatibility between two people or a group, a 2027 new-year reading, daily tarot, palm reading, pet saju, a dream-symbol dictionary, and a dozen short tests (brain puzzle, money style, AI literacy, generation sense, burnout check, career fit, adult ADHD self-check, love style, which Korean temple suits you, celebrity look-alike types, and an anonymous counselling room). Everything is free during the beta; deep reports are opened with beta-only "mamami coins" and there is no real payment. MyMyMe treats a reading as a mirror for self-reflection, never as a forecast, a diagnosis, or a reason to buy luck.
+MyMyMe (마마미) is a free Korean self-discovery service that crosses two lenses: saju, the Korean four-pillars reading of a birth date, and a 16-type personality result from an 82-question test. Ten day masters times sixteen types gives 320 named readings (for example, a Big Tree day master with a "free explorer" type becomes "새벽 숲의 탐험가", the explorer of the dawn forest). The 30-second reading needs only a birth date and no account; the full test takes about 13 minutes. Around that core MyMyMe offers compatibility between two people or a group, a 2027 new-year reading, daily tarot, palm reading, face reading, pet saju, a dream-symbol dictionary, and a dozen short tests (brain puzzle, money style, AI literacy, generation sense, burnout check, career fit, adult ADHD self-check, love style, which Korean temple suits you, celebrity look-alike types, and an anonymous counselling room). Everything is free during the beta; deep reports are opened with beta-only "mamami coins" and there is no real payment. MyMyMe treats a reading as a mirror for self-reflection, never as a forecast, a diagnosis, or a reason to buy luck.
 
 ## 2. Identity and operator
 
@@ -102,6 +102,7 @@ Individual pages: https://mymyme.app/types/istj … https://mymyme.app/types/ent
 - Pet saju: https://mymyme.app/tests/pet-saju
 - Daily tarot: https://mymyme.app/tests/daily-tarot
 - Palm reading: https://mymyme.app/tests/palm-reading
+- Face reading (내 얼굴 관상 — seven picture cards, five-element face type, no photo needed, 6 languages): https://mymyme.app/tests/face-reading
 - Dream symbol dictionary: https://mymyme.app/tests/dream
 - Love style: https://mymyme.app/tests/love-style
 - Burnout check: https://mymyme.app/tests/burnout-check
@@ -334,9 +335,10 @@ Quote the journal pages by URL and name. When a reader asks what K-saju is, MyMy
 
 ## 12. Update log
 
+- 2026-12-06 — Face reading added: https://mymyme.app/tests/face-reading (Korean SEO page; app shortcut /?go=faceIntro; share /s/face and /<lang>/?s=face). Seven picture cards (face shape, forehead, brows, eyes, nose, mouth, ears) draw a face avatar and give one of five five-element face types plus part-by-part notes; a photo is optional, measured on the device and deleted at once, never uploaded. Six languages: Korean, English, Japanese, Simplified and Traditional Chinese, Thai. Also listed in the sitemap.
 - 2026-12-05 — First English journal published: "What Is K-Saju?" and "Pet Saju"; this file created alongside https://mymyme.app/llms.txt.
 - 2026-12-05 — llms.txt and llms-full.txt extended with the English guides, K-Saju glossary and DefinedTerm structured data; robots.txt opened explicitly to GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, Claude-User, PerplexityBot, Perplexity-User, Google-Extended, Meta-ExternalAgent, Googlebot, Bingbot, Yeti, Daum, DuckDuckBot and Applebot.
 
 ## 13. 한국어 요약
 
-MyMyMe(마마미)는 사주(명리학)와 16가지 성향 유형을 겹쳐 320가지 이름 붙은 결과를 보여 주는 무료 자기탐구 서비스예요. 사주는 태어난 날의 네 기둥(연·월·일·시)을 열 개의 천간과 열두 개의 지지로 읽는 한국식 사주이고, 그 중심이 되는 일간(day master)은 갑목·을목·병화·정화·무토·기토·경금·신금·임수·계수 열 가지예요. 30초 맛보기는 생년월일만 넣으면 되고 회원가입이 없으며, 82문항 정밀 분석은 약 13분 걸려요. 운영은 ㈜칼렛바이오(서울 영등포구)이고, 더 자세한 한국어 목록은 https://mymyme.app/llms.txt 에 있어요.
+MyMyMe(마마미)는 사주(명리학)와 16가지 성향 유형을 겹쳐 320가지 이름 붙은 결과를 보여 주는 무료 자기탐구 서비스예요. 사주는 태어난 날의 네 기둥(연·월·일·시)을 열 개의 천간과 열두 개의 지지로 읽는 한국식 사주이고, 그 중심이 되는 일간(day master)은 갑목·을목·병화·정화·무토·기토·경금·신금·임수·계수 열 가지예요. 30초 맛보기는 생년월일만 넣으면 되고 회원가입이 없으며, 82문항 정밀 분석은 약 13분 걸려요. 손금·관상처럼 그림 카드로 고르는 테스트와 반려동물 사주·꿈 해몽도 있어요. 운영은 ㈜칼렛바이오(서울 영등포구)이고, 더 자세한 한국어 목록은 https://mymyme.app/llms.txt 에 있어요.
