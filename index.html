@@ -8990,7 +8990,7 @@ var CHALLENGE = [[{"d":"N","kind":"series","q":[20,26,32,38,44],"o":[50,51,49,52
 if (typeof module !== 'undefined') module.exports = CHALLENGE;
 </script>
 <script>
-var MM_PACKS = {"en": "lang-en.96fd88bf.js", "ja": "lang-ja.38a87119.js", "th": "lang-th.cda2c4cc.js", "zh-CN": "lang-zh-CN.7dde2e2a.js", "zh-TW": "lang-zh-TW.922ee3e9.js"};
+var MM_PACKS = {"en": "lang-en.c0976f5b.js", "ja": "lang-ja.063dd044.js", "th": "lang-th.15a37c1a.js", "zh-CN": "lang-zh-CN.54ccd4ec.js", "zh-TW": "lang-zh-TW.e9beeac3.js"};
 var MM_LANGS = ['ko'].concat(Object.keys(MM_PACKS));
 var MM_LANG = (function () {
   var q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
@@ -9105,7 +9105,7 @@ if (DEMO) { try { Storage.prototype.setItem = function () {}; Storage.prototype.
 var PUBLIC = true;
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbx2G0QG_yhq32sInKS2ScJDQsfuMxgpo4yIwiy5BEvhhK5LCy239wUOnT-Dz-FZsfGE/exec";
 var SITE_URL = "https://mymyme.app/";
-var BUILD = "1796555894";
+var BUILD = "1796556333";
 var SID = (function () { try { var v = localStorage.getItem('mymyme_sid'); if (!v) { v = Math.random().toString(36).slice(2, 12); localStorage.setItem('mymyme_sid', v); } return v; } catch (e) { return 'anon'; } })();
 function post(body) { if (!ENDPOINT || DEMO) return Promise.resolve(null); body.sid = SID; if (body.kind === 'hello' || body.kind === 'secret') body.lang = LANG; return fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
 function track(type, data) { post({ kind: 'event', type: type, data: data || {} }); if (REF_FINISH.indexOf(type) >= 0) refDone(); }
@@ -10140,15 +10140,22 @@ V.interlude1 = function () {
     T('<div class="card"><span class="small muted">지금까지 보인 첫 번째 축</span><p style="font-size:17px;font-weight:700;margin-top:6px">에너지가 ') + a + T(' 쪽에 가까워요</p></div></div>') +
     sokK('fight', T('벌써 2단계까지 왔어! 남은 것도 같이 가 보자.')) + checkpoint() + T('<button class="btn btn-pri" style="margin-top:auto" data-act="likContinue">계속하기 · 남은 ') + (60 - S.li) + T('문항</button></div>');
 };
+/* 재미 버전(12/6): 3단계 '이런 순간' 12장면 = 장면 카드 + 그림 선택지 카드 + 소크 한마디. 문항·선택지·점수(고른 번호)는 그대로 */
+var SC_ART = { sc01: '📵🌆', sc02: '🗂️🤝', sc03: '🌙📱', sc04: '🧳🗺️', sc05: '⚖️🏢', sc06: '💸🎁', sc07: '📦📱', sc08: '📅⏳', sc09: '🗣️⚡', sc10: '💘👀', sc11: '✈️🌏', sc12: '🌙🛋️' };
+var SC_OPT = { sc01: ['📞', '🛋️', '🚶', '🧹'], sc02: ['📋', '☕', '💡', '📚'], sc03: ['👂', '🧭', '🍻', '💌'], sc04: ['🗺️', '🍜', '🧭', '📸'], sc05: ['📑', '🫂', '👀', '🤝'], sc06: ['🏦', '🎁', '🎨', '🛍️'],
+  sc07: ['⚙️', '👆', '🎬', '🙋'], sc08: ['🗓️', '🔥', '👥', '🧠'], sc09: ['🧮', '🕊️', '🤫', '😂'], sc10: ['🙋', '🐢', '🌈', '🗨️'], sc11: ['🚀', '📊', '👨‍👩‍👧', '🌅'], sc12: ['📞', '🎧', '📝', '🍃'] };
+var SC_LOCK = 0, SC_POSES = ['thumb', 'think', 'love', 'tea'];
+function scReact(i) { return [T('오, 그렇게 하는구나!'), T('흠, 너답다'), T('그 선택 좋은데?'), T('흥미로운걸, 기억해 둘게')][i % 4]; }
 V.scenario = function () {
-  var it = SC_ITEMS[S.si], cur = S.answers.scenario[it.id];
+  var it = SC_ITEMS[S.si], cur = S.answers.scenario[it.id], art = SC_OPT[it.id] || [];
   return '<div class="screen"><div class="col" style="gap:10px">' +
-    T('<div class="row between"><button class="iconbtn" data-act="scPrev" aria-label="이전 문항">') + ICON.back + T('</button><span class="small muted" style="font-weight:500">3 / 4 단계 · ') + (S.si + 1) + ' / 12</span>' + editBirthBtn() + '</div>' + progress(overall()) + '<span class="xs muted" style="text-align:right">' + leftLine() + '</span>' + '</div>' + cheer('scenario', S.si) +
-    T('<div class="col" style="gap:14px;margin-top:12px;min-height:120px"><span class="pill pill-coral">이런 순간</span><h1 style="font-size:22px;line-height:1.5">') + esc(it.text) + '</h1></div>' +
-    T('<div class="col" style="gap:10px" role="radiogroup" aria-label="선택지">') + it.options.map(function (o, i) {
+    T('<div class="row between"><button class="iconbtn" data-act="scPrev" aria-label="이전 문항">') + ICON.back + T('</button><span class="small muted" style="font-weight:500">3 / 4 단계 · ') + (S.si + 1) + ' / 12</span>' + editBirthBtn() + '</div>' + '<div style="margin-top:-4px">' + FUN.tools('saju') + '</div>' + progress(overall()) + '<span class="xs muted" style="text-align:right">' + leftLine() + '</span>' + '</div>' + cheer('scenario', S.si) +
+    FUN.scene(S.si + 3, SC_ART[it.id] || '🎬', T('이런 순간') + ' · ' + (S.si + 1), it.text) +
+    T('<div class="col" style="gap:8px" role="radiogroup" aria-label="선택지">') + it.options.map(function (o, i) {
       var on = cur === i;
-      return '<button class="opt' + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '" data-sc="' + i + '"><span class="dot"></span><span>' + esc(o.text) + '</span></button>';
-    }).join('') + '</div></div>';
+      return '<button class="opt fun-cc' + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '" data-sc="' + i + '"><span class="fun-ci" aria-hidden="true">' + (art[i] || '•') + '</span><span style="flex:1">' + esc(o.text) + '</span></button>';
+    }).join('') + '</div>' +
+    (FUN.micOk() ? T('<p class="xs muted" style="text-align:center;margin:0">"첫 번째", "세 번째"처럼 말해도 돼요</p>') : '') + '</div>';
 };
 V.interlude2 = function () {
   var il = STAGE.scenario.interlude, sj = calcSajuSafe(), dm = SJ.dayMasters[sj.dayStem];
@@ -10157,17 +10164,33 @@ V.interlude2 = function () {
     T('<div class="hero" style="gap:8px"><span class="small" style="color:#C9C7E8">나의 일간</span><span class="serif" style="font-size:44px;font-weight:700;line-height:1.1">') + sj.dayStem + '</span><b style="font-size:17px">' + dm.read + ' · ' + esc(dm.image) + '</b></div></div>' +
     sokK('think', T('음… 너라는 사람, 점점 보이기 시작해. 마지막 단계만 남았어.')) + checkpoint() + T('<button class="btn btn-pri" style="margin-top:auto" data-go="introElement">마지막 단계로</button></div>');
 };
+/* 재미 버전(12/6): 4단계 '타고난 나 vs 살아온 나' 10장면 = 장면 카드 + 소크 스티커 5단계(성향 문항과 같은 척도). 점수는 Q.scale.values[k] 그대로 */
+var EL_ART = { el01: '🚀🌱', el02: '🔥😆', el03: '⛰️🤝', el04: '⚖️🗡️', el05: '🌊🍃', el06: '📚🌳', el07: '🎤🎉', el08: '🏡🐢', el09: '✂️🎯', el10: '🌙🧘' };
 V.element = function () {
   var it = EL_ITEMS[S.ei];
   return '<div class="screen"><div class="col" style="gap:10px">' +
-    T('<div class="row between"><button class="iconbtn" data-act="elPrev" aria-label="이전 문항">') + ICON.back + T('</button><span class="small muted" style="font-weight:500">4 / 4 단계 · ') + (S.ei + 1) + ' / 10</span>' + editBirthBtn() + '</div>' + progress(overall()) + '<span class="xs muted" style="text-align:right">' + leftLine() + '</span>' + '</div>' + cheer('element', S.ei) +
-    T('<div class="col" style="gap:14px;margin-top:12px;min-height:150px"><span class="pill pill-coral">타고난 나 vs 살아온 나</span><h1 style="font-size:23px;line-height:1.5">') + esc(it.text) + '</h1></div>' +
-    T('<div class="col" style="gap:10px" role="radiogroup" aria-label="응답">') + scaleOpts(S.answers.element[it.id], 'el') + '</div></div>';
+    T('<div class="row between"><button class="iconbtn" data-act="elPrev" aria-label="이전 문항">') + ICON.back + T('</button><span class="small muted" style="font-weight:500">4 / 4 단계 · ') + (S.ei + 1) + ' / 10</span>' + editBirthBtn() + '</div>' + '<div style="margin-top:-4px">' + FUN.tools('saju') + '</div>' + progress(overall()) + '<span class="xs muted" style="text-align:right">' + leftLine() + '</span>' + '</div>' + cheer('element', S.ei) +
+    FUN.scene(S.ei + 1, EL_ART[it.id] || '🌗', T('타고난 나 vs 살아온 나') + ' · ' + (S.ei + 1), it.text) +
+    FUN.stickers('elk', likK(S.answers.element[it.id]), Q.scale.labels, { disp: likDisp(), poses: LIK_POSES }) +
+    (FUN.micOk() ? T('<p class="xs muted" style="text-align:center;margin:0">"그런 편", "보통", "전혀"처럼 말해도 돼요</p>') : T('<p class="xs muted" style="text-align:center;margin:0">답을 고르면 다음 문항으로 넘어가요</p>')) + '</div>';
 };
+/* 분석 중 → 결과 공개 연출(12/6): 단계마다 소크 한마디, 끝나면 '나의 MyMyMe 유형' 카드를 뒤집어 공개(누르지 않아도 잠시 뒤 자동). 결과 계산은 그대로 */
+var AN = { reveal: false };
 V.analyzing = function () {
-  return T('<div class="screen" style="align-items:center;justify-content:center;gap:22px">') + (typeof sokSvg === 'function' ? '<div class="sokbob">' + sokSvg('analyze', 120) + '</div>' : '<div class="spin" aria-hidden="true"></div>') + T('<h2>당신을 읽는 중이에요</h2>') + (homeNew() && typeof sokSvg === 'function' ? '<span class="small muted" style="margin-top:-14px">음… 너라는 사람, 흥미로운데?</span>' : '') +
+  if (AN.reveal && S.result) {
+    var sj = S.result.saju, nm = typeName(sj.dayStem, S.result.per.code);
+    return '<div class="screen" style="align-items:center;justify-content:center;gap:18px">' + (typeof sokSvg === 'function' ? sokSvg('cheer', 84) : '') + '<h2 style="margin:0;text-align:center">' + T('다 읽었어! 카드를 뒤집어 봐') + '</h2>' +
+      '<div class="fun-flip" id="anFlip" style="align-self:stretch"><div class="fun-fc"><button class="fun-face fun-front" data-act="anFlip"><span style="font-size:60px" aria-hidden="true">🪞</span><b style="font-size:20px">' + T('나의 MyMyMe 유형은?') + '</b><span style="opacity:.75;font-size:14px">' + T('탭해서 뒤집기') + '</span></button>' +
+      '<div class="fun-face fun-back"><span class="small" style="opacity:.8">' + esc(stemLab(sj.dayStem)) + ' · ' + esc(S.result.per.code) + '</span><b class="serif" style="font-size:28px;line-height:1.35">' + esc(nm) + '</b><span class="small" style="opacity:.85">' + T('결과로 이동하는 중…') + '</span></div></div></div></div>';
+  }
+  return T('<div class="screen" style="align-items:center;justify-content:center;gap:22px">') + (typeof sokSvg === 'function' ? '<div class="sokbob">' + sokSvg('analyze', 120) + '</div>' : '<div class="spin" aria-hidden="true"></div>') + T('<h2>당신을 읽는 중이에요</h2>') + (homeNew() && typeof sokSvg === 'function' ? '<span class="small muted" id="anSay" style="margin-top:-14px;min-height:20px" aria-live="polite">' + T('음… 너라는 사람, 흥미로운데?') + '</span>' : '') +
     '<div class="col" id="steps" style="gap:10px;align-self:stretch">' + STAGE.analyzing.steps.map(function (s, i) { return '<div class="row card" style="padding:12px 16px" data-step="' + i + '"><span class="xs muted" style="width:20px">' + (i + 1) + '</span><span style="flex:1">' + esc(s) + '</span><span class="st"></span></div>'; }).join('') + '</div></div>';
 };
+function anFlip() {
+  var fl = document.getElementById('anFlip'); if (!fl || fl.classList.contains('open')) return;
+  fl.classList.add('open'); FUN.buzz(); track('fun_reveal', { svc: 'saju' });
+  setTimeout(function () { if (S.view !== 'analyzing') return; AN.reveal = false; go('result'); setTimeout(function () { FUN.confetti(); }, 250); }, 1700);
+}
 
 /* ---------- 결과 계산 ---------- */
 function birthObj() {
@@ -11921,7 +11944,10 @@ function gnMic() {
   if (GN.i >= 16 && GN.rev === GN.i) return;
   FUN.listen('num', function (v) { if (S.view !== 'gen') return; var el = GN.i < 16 ? document.querySelector('[data-gnopt="' + v + '"]') : document.querySelectorAll('[data-gnq]')[v]; if (el) el.click(); });
 }
-document.addEventListener('DOMContentLoaded', function () { if (typeof FUN === 'undefined') return; var prev = FUN.onMic; FUN.onMic = function () { if (S.view === 'likert') return FUN.listen('lk5', function (v) { if (S.view !== 'likert' || v == null) return; var b = document.querySelector('[data-likk="' + v + '"]'); if (b) b.click(); }); if (prev) prev(); }; });
+document.addEventListener('DOMContentLoaded', function () { if (typeof FUN === 'undefined') return; var prev = FUN.onMic; FUN.onMic = function () { if (S.view === 'likert') return FUN.listen('lk5', function (v) { if (S.view !== 'likert' || v == null) return; var b = document.querySelector('[data-likk="' + v + '"]'); if (b) b.click(); });
+  if (S.view === 'element') return FUN.listen('lk5', function (v) { if (S.view !== 'element' || v == null) return; var b = document.querySelector('[data-elk="' + v + '"]'); if (b) b.click(); });
+  if (S.view === 'scenario') return FUN.listen('num', function (v) { if (S.view !== 'scenario' || v == null) return; var b = document.querySelector('[data-sc="' + v + '"]'); if (b) b.click(); });
+  if (prev) prev(); }; });
 document.addEventListener('DOMContentLoaded', function () { if (typeof FUN === 'undefined') return; var prev = FUN.onMic; FUN.onMic = function () { if (S.view === 'gen') return gnMic(); if (prev) prev(); }; });
 function gnAdvance() {
   setTimeout(function () {
@@ -12258,7 +12284,7 @@ function render() {
   var showFoot = ['home', 'result', 'report', 'lang', 'shared', 'pair', 'brainIntro', 'brainResult', 'newyear', 'chMap', 'moneyIntro', 'moneyResult', 'aiqIntro', 'aiqResult', 'genIntro', 'genResult', 'templeIntro', 'templeResult', 'palmIntro', 'palmResult', 'adhdIntro', 'adhdResult', 'careerIntro', 'careerResult', 'burnoutIntro', 'burnoutResult', 'loveIntro', 'loveResult', 'nameIntro', 'nameMy', 'namePair', 'nameMake', 'stayIntro', 'stayResult', 'stayAsk', 'nyFree', 'kornameIntro', 'kornameResult', 'dreamIntro', 'dreamResult', 'petIntro', 'petResult', 'faceIntro', 'faceResult'].indexOf(S.view) >= 0;
   document.getElementById('foot').innerHTML = showFoot ? footer() : '';
   var seo = document.getElementById('seo'); if (seo) seo.style.display = S.view === 'home' && LANG === 'ko' ? '' : 'none';  /* 외국어 소개 페이지는 9일 차에 */
-  if (S.view === 'analyzing') runAnalyzing();
+  if (S.view === 'analyzing' && !AN.reveal) runAnalyzing();
   if (S.view === 'today1') d1Draw();
   if (S.view === 'adhdResult') adDraw();
   if (S.view === 'careerResult') cvDraw();
@@ -12277,8 +12303,9 @@ function render() {
 function runAnalyzing() {
   var steps = document.querySelectorAll('[data-step]'), i = 0;
   var t = setInterval(function () {
-    if (i < steps.length) { steps[i].querySelector('.st').innerHTML = ICON.check; i++; }
-    else { clearInterval(t); go('result'); }
+    var lines = [T('타고난 기운부터 살펴보는 중…'), T('오, 성향이 또렷하게 보여'), T('둘이 어떻게 만나는지 맞춰 보는 중'), T('거의 다 됐어!')];
+    if (i < steps.length) { steps[i].querySelector('.st').innerHTML = ICON.check; var say = document.getElementById('anSay'); if (say) say.textContent = lines[Math.min(i, lines.length - 1)]; i++; }
+    else { clearInterval(t); if (S.quick || DEMO || !S.result) { go('result'); return; } AN.reveal = true; render(); setTimeout(anFlip, 1800); }
   }, S.quick ? 250 : 900);
 }
 function readBirth() {
@@ -12478,17 +12505,29 @@ document.addEventListener('click', function (ev) {
     qAnswered(); S.answers.likert[LIK_ORDER[S.li]] = lv; save(); LIK_LOCK = 1; el.classList.add('pick'); el.setAttribute('aria-pressed', 'true');
     FUN.react(kk, likReact(kk)); setTimeout(function () { LIK_LOCK = 0; if (S.view === 'likert') advanceLikert(); }, 650); return;
   }
-  if (d.sc !== undefined) {
-    qAnswered(); S.answers.scenario[SC_ITEMS[S.si].id] = +d.sc; save(); render();
-    setTimeout(function () { if (S.si === 11) { qFlush('section'); track('scenario_done'); go('interlude2'); } else { S.si++; save(); render(); } }, 180); return;
+  if (d.sc !== undefined) {   // 고른 번호 그대로 저장(점수 같음) → 소크 한마디 → 다음 장면
+    if (SC_LOCK) return; var sci = +d.sc;
+    qAnswered(); S.answers.scenario[SC_ITEMS[S.si].id] = sci; save(); SC_LOCK = 1;
+    document.querySelectorAll('[data-sc]').forEach(function (x) { var on = x === el; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
+    FUN._poses = SC_POSES; FUN.react(sci, scReact(sci + S.si));
+    setTimeout(function () { SC_LOCK = 0; if (S.view !== 'scenario') return; if (S.si === 11) { qFlush('section'); track('scenario_done'); go('interlude2'); } else { S.si++; save(); render(); } }, 650); return;
+  }
+  if (d.elk !== undefined && S.view === 'element') {   // 소크 스티커 k번째 → 기존 점수값(Q.scale.values[k]) 그대로
+    if (LIK_LOCK) return; var ek = +d.elk, ev = Q.scale.values[ek]; if (ev === undefined) return;
+    qAnswered(); S.answers.element[EL_ITEMS[S.ei].id] = ev; save(); LIK_LOCK = 1; el.classList.add('pick'); el.setAttribute('aria-pressed', 'true');
+    FUN.react(ek, likReact(ek));
+    setTimeout(function () { LIK_LOCK = 0; if (S.view !== 'element') return; if (S.ei === 9) { qFlush('section'); S.finishedAt = Date.now(); compute(); var rr = S.result;
+        track('finish', resultPayload(rr)); AN.reveal = false;
+        go('analyzing'); } else { S.ei++; save(); render(); } }, 650); return;
   }
   if (d.el !== undefined) {
     qAnswered(); S.answers.element[EL_ITEMS[S.ei].id] = +d.el; save(); render();
     setTimeout(function () { if (S.ei === 9) { qFlush('section'); S.finishedAt = Date.now(); compute(); var rr = S.result;
-        track('finish', resultPayload(rr));
+        track('finish', resultPayload(rr)); AN.reveal = false;
         go('analyzing'); } else { S.ei++; save(); render(); } }, 180); return;
   }
   switch (d.act) {
+    case 'anFlip': anFlip(); break;
     case 'birthNext':
       readBirth(); var b = S.birth, err = document.getElementById('berr');
       if (!validDate(+b.y, +b.m, +b.d)) { err.textContent = T('생년월일을 정확히 입력해 주세요. (1900~2099년)'); return; }
@@ -13178,6 +13217,7 @@ var FUN = (function () {
       '.fun-ans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.fun-ans5{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.fun-ans5 .fun-st{font-size:12px;border-radius:16px}' +
       '.fun-st{border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:18px;padding:6px 2px 9px;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;min-height:44px;transition:transform .15s}' +
       '.fun-st:active{transform:scale(.94)}.fun-st.pick{border-color:#4B3FC7;background:#EEEBFF;animation:funBounce .4s}' +
+      '.opt.fun-cc{display:flex;align-items:center;gap:12px;border-radius:18px;padding:12px 14px;text-align:left;transition:transform .15s}.opt.fun-cc:active{transform:scale(.97)}.fun-ci{font-size:26px;width:40px;height:40px;flex:none;display:grid;place-items:center;background:#F4F2FA;border-radius:12px}.opt.fun-cc.on{border-color:#4B3FC7;background:#EEEBFF;animation:funBounce .4s}.opt.fun-cc.on .fun-ci{background:#fff}' +
       '.fun-duel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}' +
       '.fun-dc{border:0;border-radius:22px;padding:16px 10px;color:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;text-align:center;min-height:200px;transition:transform .2s,opacity .2s}' +
       '.fun-dc span{font-size:54px;line-height:1}.fun-dc b{font-size:16px;line-height:1.4;word-break:keep-all}.fun-dc.lose{opacity:.35;transform:scale(.92)}.fun-dc.win{transform:scale(1.04)}' +
@@ -13190,7 +13230,7 @@ var FUN = (function () {
       '.fun-nudge{display:flex;gap:10px;align-items:flex-start;background:#FFF8EC;border:1.5px solid #F3D9AE;border-radius:18px;padding:12px;animation:funPop .35s ease}' +
       '.fun-conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:99}.fun-conf i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:funFall 1.8s linear forwards}' +
       '@keyframes funPop{from{transform:translateY(12px) scale(.97);opacity:0}to{transform:none;opacity:1}}@keyframes funBounce{40%{transform:scale(1.12)}100%{transform:scale(1)}}@keyframes funFall{to{transform:translateY(105vh) rotate(540deg)}}' +
-      '@media(prefers-reduced-motion:reduce){.fun-scene,.fun-st,.fun-dc,.fun-fc,.fun-conf i{animation:none!important;transition:none!important}}';
+      '@media(prefers-reduced-motion:reduce){.fun-scene,.fun-st,.fun-cc,.fun-dc,.fun-fc,.fun-conf i{animation:none!important;transition:none!important}}';
     document.head.appendChild(css);
   } catch (e) {}
   return F;
