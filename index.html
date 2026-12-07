@@ -8991,7 +8991,7 @@ var CHALLENGE = [[{"d":"N","kind":"series","q":[20,26,32,38,44],"o":[50,51,49,52
 if (typeof module !== 'undefined') module.exports = CHALLENGE;
 </script>
 <script>
-var MM_PACKS = {"en": "lang-en.80b8bd0b.js", "ja": "lang-ja.5a826dfe.js", "th": "lang-th.aad74721.js", "vi": "lang-vi.f4775719.js", "zh-CN": "lang-zh-CN.c20867a1.js", "zh-TW": "lang-zh-TW.a52a00ac.js"};
+var MM_PACKS = {"en": "lang-en.6a9a57ef.js", "ja": "lang-ja.aaf5980c.js", "th": "lang-th.0e3986fa.js", "vi": "lang-vi.e5a5c834.js", "zh-CN": "lang-zh-CN.0f55eac2.js", "zh-TW": "lang-zh-TW.99584025.js"};
 var MM_LANGS = ['ko'].concat(Object.keys(MM_PACKS));
 var MM_LANG = (function () {
   var q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
@@ -9112,7 +9112,7 @@ if (DEMO) { try { Storage.prototype.setItem = function () {}; Storage.prototype.
 var PUBLIC = true;
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbx2G0QG_yhq32sInKS2ScJDQsfuMxgpo4yIwiy5BEvhhK5LCy239wUOnT-Dz-FZsfGE/exec";
 var SITE_URL = "https://mymyme.app/";
-var BUILD = "1796637634";
+var BUILD = "1796638216";
 var SID = (function () { try { var v = localStorage.getItem('mymyme_sid'); if (!v) { v = Math.random().toString(36).slice(2, 12); localStorage.setItem('mymyme_sid', v); } return v; } catch (e) { return 'anon'; } })();
 function post(body) { if (!ENDPOINT || DEMO) return Promise.resolve(null); body.sid = SID; if (body.kind === 'hello' || body.kind === 'secret') body.lang = LANG; return fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
 function track(type, data) { post({ kind: 'event', type: type, data: data || {} }); if (REF_FINISH.indexOf(type) >= 0) refDone(); }
@@ -12263,7 +12263,7 @@ function legalModal(k) {
   var head = function (t) { return '<div class="row between"><h2>' + esc(t) + '</h2><button class="btn btn-ghost" data-act="closeModal">' + T('닫기') + '</button></div>'; };
   var show = function () {
     var d = LEGAL_DATA.docs[k], v = d[LANG] || d.en;
-    openModal(head(v.t) + '<div class="legal col" style="gap:6px">' + v.h.split('{email}').join(BIZ.email) + '</div>' +
+    openModal(head(v.t) + '<div class="legal col" style="gap:6px">' + v.h.split('{email}').join(BIZ.email).split('{tel}').join(BIZ.tel) + '</div>' +
       (LANG === 'ko' ? '<a class="xs" href="' + LEGAL_PATH[k] + '" target="_blank" rel="noopener" style="color:var(--acc)">전체 화면으로 보기 · mymyme.app' + LEGAL_PATH[k] + '</a>' : ''));   // 전체 화면 페이지는 한국어(원문)만
   };
   if (LEGAL_DATA) { show(); return; }
@@ -12272,14 +12272,14 @@ function legalModal(k) {
     .catch(function () { location.href = LEGAL_PATH[k]; });   // 못 받아 오면 전체 화면 페이지로
 }
 /* 사업자 정보: 평소엔 접어 두고 '사업자 정보'를 누르면 펼침. 아직 없는 번호(입력 예정)는 표시하지 않음 */
-var BIZ = { reg: '543-81-01280', mail: '제2025-서울영등포-1666호', email: 'idoo21c@caretbio.com' };   // 사업자등록번호 · 통신판매업 신고번호 · 고객센터
-var BIZ_OPEN = false;
+var BIZ = { reg: '543-81-01280', mail: '제2025-서울영등포-1666호', email: 'idoo21c@caretbio.com', tel: '02-6964-6930' };   // 대표전화: 결제사(토스페이먼츠) 심사 필수 항목   // 사업자등록번호 · 통신판매업 신고번호 · 고객센터
+var BIZ_OPEN = true;   // 결제사 심사: 사업자 정보(상호·대표·주소·사업자번호·대표전화)가 하단에 보여야 해서 기본으로 펼쳐 둔다
 function footer() {
-  return T('<div class="foot" style="padding-bottom:14px"><div class="row" style="gap:12px;flex-wrap:wrap;font-size:11.5px"><button data-legal="terms">이용약관</button><button data-legal="privacy">개인정보처리방침</button><button data-legal="refund">환불 규정</button>') +
+  return T('<div class="foot" style="padding-bottom:14px"><div class="row" style="gap:12px;flex-wrap:wrap;font-size:11.5px"><button data-legal="terms">이용약관</button><button data-legal="privacy">개인정보처리방침</button><button data-legal="refund">환불 규정</button>') + (LANG === 'ko' ? '<a href="/pricing" style="color:inherit">요금 안내</a>' : '') +
     '<button data-act="bizToggle" aria-expanded="' + BIZ_OPEN + '">' + T('사업자 정보') + (BIZ_OPEN ? ' ▴' : ' ▾') + '</button>' +
     (typeof fbBtn === 'function' ? fbBtn() : '') + '<a href="/blog/" hreflang="en" style="color:var(--muted)">English Journal</a></div>' +   // 해외(영문) 블로그: 피클 팀이 운영, 홈에서 내부 링크(색인용)
-    (BIZ_OPEN ? '<span style="font-size:10.5px;line-height:1.6;opacity:.8">' + T('㈜칼렛바이오 · 대표 권영삼 · 서울특별시 영등포구 선유서로25길 28, 디스테이트 10층') +
-      (BIZ.reg ? '<br>' + T('사업자등록번호') + ' ' + BIZ.reg : '') + (BIZ.mail ? ' · ' + T('통신판매업 신고') + ' ' + BIZ.mail : '') + (BIZ.email ? '<br>' + T('고객센터') + ' ' + BIZ.email : '') + '</span>' : '') + '</div>';
+    (BIZ_OPEN ? '<span style="font-size:10.5px;line-height:1.6;opacity:.8">' + T('㈜칼렛바이오 · 대표 권영삼 · 서울특별시 영등포구 선유서로25길 28, 디스테이트 10층 1001·1002호') +
+      (BIZ.reg ? '<br>' + T('사업자등록번호') + ' ' + BIZ.reg : '') + (BIZ.mail ? ' · ' + T('통신판매업 신고') + ' ' + BIZ.mail : '') + (BIZ.tel ? '<br>' + T('대표전화') + ' ' + BIZ.tel : '') + (BIZ.email ? ' · ' + T('고객센터') + ' ' + BIZ.email : '') + '</span>' : '') + '</div>';
 }
 
 /* ---------- 렌더 & 이벤트 ---------- */
