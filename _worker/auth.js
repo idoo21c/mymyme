@@ -18,7 +18,7 @@ const rand = (n) => b64u(crypto.getRandomValues(new Uint8Array(n || 32)));
 const now = () => Date.now();
 const okEmail = (e) => /^[^\s@<>"]{1,64}@[^\s@<>"]{1,190}\.[a-z]{2,}$/i.test(e || '');
 const mask = (e) => { if (!e) return ''; const [a, d] = e.split('@'); return a.slice(0, 1) + '•••@' + d; };
-const LANGS = ['ko', 'en', 'ja', 'zh-CN', 'zh-TW', 'th'];
+const LANGS = ['ko', 'en', 'ja', 'zh-CN', 'zh-TW', 'th', 'vi'];
 const NOTIFY = ['hanseal'];   // 출시 알림을 받을 수 있는 주제
 
 async function hmac(env, s) {
@@ -127,9 +127,10 @@ async function sendMail(env, to, link, lang, code) {
     'zh-CN': ['登录 MyMyMe', '点击下方按钮即可登录。链接15分钟内有效。', '登录', '如果不是你本人操作，请忽略这封邮件。'],
     'zh-TW': ['登入 MyMyMe', '點擊下方按鈕即可登入。連結15分鐘內有效。', '登入', '如果不是你本人操作，請忽略這封郵件。'],
     th: ['เข้าสู่ระบบ MyMyMe', 'แตะปุ่มด้านล่างเพื่อเข้าสู่ระบบ ลิงก์ใช้ได้ 15 นาที', 'เข้าสู่ระบบ', 'ถ้าคุณไม่ได้ขอ โปรดเพิกเฉยต่ออีเมลนี้']
+    vi: ['Đăng nhập MyMyMe', 'Nhấn nút bên dưới để đăng nhập. Liên kết có hiệu lực trong 15 phút.', 'Đăng nhập', 'Nếu bạn không yêu cầu, hãy bỏ qua email này.'],
   }[lang] || null;
   const t = T || ['마이마이미 로그인', '아래 버튼을 누르면 로그인돼요. 링크는 15분 동안만 쓸 수 있어요.', '로그인하기', '직접 요청하지 않았다면 이 메일은 무시해 주세요.'];
-  const C = { ko: '앱에서 로그인 중이라면 이 코드를 넣어 주세요', en: 'Signing in from the app? Enter this code', ja: 'アプリでログイン中ならこのコードを入力してください', 'zh-CN': '如果在应用中登录，请输入此验证码', 'zh-TW': '如果在應用程式中登入，請輸入此驗證碼', th: 'ถ้ากำลังเข้าสู่ระบบในแอป ให้กรอกรหัสนี้' }[lang] || '앱에서 로그인 중이라면 이 코드를 넣어 주세요';
+  const C = { ko: '앱에서 로그인 중이라면 이 코드를 넣어 주세요', en: 'Signing in from the app? Enter this code', ja: 'アプリでログイン中ならこのコードを入力してください', 'zh-CN': '如果在应用中登录，请输入此验证码', 'zh-TW': '如果在應用程式中登入，請輸入此驗證碼', th: 'ถ้ากำลังเข้าสู่ระบบในแอป ให้กรอกรหัสนี้', vi: 'Nếu bạn đang đăng nhập trong ứng dụng, hãy nhập mã này' }[lang] || '앱에서 로그인 중이라면 이 코드를 넣어 주세요';
   const html = '<div style="font-family:sans-serif;max-width:440px;margin:0 auto;padding:24px;color:#1E2033"><h2 style="margin:0 0 12px">' + t[0] + '</h2><p>' + t[1] + '</p>' + (code ? '<p style="margin:16px 0 4px;color:#5B5E73;font-size:13px">' + C + '</p><p style="font-size:30px;font-weight:800;letter-spacing:6px;margin:0 0 16px">' + code + '</p>' : '') + '<p><a href="' + link + '" style="display:inline-block;background:#4B3FC7;color:#fff;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:700">' + t[2] + '</a></p><p style="color:#8A8DA3;font-size:12px">' + t[3] + '</p></div>';
   if (env.MAIL_API_KEY === 'dev-log') { console.log('[dev-log] login link for ' + to + ': ' + link + ' code ' + code); return true; }   // 로컬 시험 전용(실제 발송 안 함)
   const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + env.MAIL_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: 'MyMyMe <login@mymyme.app>', to: [to], subject: t[0], html }) });
