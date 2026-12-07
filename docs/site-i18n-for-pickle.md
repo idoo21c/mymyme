@@ -12,16 +12,16 @@
 | 중국어 간체 | zh-CN | `/?lang=zh-CN` | `/zh-CN/` |
 | 중국어 번체 | zh-TW | `/?lang=zh-TW` | `/zh-TW/` |
 | 태국어 | th | `/?lang=th` | `/th/` |
+| 베트남어 | vi | `/?lang=vi` | `/vi/` |
 
 - 공유용 주소(`/<코드>/`)는 카톡·SNS 미리보기를 그 나라 말로 보여 주고 `/?lang=<코드>`로 넘어가요. `noindex`이고 canonical은 `/?lang=<코드>`예요. 검색 색인 대상이 아니니 sitemap에 넣지 않아요.
-- 앱 화면의 hreflang은 `/?lang=<코드>` 형식이에요(ko, en, ja, zh-Hant=zh-TW, zh-Hans=zh-CN, th).
+- 앱 화면의 hreflang은 `/?lang=<코드>` 형식이에요(ko, en, ja, zh-Hant=zh-TW, zh-Hans=zh-CN, th, vi).
 - 서비스 바로가기: `/?go=<화면>` (예: `/?go=birth` 30초 사주, `/?go=petIntro` 반려동물 사주, `/?go=hangulName` 내 이름을 한글로(외국어 화면 전용)). 언어와 함께: `/?lang=en&go=hangulName`.
 
 ## 추가 예정 언어 (하루 한 언어, 샘이 '합쳐' 한 날 반영)
 
 | 예정일 | 언어 | 코드 | 메모 |
 |---|---|---|---|
-| 12/7 | 베트남어 | vi | |
 | 12/8 | 스페인어 | es | |
 | 12/9 | 포르투갈어(브라질) | pt | |
 | 12/10 | 프랑스어 | fr | |

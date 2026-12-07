@@ -607,7 +607,7 @@ function alertBox(m) { alert(m); }
 /* ---------- 회원 관리·회원 대상 마케팅 (Worker /api/members/*) ----------
    이메일은 가린 채(a•••@도메인)만 보여 준다. 광고 메일은 소식 받기 동의 회원에게만, 제목 앞 (광고), 밤 9시~아침 8시 발송 막힘, 수신 거부 링크 자동 */
 var MEM = { st: null, rows: null, page: 0, busy: false, log: [], kind: 'ad', lang: 'all', topic: '', cnt: null, sending: false };
-var MEM_PROV = { google: '구글', kakao: '카카오', email: '이메일 링크' }, MEM_LANG = { ko: '한국어', en: '영어', ja: '일본어', 'zh-CN': '중국어 간체', 'zh-TW': '중국어 번체', th: '태국어' };
+var MEM_PROV = { google: '구글', kakao: '카카오', email: '이메일 링크' }, MEM_LANG = { ko: '한국어', en: '영어', ja: '일본어', 'zh-CN': '중국어 간체', 'zh-TW': '중국어 번체', th: '태국어', vi: '베트남어' };
 function memLoad() {
   MEM.busy = true;
   Promise.all([wpost('/api/members/stats', {}), wpost('/api/members/list', { page: MEM.page })]).then(function (r) {
@@ -1197,7 +1197,7 @@ var PREVIEWS = [
 function previewTab() {
   var base = location.origin + location.pathname.replace(/admin(\.html)?\/?$/, '');
   return '<div class="card"><h2>서비스 화면 미리보기</h2><p class="small muted">누를 때마다 무작위 샘플(생년월일·응답·친구)로 새 탭에서 열려요. 미리보기에서는 저장·통계 기록·코인 지급이 모두 꺼져 있어서 실제 데이터에 영향이 없어요. 화면 아래의 \'다른 샘플\'을 누르면 새 샘플로 바뀌어요.</p>' +
-    '<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><span class="small" style="align-self:center">언어</span>' + [['ko', '한국어'], ['en', 'English'], ['ja', '日本語'], ['zh-TW', '繁體'], ['zh-CN', '简体'], ['th', 'ไทย']].map(function (l) { return '<button class="sec" data-pvlang="' + l[0] + '" style="' + (PV_LANG === l[0] ? 'border-color:var(--ink);font-weight:700' : '') + '">' + l[1] + '</button>'; }).join('') + '</div></div>' +
+    '<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><span class="small" style="align-self:center">언어</span>' + [['ko', '한국어'], ['en', 'English'], ['ja', '日本語'], ['zh-TW', '繁體'], ['zh-CN', '简体'], ['th', 'ไทย'], ['vi', 'Tiếng Việt']].map(function (l) { return '<button class="sec" data-pvlang="' + l[0] + '" style="' + (PV_LANG === l[0] ? 'border-color:var(--ink);font-weight:700' : '') + '">' + l[1] + '</button>'; }).join('') + '</div></div>' +
     PREVIEWS.map(function (g) { return '<div class="card"><h2>' + g[0] + '</h2><div class="row" style="gap:8px;flex-wrap:wrap">' + g[1].map(function (x) {
       return '<a class="sec" style="display:inline-flex;align-items:center;height:40px;padding:0 14px;border:1px solid #D9D6E6;border-radius:10px;text-decoration:none;color:inherit;font-size:14px" target="_blank" rel="noopener" href="' + base + '?demo=' + x[0] + '&lang=' + PV_LANG + '">' + x[1] + ' ↗</a>'; }).join('') + '</div></div>'; }).join('') +
     '<p class="small muted">새 서비스를 붙이면 PREVIEWS에 한 줄을 더하고, 앱의 demoStart()에 그 화면을 여는 방법을 추가해요.</p>';
