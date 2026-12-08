@@ -2,6 +2,34 @@
   "version": 1,
   "items": [
     {
+      "id": "korean-face-palm-reading",
+      "lang": "en",
+      "audience": [
+        "ko",
+        "en"
+      ],
+      "published": "2026-12-08",
+      "title": "Korean Face Reading & Palm Reading Without a Photo",
+      "summary": "Seven picture cards for your face, eight for your palm — the five face types, the six palm types, and no photo upload.",
+      "url": "/blog/korean-face-palm-reading",
+      "image": "/blog/img/og-korean-face-palm-reading.png",
+      "test": "/?go=faceIntro",
+      "ko": {
+        "title": "사진 없이 보는 한국식 관상·손금",
+        "summary": "그림 카드 7장으로 얼굴형 오행과 부위별 관상, 8장으로 손금 유형까지. 사진은 기기 안에서만 쓰고 바로 지워요."
+      },
+      "push": {
+        "title": "사진 없이 보는 관상·손금",
+        "body": "그림 카드 7장으로 얼굴 관상, 8장으로 손금. 사진은 기기 안에서만 쓰고 바로 지워요."
+      },
+      "email": {
+        "subject": "사진 없이 보는 한국식 관상과 손금",
+        "body": "안녕하세요, 마마미예요.\n\n새 글을 올렸어요. 이번 주제는 '사진 없이 보는 한국식 관상과 손금'이에요.\n\n관상은 얼굴형·이마·눈썹·눈·코·입·귀, 일곱 번을 그림 카드에서 고르면 내 얼굴로 그린 아바타와 함께 다섯 가지 얼굴형(목·화·토·금·수) 중 하나를 알려 드려요. 2분이면 끝나고 사진은 필요 없어요.\n\n손금은 여덟 장의 그림 카드로 약 3분이에요. 손 모양과 생명선·두뇌선·감정선·운명선을 고르면 여섯 가지 손금 유형 중 내 유형이 나와요. 생명선 길이가 수명과 관계없다는 이야기도 글에 담았어요.\n\n사진을 쓰고 싶다면 카메라나 앨범에서 고를 수 있어요. 다만 사진은 기기 안에서 눈·코·입 위치만 재고 바로 지우고, 서버로 보내지 않아요.\n\n외모를 평가하거나 건강·수명을 예측하지는 않아요. 재미와 자기이해로 가볍게 읽어 주세요.\n\n궁금하면 아래 버튼에서 이어서 볼 수 있어요.",
+        "button": "내 관상 보기"
+      },
+      "kakao": "(마마미 그레이) 거울 대신 그림 카드로 내 관상을 봐요 🪞 얼굴형 7장, 손금 8장이면 끝. 사진은 기기 안에서만 쓰고 바로 지워요."
+    },
+    {
       "id": "zh-k-saju-vs-bazi",
       "lang": "zh-TW",
       "audience": [
