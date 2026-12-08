@@ -8995,7 +8995,7 @@ var CHALLENGE = [[{"d":"N","kind":"series","q":[20,26,32,38,44],"o":[50,51,49,52
 if (typeof module !== 'undefined') module.exports = CHALLENGE;
 </script>
 <script>
-var MM_PACKS = {"en": "lang-en.9ab5d406.js", "es": "lang-es.0410fb8e.js", "ja": "lang-ja.81204e56.js", "th": "lang-th.ecf3a080.js", "vi": "lang-vi.cfe2e85e.js", "zh-CN": "lang-zh-CN.51ce59fd.js", "zh-TW": "lang-zh-TW.53e04fc2.js"};
+var MM_PACKS = {"en": "lang-en.61185b5e.js", "es": "lang-es.56707449.js", "ja": "lang-ja.b563045e.js", "th": "lang-th.c60e0dc1.js", "vi": "lang-vi.277e692b.js", "zh-CN": "lang-zh-CN.ec9db0ed.js", "zh-TW": "lang-zh-TW.ebe452e6.js"};
 var MM_LANGS = ['ko'].concat(Object.keys(MM_PACKS));
 var MM_LANG = (function () {
   var q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
@@ -9129,7 +9129,7 @@ if (DEMO) { try { Storage.prototype.setItem = function () {}; Storage.prototype.
 var PUBLIC = true;
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbx2G0QG_yhq32sInKS2ScJDQsfuMxgpo4yIwiy5BEvhhK5LCy239wUOnT-Dz-FZsfGE/exec";
 var SITE_URL = "https://mymyme.app/";
-var BUILD = "1796714502";
+var BUILD = "1796729840";
 var SID = (function () { try { var v = localStorage.getItem('mymyme_sid'); if (!v) { v = Math.random().toString(36).slice(2, 12); localStorage.setItem('mymyme_sid', v); } return v; } catch (e) { return 'anon'; } })();
 function post(body) { if (!ENDPOINT || DEMO) return Promise.resolve(null); body.sid = SID; if (body.kind === 'hello' || body.kind === 'secret') body.lang = LANG; return fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
 function track(type, data) { post({ kind: 'event', type: type, data: data || {} }); if (REF_FINISH.indexOf(type) >= 0) refDone(); }
@@ -10316,7 +10316,7 @@ function pwaCard() {
     '<span class="col" style="gap:2px;flex:1;min-width:0"><b style="font-size:14.5px">' + T('MyMyMe 앱으로 설치') + '</b><span class="xs" style="color:#C9C7E8">' + T('홈 화면에서 바로 열고, 결과도 그대로 이어서 볼 수 있어요') + '</span></span>' +
     '<button class="btn btn-pri" data-act="pwaInstall" style="min-height:38px;padding:0 14px;font-size:13.5px;flex:none">' + T('설치') + '</button><button data-act="pwaHide" aria-label="' + T('닫기') + '" style="background:none;border:0;color:#9C99C8;font-size:18px;cursor:pointer;padding:4px">✕</button></div>';
 }
-function inAppKind() { var ua = navigator.userAgent || ''; return /KAKAOTALK/i.test(ua) ? 'kakao' : /Instagram|Barcelona|FBAN|FBAV|NAVER\(inapp|\bLine\/|everytimeApp/i.test(ua) ? 'other' : ''; }
+function inAppKind() { var ua = navigator.userAgent || ''; return /KAKAOTALK/i.test(ua) ? 'kakao' : /Instagram|Barcelona|FBAN|FBAV|NAVER\(inapp|\bLine\/|everytimeApp|Zalo/i.test(ua) ? 'other' : ''; }
 function inAppNote(home) {
   var k = inAppKind(); if (!k) return '';
   return '<div class="card col" style="gap:8px;background:#FFF8F4;border:1px solid #F3D3C6"><span class="small" style="color:#33364F">' + (home ? T('지금은 앱 안 브라우저예요. 여기서 하면 결과가 이 앱 안에만 저장돼서, 나중에 다른 곳에서 열면 안 보일 수 있어요. 기본 브라우저에서 시작하는 걸 권해요.') : T('지금은 앱 안 브라우저라 결과가 이 앱 안에만 저장돼요. 다른 곳에서 열면 결과가 안 보일 수 있으니 리포트 코드를 받아 두세요.')) + '</span>' +
@@ -10692,11 +10692,18 @@ function sharedCta(name, mine) {
     '<button class="btn btn-pri" data-act="' + (mine ? 'viewCompat' : 'viewStart') + '">' + (mine ? T('궁합 보기') : T('나도 무료로 해보기')) + '</button></div>';
 }
 /* 공유받은 결과 위 '다른 언어로 보기': 결과는 코드로 전달돼서 번역기 없이 고른 언어로 다시 그린다(12/7) */
+var VIEW_IN = { ko: '한국어로 보기', en: 'View in English', ja: '日本語で見る', 'zh-CN': '用简体中文看', 'zh-TW': '用繁體中文看', th: 'ดูเป็นภาษาไทย', vi: 'Xem bằng tiếng Việt', es: 'Ver en español' };
+/* 앱 안 브라우저(잘로·카카오톡 등)는 자동 번역이 안 되니, 버튼마다 그 언어로 '…로 보기'를 써서 받는 사람이 자기 말을 바로 찾게 한다.
+   기기 언어 목록에 있는 언어를 맨 앞에 크게, 그다음 한국어·영어(12/8 잘로 공유 제보) */
 function langSwitchRow() {
-  var ls = LANGS.filter(function (l) { return LANG_READY.indexOf(l[0]) >= 0 && l[0] !== LANG; });
-  if (!ls.length) return '';
-  return '<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><span class="xs muted" style="font-weight:700">' + T('🌐 다른 언어로 보기') + '</span>' +
-    ls.map(function (l) { return '<button class="pill" data-viewlang="' + l[0] + '" lang="' + l[0] + '" style="border:1px solid var(--line2);background:#fff;cursor:pointer;min-height:32px;font-size:13px">' + l[1] + '</button>'; }).join('') + '</div>';
+  var ready = LANGS.filter(function (l) { return LANG_READY.indexOf(l[0]) >= 0 && l[0] !== LANG && VIEW_IN[l[0]]; }).map(function (l) { return l[0]; });
+  if (!ready.length) return '';
+  var dev = []; try { (navigator.languages || [navigator.language || '']).forEach(function (x) { var g = /^zh/i.test(x) ? (/(TW|HK|MO|Hant)/i.test(x) ? 'zh-TW' : 'zh-CN') : String(x).slice(0, 2).toLowerCase(); if (ready.indexOf(g) >= 0 && dev.indexOf(g) < 0) dev.push(g); }); } catch (e) {}
+  var order = dev.concat(['ko', 'en'].filter(function (l) { return ready.indexOf(l) >= 0 && dev.indexOf(l) < 0; })).concat(ready.filter(function (l) { return dev.indexOf(l) < 0 && l !== 'ko' && l !== 'en'; }));
+  var top = order.slice(0, 2), rest = order.slice(2);
+  var btn = function (l, big) { return '<button class="' + (big ? 'btn btn-sec' : 'pill') + '" data-viewlang="' + l + '" lang="' + l + '" style="' + (big ? 'min-height:42px;font-size:14px;width:auto;flex:1 1 140px' : 'border:1px solid var(--line2);background:#fff;cursor:pointer;min-height:32px;font-size:13px') + '">🌐 ' + VIEW_IN[l] + '</button>'; };
+  return '<div class="col" style="gap:6px"><div class="row" style="gap:8px;flex-wrap:wrap">' + top.map(function (l) { return btn(l, true); }).join('') + '</div>' +
+    (rest.length ? '<div class="row" style="gap:6px;flex-wrap:wrap">' + rest.map(function (l) { return btn(l, false); }).join('') + '</div>' : '') + '</div>';
 }
 var Q0 = location.search;   // 처음 열린 주소(v·pair 코드) — 언어를 바꿔 다시 열 때 그대로 쓴다
 V.shared = function () {
