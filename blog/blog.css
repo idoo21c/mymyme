@@ -327,6 +327,12 @@ table.data .tag::before{content:"";width:7px;height:7px;border-radius:50%;backgr
 .langtag.ja{background:#FBEDE8;color:#8A3520;border-color:#F3D9D0}
 .langtag.th{background:#E9EDF7;color:#26407A;border-color:#D8DFF0}
 .langtag.zh{background:#E7F2EC;color:#1F5B42;border-color:#D3E6DC}
+.langtag.es{background:#FBF3E4;color:#8A5A12;border-color:#F1E3C8}
+.langtag.vi{background:#FBEAEA;color:#9B2C2C;border-color:#F2D5D5}
+.langtag.zhcn{background:#F6EDE4;color:#8A3B1E;border-color:#EEDCC9}
+.thumb.t-es{background:#FBF3E4;border-color:#F1E3C8;color:#8A5A12;font-family:var(--sans);font-weight:700;font-size:30px}
+.thumb.t-vi{background:#FBEAEA;border-color:#F2D5D5;color:#9B2C2C;font-family:var(--sans);font-weight:700;font-size:30px}
+.thumb.t-zhcn{background:#F6EDE4;border-color:#EEDCC9;color:#8A3B1E;font-family:var(--sans);font-weight:700;font-size:30px}
 .thumb.t-ja{background:#EFEDFB;border-color:#DDD8F6;color:#4B3FC7;font-family:var(--sans);font-weight:700;font-size:30px}
 .thumb.t-th{background:#E9F0F6;border-color:#D6E3EF;color:#2F4A8A;font-family:var(--sans);font-weight:700;font-size:30px}
 .thumb.t-zh{background:#EDF5F0;border-color:#D6E8DE;color:#1F5B42;font-family:var(--sans);font-weight:700;font-size:30px}
