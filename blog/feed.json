@@ -14,6 +14,13 @@
       "url": "/blog/es-k-saju-tu-nombre-coreano",
       "image": "/blog/img/og-es-k-saju-tu-nombre-coreano.png",
       "test": "/?lang=es&go=hangulName",
+      "tests": [
+        "hangulName",
+        "birth",
+        "kornameIntro",
+        "faceIntro",
+        "stayIntro"
+      ],
       "ko": {
         "title": "스페인어판: K-사주 30초 일간과 내 이름을 한글로",
         "summary": "스페인·중남미 20대를 위한 스페인어판. 30초 일간, 오행 균형, 이름을 한글로, 사진 없이 보는 관상까지 담았어요."
@@ -42,6 +49,14 @@
       "url": "/blog/vi-k-saju-xem-tuoi-han-quoc",
       "image": "/blog/img/og-vi-k-saju-xem-tuoi-han-quoc.png",
       "test": "/?lang=vi&go=birth",
+      "tests": [
+        "birth",
+        "hangulName",
+        "kornameIntro",
+        "faceIntro",
+        "gcIntro",
+        "stayIntro"
+      ],
       "ko": {
         "title": "베트남어판: 한국식 사주 30초 일간과 내 이름을 한글로",
         "summary": "베트남 20대를 위한 베트남어판. 12지신과 사주를 비교하고 30초 일간, 이름을 한글로, 사진 없는 관상까지 담았어요."
@@ -70,6 +85,14 @@
       "url": "/blog/zh-cn-k-saju-face-reading",
       "image": "/blog/img/og-zh-cn-k-saju-face-reading.png",
       "test": "/?lang=zh-CN&go=faceIntro",
+      "tests": [
+        "faceIntro",
+        "birth",
+        "palmIntro",
+        "hangulName",
+        "kornameIntro",
+        "stayIntro"
+      ],
       "ko": {
         "title": "중국어 간체판: 사진 없이 보는 관상·손금과 30초 일간",
         "summary": "중국 본토 20대를 위한 간체중국어판. 사진 없이 보는 관상·손금, 30초 일간, 한글 이름까지 담았어요."
@@ -98,6 +121,11 @@
       "url": "/blog/korean-face-palm-reading",
       "image": "/blog/img/og-korean-face-palm-reading.png",
       "test": "/?go=faceIntro",
+      "tests": [
+        "faceIntro",
+        "palmIntro",
+        "birth"
+      ],
       "ko": {
         "title": "사진 없이 보는 한국식 관상·손금",
         "summary": "그림 카드 7장으로 얼굴형 오행과 부위별 관상, 8장으로 손금 유형까지. 사진은 기기 안에서만 쓰고 바로 지워요."
@@ -126,6 +154,9 @@
       "url": "/blog/zh-k-saju-vs-bazi",
       "image": "/blog/img/og-zh-k-saju-bazi.png",
       "test": "/?go=birth",
+      "tests": [
+        "birth"
+      ],
       "ko": {
         "title": "번체중국어판: 한국 사주와 중국 팔자, 같은 것과 다른 것",
         "summary": "한국 사주(四柱)와 중국 팔자(八字)는 같은 간지 체계. 30초 일간, 열 가지 일간 표, 오행 읽는 법, 친구 생일로 보는 케미까지 담았어요."
@@ -154,6 +185,11 @@
       "url": "/blog/ja-korean-name-saju",
       "image": "/blog/img/og-ja-korean-name.png",
       "test": "/?go=hangulName",
+      "tests": [
+        "hangulName",
+        "kornameIntro",
+        "birth"
+      ],
       "ko": {
         "title": "이름을 한글로 바꾸고, 사주 오행으로 '이름 궁합' 보기",
         "summary": "일본 이름을 한글 표기로 바꾸고, 첫소리 오행과 태어난 날 일간을 겹쳐 '이름의 기운'을 읽는 안내. 변환 예시와 30초 방법까지."
@@ -182,6 +218,11 @@
       "url": "/blog/th-k-saju-love-pet",
       "image": "/blog/img/og-th-k-saju.png",
       "test": "/?go=birth",
+      "tests": [
+        "birth",
+        "loveIntro",
+        "petIntro"
+      ],
       "ko": {
         "title": "태국어판: 30초 K-사주, 오행·연애·반려동물 사주 안내",
         "summary": "태국 20대를 위한 K-사주 입문. 생일만으로 일간과 오행을 보고, 연애·반려동물 사주까지 이어지는 흐름을 담았어요."
@@ -210,6 +251,9 @@
       "url": "/blog/what-is-k-saju",
       "image": "/blog/img/og-ksaju.png",
       "test": "/?go=birth&lang=en",
+      "tests": [
+        "birth"
+      ],
       "ko": {
         "title": "K-사주란? 한국식 사주 × 16가지 성격 유형",
         "summary": "생일을 네 기둥으로 읽고, 그중 한 글자(일간)로 성격을 설명하는 한국식 사주. 16가지 성격 유형과 겹쳐 보는 입문 안내."
@@ -238,6 +282,10 @@
       "url": "/blog/pet-saju-love-language",
       "image": "/blog/img/og-petsaju.png",
       "test": "/?lang=en",
+      "tests": [
+        "petIntro",
+        "birth"
+      ],
       "ko": {
         "title": "반려동물 사주: 강아지·고양이 생일로 보는 사랑 표현법",
         "summary": "생일(데려온 날도 OK) 하나로 열 가지 반려동물 유형 중 우리 애 유형, 사랑 표현법, 좋아할 놀이를 재미로 풀어 봐요."
