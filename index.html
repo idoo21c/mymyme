@@ -8995,7 +8995,7 @@ var CHALLENGE = [[{"d":"N","kind":"series","q":[20,26,32,38,44],"o":[50,51,49,52
 if (typeof module !== 'undefined') module.exports = CHALLENGE;
 </script>
 <script>
-var MM_PACKS = {"en": "lang-en.61185b5e.js", "es": "lang-es.56707449.js", "ja": "lang-ja.b563045e.js", "th": "lang-th.c60e0dc1.js", "vi": "lang-vi.277e692b.js", "zh-CN": "lang-zh-CN.ec9db0ed.js", "zh-TW": "lang-zh-TW.ebe452e6.js"};
+var MM_PACKS = {"en": "lang-en.d45f03ee.js", "es": "lang-es.af3434d4.js", "ja": "lang-ja.673e76bd.js", "th": "lang-th.83b34399.js", "vi": "lang-vi.3262bd07.js", "zh-CN": "lang-zh-CN.82136d82.js", "zh-TW": "lang-zh-TW.ccc9070b.js"};
 var MM_LANGS = ['ko'].concat(Object.keys(MM_PACKS));
 var MM_LANG = (function () {
   var q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
@@ -9129,7 +9129,7 @@ if (DEMO) { try { Storage.prototype.setItem = function () {}; Storage.prototype.
 var PUBLIC = true;
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbx2G0QG_yhq32sInKS2ScJDQsfuMxgpo4yIwiy5BEvhhK5LCy239wUOnT-Dz-FZsfGE/exec";
 var SITE_URL = "https://mymyme.app/";
-var BUILD = "1796729840";
+var BUILD = "1796730510";
 var SID = (function () { try { var v = localStorage.getItem('mymyme_sid'); if (!v) { v = Math.random().toString(36).slice(2, 12); localStorage.setItem('mymyme_sid', v); } return v; } catch (e) { return 'anon'; } })();
 function post(body) { if (!ENDPOINT || DEMO) return Promise.resolve(null); body.sid = SID; if (body.kind === 'hello' || body.kind === 'secret') body.lang = LANG; return fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
 function track(type, data) { post({ kind: 'event', type: type, data: data || {} }); if (REF_FINISH.indexOf(type) >= 0) refDone(); }
@@ -9280,7 +9280,7 @@ V.homeLegacy = function () {
   var resume = S.startedAt && !S.result;
   return '<div class="screen">' +
     '<div class="row between"><div class="row">' + ICON.logo + '<span class="serif hdr-name" style="font-weight:700;font-size:20px">MyMyMe</span><span class="pill pill-coral hdr-beta" style="font-size:11px;padding:3px 8px">BETA</span></div>' +
-    '<div class="row" style="gap:6px">' + homeShareBtn() + T('<button class="btn btn-sec" style="min-height:44px;font-size:14px;padding:0 14px;border-radius:22px" data-go="lang" aria-label="언어 선택">') + ICON.globe + T(' 한국어</button></div>') + '</div>' +
+    '<div class="row" style="gap:6px">' + homeShareBtn() + langMenu(44) + '</div>' + '</div>' +
     inviteBanner() + (S.result || resume ? '' : inAppNote(true)) +
     (resume ? '<div class="card col" style="gap:10px;border:1.5px solid var(--acc)"><b style="font-size:17px">' + T('하던 테스트가 있어요') + '</b><span class="small muted">' + answeredCount() + ' / 82' + T('문항 완료') + ' · ' + leftLine() + '</span>' + progress(overall()) +
       T('<button class="btn btn-pri" data-act="resume">이어서 하기 · ') + overall() + T('% 진행</button><button class="btn btn-ghost" style="min-height:44px" data-act="restart">처음부터 다시</button></div>') : '') +
@@ -9323,7 +9323,7 @@ function bottomNav() {
 }
 function homeHead() {
   return '<div class="row between"><div class="row">' + ICON.logo + '<span class="serif hdr-name" style="font-weight:700;font-size:20px">MyMyMe</span><span class="pill pill-coral hdr-beta" style="font-size:11px;padding:3px 8px">BETA</span></div>' +
-    '<div class="row" style="gap:5px;flex:none">' + (typeof accountBtn === 'function' ? accountBtn() : '') + coinChip() + homeShareBtn() + T('<button class="btn btn-sec" style="min-height:36px;width:36px;padding:0;border-radius:18px" data-go="lang" aria-label="언어 선택">') + ICON.globe + '</button></div></div>';
+    '<div class="row" style="gap:5px;flex:none">' + (typeof accountBtn === 'function' ? accountBtn() : '') + coinChip() + homeShareBtn() + langMenu(36) + '</div></div>';
 }
 /* 짧은 순 테스트 타일. 이미 한 테스트는 '결과 보기'로 */
 function testTiles() {
@@ -9983,7 +9983,7 @@ function sokTap() {
 }
 function homeBack() {
   var r = S.result, sj = r.saju, today = EX.tarot.cards[r.tarot.today];
-  return topBanner() + T('<div class="screen"><div class="row between"><div class="col" style="gap:2px"><span class="small muted">다시 오셨네요</span><b class="serif" style="font-size:22px">') + esc(typeName(sj.dayStem, r.per.code)) + T('님</b></div><div class="row" style="gap:5px;flex:none">') + (typeof accountBtn === 'function' ? accountBtn() : '') + coinChip() + homeShareBtn() + T('<button class="btn btn-sec" style="min-height:36px;width:36px;padding:0;border-radius:18px" data-go="lang" aria-label="언어 선택">') + ICON.globe + '</button></div></div>' + inviteBanner() +
+  return topBanner() + T('<div class="screen"><div class="row between"><div class="col" style="gap:2px"><span class="small muted">다시 오셨네요</span><b class="serif" style="font-size:22px">') + esc(typeName(sj.dayStem, r.per.code)) + T('님</b></div><div class="row" style="gap:5px;flex:none">') + (typeof accountBtn === 'function' ? accountBtn() : '') + coinChip() + homeShareBtn() + langMenu(36) + '</div></div>' + inviteBanner() +
     sokTopLine() +
     T('<section class="hero" style="gap:14px"><div class="row between"><b>오늘의 카드</b><span class="xs" style="color:#C9C7D6">') + TODAY.replace(/-/g, '.') + '</span></div>' +
     (COIN.dayCard === TODAY ? '<div class="row" style="gap:14px;align-items:center">' + tarotCard(r.tarot.today, '', true) + T('<div class="col" style="gap:6px;flex:1"><span class="xs" style="color:#F2C9BC">오늘의 타로 · +') + DAYCARD_COIN + T('코인 받음</span><b style="line-height:1.5">') + esc(today.ko) + ' · ' + esc(today.keyword) + '</b><span class="small" style="color:#E4E2EE;line-height:1.6">' + esc(today.today) + '</span></div></div>'
@@ -10070,6 +10070,23 @@ function matchForm() {
 }
 function matchFormDefault() { return MATCH.data ? { n: MATCH.data.me.n, i: MATCH.data.me.i, r: MATCH.data.me.r.slice() } : { n: S.birth.name || '', i: '', r: ['friend'] }; }
 function matchReadForm() { var f = MATCH.form || matchFormDefault(); var n = document.getElementById('mnick'), i = document.getElementById('mintro'); if (n) f.n = n.value; if (i) f.i = i.value; MATCH.form = f; return f; }
+/* 상단 언어 선택: 'VI ▾'처럼 지금 언어 코드를 보여 주고, 누르면 바로 아래에 언어 목록(코드 + 그 언어 이름)이 펼쳐진다(12/8) */
+var LANG_CODE = { ko: 'KO', en: 'EN', ja: 'JA', 'zh-CN': '简中', 'zh-TW': '繁中', th: 'TH', vi: 'VI', es: 'ES', fr: 'FR', de: 'DE', pt: 'PT', id: 'ID', ar: 'AR' };
+function langMenu(h) {
+  var items = LANGS.filter(function (l) { return LANG_READY.indexOf(l[0]) >= 0; }).map(function (l) {
+    var on = l[0] === LANG;
+    return '<button type="button" role="menuitemradio" aria-checked="' + on + '" lang="' + l[0] + '" ' + (on ? '' : 'data-setlang="' + l[0] + '" ') + 'style="display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 14px;border:0;background:' + (on ? 'var(--acc-ll)' : '#fff') + ';font-family:inherit;font-size:14px;color:var(--ink);text-align:left;cursor:pointer">' +
+      '<b style="min-width:34px;font-size:13px;color:' + (on ? 'var(--acc-d)' : 'var(--muted)') + '">' + LANG_CODE[l[0]] + '</b><span>' + l[1] + '</span>' + (on ? '<span style="margin-left:auto;color:var(--acc-d)">✓</span>' : '') + '</button>';
+  }).join('');
+  return '<span class="lang-menu" style="position:relative;display:inline-flex">' +
+    '<button type="button" class="btn btn-sec" data-act="langMenu" aria-haspopup="menu" aria-expanded="false" aria-label="Language · 언어" style="min-height:' + h + 'px;width:auto;padding:0 ' + (h > 40 ? 14 : 10) + 'px;border-radius:' + (h / 2) + 'px;font-size:' + (h > 40 ? 14 : 13) + 'px;font-weight:700;gap:3px;letter-spacing:.02em">' + LANG_CODE[LANG] + '<span aria-hidden="true" style="font-size:10px;opacity:.7">▼</span></button>' +
+    '<span class="lang-pop" role="menu" hidden style="position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:190px;background:#fff;border:1px solid var(--line2);border-radius:14px;box-shadow:0 8px 24px rgba(30,33,64,.16);overflow:hidden;display:flex;flex-direction:column">' + items + '</span></span>';
+}
+document.addEventListener('click', function (ev) {
+  var b = ev.target.closest && ev.target.closest('[data-act="langMenu"]');
+  document.querySelectorAll('.lang-pop').forEach(function (p) { if (!b || p.parentNode !== b.parentNode) { p.hidden = true; var bb = p.parentNode.querySelector('[data-act="langMenu"]'); if (bb) bb.setAttribute('aria-expanded', 'false'); } });
+  if (b) { ev.preventDefault(); ev.stopPropagation(); var pop = b.parentNode.querySelector('.lang-pop'); pop.hidden = !pop.hidden; b.setAttribute('aria-expanded', String(!pop.hidden)); }
+}, true);
 V.lang = function () {
   return '<div class="screen"><div class="row">' + T('<button class="iconbtn" data-go="home" aria-label="뒤로">') + ICON.back + T('</button><h2>Language · 언어</h2></div>') +
     T('<p class="small muted">질문, 결과, 리포트가 모두 선택한 언어로 바뀌어요. 준비 중인 언어는 순서대로 열려요.</p>') +
@@ -13221,7 +13238,7 @@ var FUN = (function () {
       b.setAttribute('aria-label', on ? T('음성 모드 켜짐 · 설정 열기') : T('음성 모드 안내 열기'));
       var home = typeof S !== 'undefined' && S.view === 'home', q = home || F.wordy() === 'q' || !!document.getElementById('funNudge'); b.style.display = q ? 'none' : ''; document.body.classList.toggle('fun-has-pill', !q);
       if (home) {   // 홈: 떠 있는 단추 대신 위쪽 언어 단추 옆 작은 단추(카드 글을 가리지 않게)
-        var g = document.querySelector('#root [data-go="lang"]'), hb = document.getElementById('funHome');
+        var g = document.querySelector('#root .lang-menu'), hb = document.getElementById('funHome');
         if (g && !hb) { hb = document.createElement('button'); hb.id = 'funHome'; hb.className = 'btn btn-sec'; hb.setAttribute('data-fun', 'sheet'); hb.style.cssText = 'min-height:36px;width:36px;padding:0;border-radius:18px;font-size:16px;flex:none'; g.parentNode.insertBefore(hb, g); g.style.flex = 'none'; }
         if (hb) { hb.textContent = on ? '🔊' : '🔈'; hb.setAttribute('aria-label', on ? T('음성 모드 켜짐 · 설정 열기') : T('음성 모드 안내 열기')); if (on) hb.style.background = '#EEEBFF'; }
       }
