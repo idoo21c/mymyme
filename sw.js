@@ -1,24 +1,34 @@
 /* MyMyMe 웹앱 서비스 워커.
- * 화면(같은 사이트의 GET 요청)은 '네트워크 먼저': 온라인이면 항상 최신 버전을 받고, 받은 것을 저장해 두었다가 오프라인일 때만 꺼내 쓴다.
- * 매주 요즘 말 업데이트처럼 자주 바뀌는 내용이 오래된 캐시에 묶이지 않게 하려는 것. 서버(Apps Script)·폰트 등 다른 사이트 요청은 건드리지 않는다 */
-var CACHE = 'mymyme-v3';
-var SHELL = ['./', './index.html', './daily-reflections.js', './icon-192.png', './icon-512.png', './manifest.webmanifest'];
+ * (12/8까지는 '네트워크 먼저'였고, 12/9부터 아래 방식) 서버(Apps Script)·폰트 등 다른 사이트 요청은 건드리지 않는다 */
+/* 12/9 속도 개선:
+ *  - 화면(HTML)·작은 파일: '저장본 먼저 + 뒤에서 새로 받기'(stale-while-revalidate). 다시 올 때 바로 열리고, 새 버전은 뒤에서 받아 둔다.
+ *    앱은 /version.txt로 새 버전을 알아채면 스스로 새로고침하므로(updCheck) 오래된 화면에 머물지 않는다.
+ *  - 이름에 해시가 붙은 파일(js-*, lang-*)·그림(webp·png·jpg, /tarot/): '저장본 먼저'(내용이 바뀌면 이름이 바뀜)
+ *  - 서버(API)·로그인·사진 분석 모델·관리자는 건드리지 않는다 */
+var CACHE = 'mymyme-v4';
+var SHELL = ['./', './daily-reflections.js', './icon-192.png', './icon-512.png', './manifest.webmanifest'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
 });
+function put(req, res) { if (res && res.ok && res.type === 'basic') { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); } return res; }
 self.addEventListener('fetch', function (e) {
-  var req = e.request, url = new URL(req.url);
-  if (req.method !== 'GET' || url.origin !== self.location.origin || url.pathname.indexOf('admin') >= 0) return;
-  if (url.pathname.indexOf('/api/') === 0 || url.pathname.indexOf('/auth/') === 0) return;
-  if (url.pathname.indexOf('/hands/') === 0 || url.pathname.indexOf('/face/') === 0) return;   // 사진 분석 모델(수 MB~19MB)은 브라우저 기본 캐시에 맡긴다   // 로그인·지갑 응답은 저장하지 않는다(개인 정보·오래된 로그인 상태 방지)
-  e.respondWith(fetch(req).then(function (res) {
-    if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req.mode === 'navigate' ? './' : req, copy); }); }
-    return res;
-  }).catch(function () {
-    return caches.match(req.mode === 'navigate' ? './' : req).then(function (hit) { return hit || caches.match('./'); });
+  var req = e.request, url = new URL(req.url), p = url.pathname;
+  if (req.method !== 'GET' || url.origin !== self.location.origin || p.indexOf('admin') >= 0) return;
+  if (p.indexOf('/api/') === 0 || p.indexOf('/auth/') === 0 || p === '/version.txt' || p === '/sw.js') return;   // 로그인·지갑 응답, 버전 확인은 저장하지 않는다
+  if (p.indexOf('/hands/') === 0 || p.indexOf('/face/') === 0) return;   // 사진 분석 모델(수 MB~19MB)은 브라우저 기본 캐시에 맡긴다
+  if (/^\/(js|lang)-[^/]+\.js$/.test(p) || /\.(webp|png|jpg|jpeg|svg)$/.test(p) || p.indexOf('/tarot/') === 0) {
+    e.respondWith(caches.match(req).then(function (hit) { return hit || fetch(req).then(function (res) { return put(req, res); }); }));
+    return;
+  }
+  var key = req.mode === 'navigate' ? new Request('./') : req;
+  if (req.mode === 'navigate' && url.search && /[?&](v|pair|with|go|lang|hl|ref|s|push|demo|utm_source)=/.test(url.search)) key = req;   // 공유·딥링크 주소는 그 주소대로
+  e.respondWith(caches.match(key).then(function (hit) {
+    var net = fetch(req).then(function (res) { if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req.mode === 'navigate' ? './' : req, copy); }); } return res; });
+    if (hit) { e.waitUntil(net.catch(function () {})); return hit; }
+    return net.catch(function () { return caches.match('./'); });
   }));
 });
 

@@ -4,6 +4,10 @@
   Cache-Control: no-cache
 /lang-*
   Cache-Control: public, max-age=31536000, immutable
+/js-*
+  Cache-Control: public, max-age=31536000, immutable
+/sok-*
+  Cache-Control: public, max-age=604800
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
