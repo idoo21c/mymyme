@@ -9,7 +9,7 @@
  * 하나라도 없으면 그 방법은 꺼진 채로(config에 false) 응답한다. */
 const SITE = 'https://mymyme.app';
 const DAY = 864e5, SESSION_DAYS = 90, DEVICE_DAYS = 365, EMAIL_MIN = 15, MIGRATE_MAX = 500;
-const ITEMS = ['ny2027', 'group', 'brainx', 'moneyx', 'aix', 'genx', 'templex', 'palmx', 'adhdx', 'careerx', 'burnoutx', 'lovex'];
+const ITEMS = ['ny2027', 'group', 'brainx', 'moneyx', 'aix', 'genx', 'templex', 'palmx', 'adhdx', 'careerx', 'burnoutx', 'lovex', 'attachx', 'sokx'];
 const enc = new TextEncoder();
 const J = (o, s, h) => new Response(JSON.stringify(o), { status: s || 200, headers: Object.assign({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }, h || {}) });
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
