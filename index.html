@@ -130,9 +130,24 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:50
 .foot{padding:18px 24px 30px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.7;display:flex;flex-direction:column;gap:8px}
 .foot button{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;font-size:12px;cursor:pointer}
 .lang-pop{display:flex}.lang-pop[hidden]{display:none}
-.st-circle{width:230px;height:230px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#F4F0FF 0,#E9E2FB 60%,#DCD2F6 100%);transform:scale(.82);transition:transform 4s ease-in-out}.st-circle.st-in{transform:scale(1)}.st-circle.st-out{transform:scale(.82);transition-duration:6s}
-.st-bowl{background:none;border:0;padding:20px;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent}.st-bowl:active svg{transform:scale(.97)}
-@media (prefers-reduced-motion:reduce){.st-circle,.st-circle.st-out{transition:none;transform:none}}
+.still-card{display:flex;gap:14px;align-items:center;width:100%;padding:14px;border:0;border-radius:20px;background:linear-gradient(135deg,#1B1838,#2A2452);text-align:left;cursor:pointer;font-family:inherit;box-shadow:0 6px 20px rgba(20,18,43,.22)}
+body.st-dark{background:#14122B}body.st-dark #root{background:#14122B}
+.st-scene{color:#EDE9FF;gap:14px}.st-head{margin-bottom:2px}.st-ic{width:40px;height:40px;border:0;border-radius:20px;background:rgba(255,255,255,.08);color:#EDE9FF;display:flex;align-items:center;justify-content:center;cursor:pointer}.st-ic svg{stroke:#EDE9FF}
+.st-tg{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#EDE9FF;font:inherit;font-size:12px;cursor:pointer}.st-tg[aria-pressed=true]{border-color:#E7C77E;color:#F6E7BF}
+.st-photo{position:relative;border-radius:24px;overflow:hidden;aspect-ratio:600/655;background:#1B1838;transition:filter 4s ease-in-out}.st-photo img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.0);transition:transform 4s ease-in-out}
+.st-photo.st-in{filter:brightness(1.08) saturate(1.05)}.st-photo.st-in img{transform:scale(1.04)}.st-photo.st-out{filter:brightness(.9);transition-duration:6s}.st-photo.st-out img{transform:scale(1.0);transition-duration:6s}
+.st-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,18,43,.05) 40%,rgba(20,18,43,.85) 100%);pointer-events:none}
+.st-hit{position:absolute;inset:0;border:0;background:transparent;cursor:pointer;z-index:3;-webkit-tap-highlight-color:transparent}
+.st-rip{position:absolute;left:41%;top:66%;width:0;height:0;z-index:2;pointer-events:none}.st-rip i{position:absolute;left:-60px;top:-60px;width:120px;height:120px;border-radius:50%;border:2px solid rgba(246,231,191,.8);opacity:0}
+.st-rip.go i{animation:stRip 3.6s ease-out forwards}.st-rip.go i:nth-child(2){animation-delay:.5s}.st-rip.go i:nth-child(3){animation-delay:1s}
+@keyframes stRip{0%{transform:scale(.5);opacity:.85}100%{transform:scale(3.4);opacity:0}}
+.st-over{position:absolute;left:0;right:0;bottom:16px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}.st-over b{font-size:22px;color:#FFF8E8;text-shadow:0 2px 12px rgba(0,0,0,.45)}
+.st-dots{display:flex;gap:7px}.st-dot{width:9px;height:9px;border-radius:50%;border:1.5px solid rgba(246,231,191,.6)}.st-dot.on{background:#E7C77E;border-color:#E7C77E}
+.st-line{margin:0;min-height:48px;text-align:center;font-size:15px;line-height:1.6;color:#D9D3FA;font-family:var(--serif,inherit);opacity:0;transition:opacity .9s}.st-line.st-show{opacity:1}
+.st-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:18px}
+.st-inp{width:100%;box-sizing:border-box;min-height:88px;resize:none;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);color:#F4F0FF;font:inherit;font-size:15px;line-height:1.6;padding:12px}.st-inp::placeholder{color:#8C86B8}
+.st-btn{min-height:48px;border-radius:24px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#F4F0FF;font:inherit;font-size:15px;font-weight:600;cursor:pointer;width:100%}.st-btn.st-pri{background:#E7C77E;border-color:#E7C77E;color:#2A2140}.st-btn.st-ghost{background:transparent;border-color:transparent;color:#B9B2E6}
+@media (prefers-reduced-motion:reduce){.st-photo,.st-photo img{transition:none!important;transform:none!important}.st-rip.go i{animation:none}}
 .kt{white-space:nowrap}.kt-i{display:inline-flex;align-items:center;justify-content:center;min-width:24px;min-height:24px;margin:-6px 0 -6px 1px;padding:0;border:0;background:none;color:inherit;opacity:.7;font-size:12px;cursor:pointer;vertical-align:baseline}.kt-i::after{content:"ⓘ"}
 .kt-note{display:block;margin:6px 0;padding:9px 12px;border-radius:10px;background:var(--acc-l,#EEEBFF);color:var(--ink);font-size:13px;line-height:1.6;font-weight:400;text-align:left;white-space:normal}.kt-note b{color:var(--acc-d,var(--acc));margin-right:2px}
 .jr-item{gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit}.jr-next{gap:3px;text-decoration:none;color:inherit;margin-top:4px}
@@ -191,7 +206,7 @@ body:has(.bnav){padding-bottom:72px}.bnav{position:fixed;left:50%;transform:tran
 <p style="font-size:13px;line-height:1.6;color:#5A5D72;margin:0 0 12px">“너 자신을 알라.” 테스트 하나를 마칠 때마다 나의 지도가 한 칸씩 밝혀지는 무료 자기탐구 서비스예요. 회원가입 없이 바로 시작해요.</p>
 <ul style="list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px"><li><a href="about" style="display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:14px;background:#F7F5F0;text-decoration:none;color:#1E2140;min-height:44px"><span style="font-size:18px" aria-hidden="true">🌙</span><b style="font-size:13.5px">서비스 소개</b><span style="font-size:11.5px;color:#5A5D72">사주 × 성향, 이렇게 봐요</span></a></li><li><a href="faq" style="display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:14px;background:#F7F5F0;text-decoration:none;color:#1E2140;min-height:44px"><span style="font-size:18px" aria-hidden="true">💬</span><b style="font-size:13.5px">자주 묻는 질문</b><span style="font-size:11.5px;color:#5A5D72">무료인지, 무엇이 저장되는지</span></a></li><li><a href="tests" style="display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:14px;background:#F7F5F0;text-decoration:none;color:#1E2140;min-height:44px"><span style="font-size:18px" aria-hidden="true">🧪</span><b style="font-size:13.5px">테스트 모음</b><span style="font-size:11.5px;color:#5A5D72">22가지 무료 테스트</span></a></li><li><a href="types" style="display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:14px;background:#F7F5F0;text-decoration:none;color:#1E2140;min-height:44px"><span style="font-size:18px" aria-hidden="true">🧭</span><b style="font-size:13.5px">16가지 성격 유형</b><span style="font-size:11.5px;color:#5A5D72">ENFP부터 ISTJ까지</span></a></li><li><a href="saju" style="display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:14px;background:#F7F5F0;text-decoration:none;color:#1E2140;min-height:44px"><span style="font-size:18px" aria-hidden="true">🌳</span><b style="font-size:13.5px">10가지 일간</b><span style="font-size:11.5px;color:#5A5D72">갑목부터 계수까지</span></a></li><li><a href="temples/seoul" style="display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:14px;background:#F7F5F0;text-decoration:none;color:#1E2140;min-height:44px"><span style="font-size:18px" aria-hidden="true">🛕</span><b style="font-size:13.5px">지역별 가볼 만한 절</b><span style="font-size:11.5px;color:#5A5D72">17개 시·도</span></a></li></ul>
 </div>
-<div style="background:#fff;border:1px solid #E8E3D8;border-radius:18px;padding:16px;margin-top:12px"><h2 style="font-size:15px;margin:0 0 8px">✨ 새로 나왔어요</h2><ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px"><li><a href="?go=still" style="display:flex;justify-content:space-between;gap:8px;text-decoration:none;color:#1E2140"><b style="font-size:14px;flex:none;white-space:nowrap">오늘의 고요</b><span style="font-size:12px;color:#5A5D72;text-align:right">싱잉볼을 울리고 숨 7번, 3분이면 끝나는 매일의 쉼 · 소크의 오늘 질문과 이번 주 108번 울림</span></a></li><li><a href="?lang=en" style="display:flex;justify-content:space-between;gap:8px;text-decoration:none;color:#1E2140"><b style="font-size:14px;flex:none;white-space:nowrap">외국어 화면 읽을거리·한국 용어 풀이</b><span style="font-size:12px;color:#5A5D72;text-align:right">외국어 홈·결과 아래에 그 나라 말 블로그 글이 이어지고, Saju·Ilgan·Gunghap 같은 한국 용어는 발음 그대로 쓰고 ⓘ로 풀어 줘요</span></a></li><li><a href="?lang=es" style="display:flex;justify-content:space-between;gap:8px;text-decoration:none;color:#1E2140"><b style="font-size:14px;flex:none;white-space:nowrap">스페인어</b><span style="font-size:12px;color:#5A5D72;text-align:right">Español 화면이 열렸어요 · 사주×성향·관상·한국 이름·템플스테이까지, 유로·멕시코 페소 결제·스페인·중남미 상담 번호 안내</span></a></li></ul></div>
+<div style="background:#fff;border:1px solid #E8E3D8;border-radius:18px;padding:16px;margin-top:12px"><h2 style="font-size:15px;margin:0 0 8px">✨ 새로 나왔어요</h2><ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px"><li><a href="?go=still" style="display:flex;justify-content:space-between;gap:8px;text-decoration:none;color:#1E2140"><b style="font-size:14px;flex:none;white-space:nowrap">오늘의 고요 새 단장</b><span style="font-size:12px;color:#5A5D72;text-align:right">밤하늘 화면에 싱잉볼 사진과 울림 파동, 숨마다 한 줄 안내 · 원하면 안내 음성도(싱잉볼 소리와 겹치지 않게)</span></a></li><li><a href="?go=still" style="display:flex;justify-content:space-between;gap:8px;text-decoration:none;color:#1E2140"><b style="font-size:14px;flex:none;white-space:nowrap">오늘의 고요</b><span style="font-size:12px;color:#5A5D72;text-align:right">싱잉볼을 울리고 숨 7번, 3분이면 끝나는 매일의 쉼 · 소크의 오늘 질문과 이번 주 108번 울림</span></a></li><li><a href="?lang=en" style="display:flex;justify-content:space-between;gap:8px;text-decoration:none;color:#1E2140"><b style="font-size:14px;flex:none;white-space:nowrap">외국어 화면 읽을거리·한국 용어 풀이</b><span style="font-size:12px;color:#5A5D72;text-align:right">외국어 홈·결과 아래에 그 나라 말 블로그 글이 이어지고, Saju·Ilgan·Gunghap 같은 한국 용어는 발음 그대로 쓰고 ⓘ로 풀어 줘요</span></a></li></ul></div>
 <p style="font-size:11px;color:#8A8D9E;text-align:center;margin:14px 0 0">© ㈜칼렛바이오 · MyMyMe는 재미와 자기이해를 위한 해석을 제공해요.</p>
 </section>
 <div id="modal"></div><div id="toast"></div>
@@ -8999,7 +9014,7 @@ var CHALLENGE = [[{"d":"N","kind":"series","q":[20,26,32,38,44],"o":[50,51,49,52
 if (typeof module !== 'undefined') module.exports = CHALLENGE;
 </script>
 <script>
-var MM_PACKS = {"en": "lang-en.7d8ae996.js", "es": "lang-es.16e108f2.js", "ja": "lang-ja.41a03fc1.js", "th": "lang-th.0b25e1c3.js", "vi": "lang-vi.75fa0b98.js", "zh-CN": "lang-zh-CN.dabd657f.js", "zh-TW": "lang-zh-TW.42cd45ee.js"};
+var MM_PACKS = {"en": "lang-en.2adb4889.js", "es": "lang-es.92520ad2.js", "ja": "lang-ja.9a12b8c2.js", "th": "lang-th.a0e2d7b1.js", "vi": "lang-vi.0b102a72.js", "zh-CN": "lang-zh-CN.55381809.js", "zh-TW": "lang-zh-TW.67697b65.js"};
 var MM_LANGS = ['ko'].concat(Object.keys(MM_PACKS));
 var MM_LANG = (function () {
   var q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
@@ -9133,7 +9148,7 @@ if (DEMO) { try { Storage.prototype.setItem = function () {}; Storage.prototype.
 var PUBLIC = true;
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbx2G0QG_yhq32sInKS2ScJDQsfuMxgpo4yIwiy5BEvhhK5LCy239wUOnT-Dz-FZsfGE/exec";
 var SITE_URL = "https://mymyme.app/";
-var BUILD = "1796738544";
+var BUILD = "1796776712";
 var SID = (function () { try { var v = localStorage.getItem('mymyme_sid'); if (!v) { v = Math.random().toString(36).slice(2, 12); localStorage.setItem('mymyme_sid', v); } return v; } catch (e) { return 'anon'; } })();
 function post(body) { if (!ENDPOINT || DEMO) return Promise.resolve(null); body.sid = SID; if (body.kind === 'hello' || body.kind === 'secret') body.lang = LANG; return fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
 function track(type, data) { post({ kind: 'event', type: type, data: data || {} }); if (REF_FINISH.indexOf(type) >= 0) refDone(); }
@@ -12355,6 +12370,7 @@ function render() {
     if (typeof sokSvg === 'function') setTimeout(function () { openModal('<div class="col" style="gap:8px;align-items:center;text-align:center;padding:6px 0">' + sokSvg('oops', 110) + T('<b style="font-size:18px">앗, 미안!</b><span class="small muted" style="line-height:1.6">화면을 여는 중에 문제가 생겨서 처음 화면으로 돌아왔어. 다시 한번 눌러 줄래?</span><button class="btn btn-pri" data-act="closeModal" style="align-self:stretch;margin-top:6px">알겠어</button></div>')); }, 300);
   }
   if (typeof jrSlot === 'function' && (S.view === 'home' || JR_RESULT[S.view])) html += jrSlot(S.view === 'home' ? 'home' : 'result');   // 저널: 외국어 홈 읽을거리·결과 아래 이어서 읽기
+  try { document.body.classList.toggle('st-dark', S.view === 'still'); } catch (e) {}   // 오늘의 고요: 밤하늘 배경
   document.getElementById('root').innerHTML = html;
   if (typeof jrFill === 'function') jrFill();
   svcInfoAttach();
@@ -13437,12 +13453,15 @@ function ktToggle(b) {
 /* ---------- 오늘의 고요: 싱잉볼 호흡 (12/8) ----------
    싱잉볼을 울리고 소리가 사라지는 동안 숨 한 번(들이쉬기 4초·내쉬기 6초) × 7번 → 소크의 오늘 질문 한 줄.
    - 소리는 기기에서 직접 합성(Web Audio, 음원·저작권 없음). 소리를 꺼도 진동·화면 안내로 할 수 있음
+   - 12/9 개편: 어두운 화면 + 싱잉볼 사진(샘 제공, /still-bowl.jpg) + 울림 파동. 안내 문장 8개(시작 1 + 숨마다 7)는 자막으로 늘 보이고,
+     안내 음성은 고를 때만(기본 꺼짐). 싱잉볼 울림과 겹치지 않게 '숨이 끝나고 소리가 거의 사라진 뒤 → 다음에 울리기 전'에만 말한다.
+     녹음 음성 파일이 생기면 STILL_VOICE_FILES에 넣으면 그걸 먼저 쓰고, 없으면 기기 읽어 주기(느리고 낮게)
    - 하루 첫 완료에 +1코인, 울릴 때마다 '이번 주 108번 울림'에 쌓임(월요일에 새로)
    - 질문에 쓴 답은 이 기기에만 저장. 고르면 '오늘 한마디'에 익명으로 나눔(위기 낱말이면 나누지 않고 대나무숲 위기 안내)
    - 종교 권유로 보이지 않게 '절·불교' 낱말은 쓰지 않음 */
 var STILL_KEY = 'mymyme_still', STILL_BREATHS = 7, STILL_COIN = 1, STILL_GOAL = 108, STILL_IN = 4000, STILL_OUT = 6000;
 function stillQs() { return [T('지금 내 마음은 어떤 날씨야?'), T('오늘 나에게 고마운 일 하나는?'), T('요즘 내려놓고 싶은 건 뭐야?'), T('오늘 나를 웃게 한 순간은?'), T('지금 내 몸에서 가장 지친 곳은 어디야?'), T('내일의 나에게 한마디 해 준다면?'), T('오늘 참 잘한 일 하나는?'), T('요즘 자꾸 떠오르는 사람은 누구야?'), T('지금 가장 듣고 싶은 말은?'), T('오늘 하루를 한 단어로 말하면?'), T('요즘 나를 지켜 주는 작은 습관은?'), T('지금 놓아줘도 괜찮은 걱정 하나는?'), T('어릴 적 내가 지금의 나를 본다면 뭐라고 할까?'), T('오늘 나에게 주고 싶은 작은 선물은?')]; }
-var STL = (function () { var d = {}; try { d = JSON.parse(localStorage.getItem(STILL_KEY) || '{}') || {}; } catch (e) {} d.days = d.days || {}; d.notes = d.notes || []; d.wk = d.wk || ''; d.rings = d.rings || 0; return d; })();
+var STL = (function () { var d = {}; try { d = JSON.parse(localStorage.getItem(STILL_KEY) || '{}') || {}; } catch (e) {} d.days = d.days || {}; d.notes = d.notes || []; d.wk = d.wk || ''; d.rings = d.rings || 0; d.voice = !!d.voice; return d; })();
 var STR = { phase: 'ready', n: 0, step: '', t0: 0, timer: null, note: '', shared: false, mute: false };   // 화면 상태(저장 안 함)
 function stillSave() { if (DEMO) return; try { localStorage.setItem(STILL_KEY, JSON.stringify(STL)); } catch (e) {} }
 function stillWeek() { var d = new Date(TODAY + 'T00:00:00'), k = (d.getDay() + 6) % 7; d.setDate(d.getDate() - k); return d.toISOString().slice(0, 10); }   // 이번 주 월요일
@@ -13450,40 +13469,67 @@ function stillRings() { if (STL.wk !== stillWeek()) { STL.wk = stillWeek(); STL.
 function stillToday() { return STL.days[TODAY] || 0; }
 function stillDayCount() { return Object.keys(STL.days).filter(function (k) { return STL.days[k] >= STILL_BREATHS; }).length; }
 function stillQ() { var d = new Date(TODAY + 'T00:00:00'), n = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5); var q = stillQs(); return q[n % q.length]; }
-var STILL_AC = null;
-function stillRing() {   // 싱잉볼 한 번: 낮은 울림 + 맥놀이(살짝 어긋난 두 소리) + 높은 배음, 길게 사라짐
+var STILL_VOICE_FILES = {};   // 녹음 안내 음성이 생기면 { ko: true, en: true … } → /still/<언어>/<0~7>.mp3
+function stillLines() { return [T('편하게 앉아요. 준비되면 싱잉볼을 울려 봐요.'), T('좋아요. 소리를 따라 어깨의 힘을 내려놓아요.'), T('숨이 들어오고 나가는 것만 가만히 느껴 봐요.'), T('떠오르는 생각은 그냥 지나가게 두어요.'), T('지금 여기, 이 소리만 있어요.'), T('몸 어딘가 굳은 곳이 있다면 그곳으로 숨을 보내 줘요.'), T('마지막 한 번이에요. 천천히 울려요.'), T('잘했어요. 이 고요함을 조금만 더 머금어요.')]; }
+var STILL_AC = null, STILL_BUS = null, STILL_AUD = null;
+function stillSay(i) {   // 안내 한 줄: 자막은 늘, 음성은 켰을 때만. 말하는 동안 싱잉볼 소리를 살짝 줄임
+  var line = stillLines()[i] || '', el = document.getElementById('stLine'); if (el) { el.classList.remove('st-show'); void el.offsetWidth; el.textContent = line; el.classList.add('st-show'); }
+  STR.line = i;
+  if (!STL.voice || !line) return;
+  try { if (STILL_BUS && STILL_AC) { var t = STILL_AC.currentTime; STILL_BUS.gain.cancelScheduledValues(t); STILL_BUS.gain.setTargetAtTime(0.35, t, 0.2); STILL_BUS.gain.setTargetAtTime(1, t + 4, 0.6); } } catch (e) {}
+  if (STILL_VOICE_FILES[LANG]) { try { if (STILL_AUD) STILL_AUD.pause(); STILL_AUD = new Audio('/still/' + LANG + '/' + i + '.mp3'); STILL_AUD.volume = 0.9; STILL_AUD.play().catch(function () {}); } catch (e) {} return; }
+  try {
+    if (!('speechSynthesis' in window)) return; speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(line), v = (typeof FUN !== 'undefined' && FUN.voice) ? FUN.voice() : null;
+    u.lang = (typeof FUN !== 'undefined' && FUN.vlang) ? FUN.vlang() : 'ko-KR'; u.rate = 0.8; u.pitch = 0.8; u.volume = 0.9; if (v) u.voice = v; speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function stillHush() { try { speechSynthesis.cancel(); } catch (e) {} try { if (STILL_AUD) STILL_AUD.pause(); } catch (e) {} }
+function stillRing() {   // 싱잉볼 한 번: 낮은 울림 + 맥놀이(살짝 어긋난 소리 쌍) + 비조화 배음 + 나무 채 타격음, 잔향을 더해 길게 사라짐
   try { navigator.vibrate && navigator.vibrate(18); } catch (e) {}
   if (STR.mute) return;
   try {
     var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    if (!STILL_AC) STILL_AC = new AC(); var ac = STILL_AC; if (ac.state === 'suspended') ac.resume();
-    var t = ac.currentTime, out = ac.createGain(); out.gain.value = 0.42; out.connect(ac.destination);
-    [[196, 1, 11], [197.6, 0.55, 10], [531, 0.32, 7], [1012, 0.14, 4.5], [1602, 0.06, 2.6]].forEach(function (p) {
+    if (!STILL_AC) {
+      STILL_AC = new AC(); STILL_BUS = STILL_AC.createGain(); STILL_BUS.gain.value = 1;
+      var dry = STILL_AC.createGain(), wet = STILL_AC.createGain(), cv = STILL_AC.createConvolver(), sr = STILL_AC.sampleRate, len = sr * 3.2, ir = STILL_AC.createBuffer(2, len, sr);
+      for (var ch = 0; ch < 2; ch++) { var d = ir.getChannelData(ch); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+      cv.buffer = ir; dry.gain.value = 0.8; wet.gain.value = 0.32;
+      STILL_BUS.connect(dry); STILL_BUS.connect(cv); cv.connect(wet); dry.connect(STILL_AC.destination); wet.connect(STILL_AC.destination);
+    }
+    var ac = STILL_AC; if (ac.state === 'suspended') ac.resume();
+    var t = ac.currentTime + 0.01, out = ac.createGain(); out.gain.value = 0.34; out.connect(STILL_BUS);
+    [[174.6, 1, 14], [175.4, 0.7, 13], [487.5, 0.42, 9], [489.1, 0.3, 8.5], [912, 0.18, 6], [1436, 0.09, 4], [2050, 0.04, 2.6]].forEach(function (p) {
       var o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = p[0];
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(p[1], t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + p[2]);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(p[1], t + 0.008); g.gain.exponentialRampToValueAtTime(p[1] * 0.55, t + 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + p[2]);
       o.connect(g); g.connect(out); o.start(t); o.stop(t + p[2] + 0.1);
     });
+    var nb = ac.createBuffer(1, ac.sampleRate * 0.05, ac.sampleRate), nd = nb.getChannelData(0); for (var k = 0; k < nd.length; k++) nd[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / nd.length, 4);
+    var ns = ac.createBufferSource(), bp = ac.createBiquadFilter(), ng = ac.createGain(); ns.buffer = nb; bp.type = 'bandpass'; bp.frequency.value = 2400; bp.Q.value = 1.2; ng.gain.value = 0.22;
+    ns.connect(bp); bp.connect(ng); ng.connect(out); ns.start(t);
   } catch (e) {}
 }
 function stillCard() {
   var n = stillToday(), done = n >= STILL_BREATHS, r = stillRings();
-  var dots = ''; for (var i = 0; i < STILL_BREATHS; i++) dots += '<span aria-hidden="true" style="width:12px;height:12px;border-radius:50%;' + (i < n ? 'background:#B9A6F0' : 'border:1.5px solid #CFC8E8') + '"></span>';
-  return '<button class="card col still-card" data-go="still" style="gap:6px;text-align:left;width:100%;cursor:pointer;font-family:inherit;border:1px solid #E5DEF7;background:linear-gradient(135deg,#FBFAFF,#F4F0FF)">' +
-    '<span class="row between" style="width:100%"><span class="xs" style="color:#6B5BB5;font-weight:700">' + T('🔔 오늘의 고요 · 3분') + '</span>' +
-    (done ? '<span class="xs" style="color:var(--ok);font-weight:700">' + T('오늘 완료 ✓') + '</span>' : '<span class="xs" style="color:#6B5BB5">+' + STILL_COIN + T('코인') + '</span>') + '</span>' +
-    '<b style="font-size:16px;color:var(--ink)">' + (done ? T('한 번 더 울리고 쉬어 갈까요?') : T('싱잉볼을 울리고 숨 7번')) + '</b>' +
-    '<span class="row" style="gap:5px;align-items:center">' + dots + '<span class="xs muted" style="margin-left:6px">' + T('이번 주 108번 울림') + ' ' + Math.min(r, STILL_GOAL) + ' / ' + STILL_GOAL + '</span></span></button>';
+  var dots = ''; for (var i = 0; i < STILL_BREATHS; i++) dots += '<span aria-hidden="true" style="width:9px;height:9px;border-radius:50%;' + (i < n ? 'background:#E7C77E' : 'border:1.5px solid rgba(231,199,126,.45)') + '"></span>';
+  return '<button class="still-card" data-go="still">' +
+    '<img src="/still-bowl-s.jpg" alt="" width="108" height="75" loading="lazy" style="width:96px;height:96px;object-fit:cover;border-radius:14px;flex:none">' +
+    '<span class="col" style="gap:5px;min-width:0;flex:1"><span class="row between"><span class="xs" style="color:#E7C77E;font-weight:700;letter-spacing:.02em">' + T('🔔 오늘의 고요 · 3분') + '</span>' +
+    (done ? '<span class="xs" style="color:#9FE1CB;font-weight:700">' + T('오늘 완료 ✓') + '</span>' : '<span class="xs" style="color:#CFC6F5">+' + STILL_COIN + T('코인') + '</span>') + '</span>' +
+    '<b style="font-size:16px;line-height:1.35;color:#F4F0FF">' + (done ? T('한 번 더 울리고 쉬어 갈까요?') : T('싱잉볼을 울리고 숨 7번')) + '</b>' +
+    '<span class="row" style="gap:4px;align-items:center;flex-wrap:wrap">' + dots + '<span class="xs" style="margin-left:6px;color:#A9A2D6">' + T('이번 주 108번 울림') + ' ' + Math.min(r, STILL_GOAL) + ' / ' + STILL_GOAL + '</span></span></span></button>';
 }
 function stillStop() { if (STR.timer) { clearTimeout(STR.timer); STR.timer = null; } }
-function stillGone() { if (S.view === 'still') return false; stillStop(); STR.phase = 'ready'; STR.step = ''; STR.n = 0; return true; }   // 숨 쉬는 중에 다른 화면으로 가면 멈춤
-function stillBreath() {   // 한 번 울릴 때 들이쉬기 → 내쉬기, 끝나면 숨 하나
-  stillStop(); STR.step = 'in'; stillPaint();
+function stillGone() { if (S.view === 'still') return false; stillStop(); stillHush(); STR.phase = 'ready'; STR.step = ''; STR.n = 0; STR.intro = false; STR.line = 0; return true; }   // 숨 쉬는 중에 다른 화면으로 가면 멈춤
+function stillBreath() {   // 한 번 울릴 때 들이쉬기 4초 → 내쉬기 6초. 안내 음성은 내쉬기가 끝나 소리가 거의 사라진 뒤에만
+  stillStop(); STR.step = 'in'; stillPaint(true);
   STR.timer = setTimeout(function () {
     if (stillGone()) return; STR.step = 'out'; stillPaint();
     STR.timer = setTimeout(function () {
       if (stillGone()) return;
       STR.step = ''; STR.n++; STL.days[TODAY] = Math.max(stillToday(), STR.n); stillSave();
-      if (STR.n >= STILL_BREATHS) { stillFinish(); return; }
+      stillSay(STR.n);   // 숨 1~6 뒤엔 다음 숨 안내, 7번째 뒤엔 마무리 한 줄
+      if (STR.n >= STILL_BREATHS) { STR.phase = 'end'; stillPaint(); STR.timer = setTimeout(function () { if (!stillGone()) stillFinish(); }, STL.voice ? 5200 : 2600); return; }
       stillPaint();
     }, STILL_OUT);
   }, STILL_IN);
@@ -13492,7 +13538,8 @@ function stillStrike() {
   if (STR.phase !== 'breath' && STR.phase !== 'ready') return;
   if (STR.step) { var hint = document.getElementById('stHint'); if (hint) hint.textContent = T('천천히, 소리가 사라질 때까지 숨을 쉬어요'); return; }
   if (STR.phase === 'ready') { STR.phase = 'breath'; STR.n = 0; track('still_start', { mode: stillToday() >= STILL_BREATHS ? 'again' : 'first' }); }
-  stillRing(); stillRings(); STL.rings++; stillSave();
+  stillHush(); stillRing(); stillRings(); STL.rings++; stillSave();
+  var ln = document.getElementById('stLine'); if (ln) ln.classList.remove('st-show');   // 울리는 동안엔 글도 쉬게(소리와 안 겹치게)
   if (STL.rings === STILL_GOAL) { track('still_108'); toast(T('이번 주 108번 울림을 채웠어요 🔔')); }
   stillBreath();
 }
@@ -13503,47 +13550,57 @@ function stillFinish() {
   track('still_done', { mode: first ? 'first' : 'again' });
   render(); if (first) toast(T('오늘의 고요 완료 · +') + STILL_COIN + T('코인'));
 }
-function stillPaint() {   // 숨 쉬는 동안엔 화면 전체를 다시 그리지 않고 글자·원만 바꾼다(읽어주기·포커스 유지)
-  var c = document.getElementById('stCircle'), s = document.getElementById('stSay'), k = document.getElementById('stCount'), h = document.getElementById('stHint');
-  if (!c) return;
-  c.className = 'st-circle' + (STR.step ? ' st-' + STR.step : '');
-  if (s) s.textContent = STR.step === 'in' ? T('들이쉬고…') : STR.step === 'out' ? T('천천히 내쉬어요…') : STR.phase === 'ready' ? T('싱잉볼을 눌러 울려 보세요') : T('준비되면 다시 울려요');
-  if (k) k.textContent = (STR.phase === 'ready' ? 0 : STR.n) + ' / ' + STILL_BREATHS;
+function stillSayText() { return STR.step === 'in' ? T('들이쉬고…') : STR.step === 'out' ? T('천천히 내쉬어요…') : STR.phase === 'end' ? T('오늘의 고요 완료') : STR.phase === 'ready' ? T('싱잉볼을 눌러 울려 보세요') : T('준비되면 다시 울려요'); }
+function stillDots() { var h = ''; for (var i = 0; i < STILL_BREATHS; i++) h += '<span class="st-dot' + (i < STR.n ? ' on' : '') + '"></span>'; return h; }
+function stillPaint(strike) {   // 숨 쉬는 동안엔 화면 전체를 다시 그리지 않고 글자·사진·파동만 바꾼다(읽어주기·포커스 유지)
+  var ph = document.getElementById('stPhoto'), s = document.getElementById('stSay'), k = document.getElementById('stDots'), h = document.getElementById('stHint');
+  if (!ph) return;
+  ph.className = 'st-photo' + (STR.step ? ' st-' + STR.step : '');
+  if (strike) { var rp = document.getElementById('stRip'); if (rp) { rp.classList.remove('go'); void rp.offsetWidth; rp.classList.add('go'); } }
+  if (s) s.textContent = stillSayText();
+  if (k) k.innerHTML = stillDots();
   if (h && !STR.step) h.textContent = '';
 }
 V.still = function () {
-  var bowl = '<svg width="150" height="96" viewBox="0 0 150 96" aria-hidden="true"><ellipse cx="75" cy="88" rx="58" ry="6" fill="#E8E2F7"/><path d="M14 22h122c0 36-26 62-61 62S14 58 14 22z" fill="#D9B45A"/><path d="M14 22h122c0 6-27 10-61 10S14 28 14 22z" fill="#B48C33"/><path d="M28 40c8 20 26 32 47 32" fill="none" stroke="#F3DE9C" stroke-width="4" stroke-linecap="round" opacity=".7"/><rect x="104" y="4" width="8" height="40" rx="4" transform="rotate(35 108 24)" fill="#8A6A4A"/></svg>';
-  var head = '<div class="row between"><button class="iconbtn" data-act="stillBack" aria-label="' + T('뒤로') + '">' + ICON.back + '</button><b>' + T('오늘의 고요') + '</b>' +
-    '<button class="btn btn-ghost" data-act="stillMute" aria-pressed="' + STR.mute + '" style="min-height:40px;width:auto;padding:0 10px;font-size:13px">' + (STR.mute ? T('🔕 소리 꺼짐') : T('🔔 소리 켜짐')) + '</button></div>';
+  var head = '<div class="row between st-head"><button class="st-ic" data-act="stillBack" aria-label="' + T('뒤로') + '">' + ICON.back + '</button>' +
+    '<span class="row" style="gap:6px"><button class="st-tg" data-act="stillVoice" aria-pressed="' + STL.voice + '">' + (STL.voice ? T('🗣 안내 음성 켬') : T('🗣 안내 음성 끔')) + '</button>' +
+    '<button class="st-tg" data-act="stillMute" aria-pressed="' + !STR.mute + '">' + (STR.mute ? T('🔕 소리 꺼짐') : T('🔔 소리 켜짐')) + '</button></span></div>';
   if (STR.phase === 'q') {
     var r = stillRings(), notes = STL.notes.slice(-3).reverse();
-    return '<div class="screen">' + head +
-      '<div class="card col" style="gap:12px;background:#FBFAFF;border:1px solid #E5DEF7"><span class="xs" style="color:#6B5BB5;font-weight:700">' + T('소크의 오늘 질문') + '</span>' +
-      '<b class="serif" style="font-size:21px;line-height:1.45">“' + esc(stillQ()) + '”</b>' +
-      (STR.saved ? '<p style="margin:0;white-space:pre-wrap;line-height:1.7">' + esc(STR.note) + '</p><span class="xs muted">' + T('이 기기에만 저장했어요') + (STR.shared ? ' · ' + T('오늘의 한마디에 익명으로 나눴어요') : '') + '</span>' +
-        (STR.shared ? '' : '<button class="btn btn-sec" data-act="stillShare">' + T('오늘의 한마디에 익명으로 나누기') + '</button>')
-      : '<label class="sr" for="stNote" style="position:absolute;left:-9999px">' + T('한 줄로 적어 보기') + '</label><textarea id="stNote" class="inp" rows="3" maxlength="200" placeholder="' + T('한 줄로 적어 보기 (이 기기에만 저장)') + '" style="min-height:84px;resize:none;font:inherit;line-height:1.6">' + esc(STR.note) + '</textarea>' +
-        '<button class="btn btn-pri" data-act="stillSave">' + T('저장하기') + '</button><button class="btn btn-ghost" data-act="stillSkip">' + T('오늘은 그냥 둘래요') + '</button>') + '</div>' +
-      '<div class="card col" style="gap:6px"><b>' + T('오늘의 고요 완료') + ' · ' + T('고요한 날') + ' ' + stillDayCount() + '</b><span class="small muted">' + T('이번 주 108번 울림') + ' ' + Math.min(r, STILL_GOAL) + ' / ' + STILL_GOAL + '</span>' +
-      '<div style="height:8px;border-radius:4px;background:#EEEAF8;overflow:hidden"><div style="height:100%;width:' + Math.min(100, Math.round(r / STILL_GOAL * 100)) + '%;background:#9C86E6"></div></div>' +
-      (r >= STILL_GOAL ? '<button class="btn btn-sec" data-go="stayIntro">' + T('108번을 채웠어요 · 나에게 맞는 템플스테이 찾기') + '</button>' : '') + '</div>' +
-      (notes.length ? '<div class="card col" style="gap:8px"><b class="small">' + T('지난 기록') + '</b>' + notes.map(function (x) { return '<div class="col" style="gap:2px;border-top:1px solid var(--line);padding-top:8px"><span class="xs muted">' + esc(x.d) + ' · ' + esc(x.q) + '</span><span class="small" style="white-space:pre-wrap">' + esc(x.t) + '</span></div>'; }).join('') + '</div>' : '') +
-      '<button class="btn btn-ghost" data-act="stillAgain">' + T('한 번 더 울리기') + '</button><button class="btn btn-sec" data-act="stillBack">' + T('홈으로') + '</button></div>';
+    return '<div class="screen st-scene">' + head +
+      '<div class="st-card col" style="gap:12px"><span class="xs" style="color:#E7C77E;font-weight:700">' + T('소크의 오늘 질문') + '</span>' +
+      '<b class="serif" style="font-size:22px;line-height:1.45;color:#F4F0FF">“' + esc(stillQ()) + '”</b>' +
+      (STR.saved ? '<p style="margin:0;white-space:pre-wrap;line-height:1.7;color:#EDE9FF">' + esc(STR.note) + '</p><span class="xs" style="color:#A9A2D6">' + T('이 기기에만 저장했어요') + (STR.shared ? ' · ' + T('오늘의 한마디에 익명으로 나눴어요') : '') + '</span>' +
+        (STR.shared ? '' : '<button class="st-btn" data-act="stillShare">' + T('오늘의 한마디에 익명으로 나누기') + '</button>')
+      : '<label for="stNote" style="position:absolute;left:-9999px">' + T('한 줄로 적어 보기') + '</label><textarea id="stNote" class="st-inp" rows="3" maxlength="200" placeholder="' + T('한 줄로 적어 보기 (이 기기에만 저장)') + '">' + esc(STR.note) + '</textarea>' +
+        '<button class="st-btn st-pri" data-act="stillSave">' + T('저장하기') + '</button><button class="st-btn st-ghost" data-act="stillSkip">' + T('오늘은 그냥 둘래요') + '</button>') + '</div>' +
+      '<div class="st-card col" style="gap:8px"><b style="color:#F4F0FF">' + T('오늘의 고요 완료') + ' · ' + T('고요한 날') + ' ' + stillDayCount() + '</b><span class="small" style="color:#A9A2D6">' + T('이번 주 108번 울림') + ' ' + Math.min(r, STILL_GOAL) + ' / ' + STILL_GOAL + '</span>' +
+      '<div style="height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden"><div style="height:100%;width:' + Math.min(100, Math.round(r / STILL_GOAL * 100)) + '%;background:#E7C77E"></div></div>' +
+      (r >= STILL_GOAL ? '<button class="st-btn" data-go="stayIntro">' + T('108번을 채웠어요 · 나에게 맞는 템플스테이 찾기') + '</button>' : '') + '</div>' +
+      (notes.length ? '<div class="st-card col" style="gap:8px"><b class="small" style="color:#F4F0FF">' + T('지난 기록') + '</b>' + notes.map(function (x) { return '<div class="col" style="gap:2px;border-top:1px solid rgba(255,255,255,.08);padding-top:8px"><span class="xs" style="color:#A9A2D6">' + esc(x.d) + ' · ' + esc(x.q) + '</span><span class="small" style="white-space:pre-wrap;color:#EDE9FF">' + esc(x.t) + '</span></div>'; }).join('') + '</div>' : '') +
+      '<button class="st-btn st-ghost" data-act="stillAgain">' + T('한 번 더 울리기') + '</button><button class="st-btn" data-act="stillBack">' + T('홈으로') + '</button></div>';
   }
-  return '<div class="screen">' + head +
-    '<p class="small muted" style="text-align:center;margin:0">' + T('싱잉볼을 울리고, 소리가 사라지는 동안 숨을 한 번 쉬어요. 7번이면 오늘의 고요가 끝나요.') + '</p>' +
-    '<div class="col" style="align-items:center;gap:14px;padding:8px 0 4px">' +
-    '<div id="stCircle" class="st-circle' + (STR.step ? ' st-' + STR.step : '') + '"><button class="st-bowl" data-act="stillStrike" aria-label="' + T('싱잉볼 울리기') + '">' + bowl + '</button></div>' +
-    '<b id="stSay" aria-live="polite" style="font-size:19px;min-height:28px">' + (STR.step === 'in' ? T('들이쉬고…') : STR.step === 'out' ? T('천천히 내쉬어요…') : STR.phase === 'ready' ? T('싱잉볼을 눌러 울려 보세요') : T('준비되면 다시 울려요')) + '</b>' +
-    '<span id="stCount" class="small muted">' + (STR.phase === 'ready' ? 0 : STR.n) + ' / ' + STILL_BREATHS + '</span><span id="stHint" class="xs muted" aria-live="polite" style="min-height:16px"></span></div>' +
-    '<div class="card col" style="gap:4px;background:#FBFAFF;border:1px solid #E5DEF7"><span class="xs muted">' + T('이번 주 108번 울림') + ' ' + Math.min(stillRings(), STILL_GOAL) + ' / ' + STILL_GOAL + '</span><span class="xs muted">' + T('이어폰을 끼면 더 깊게 들려요 · 소리를 꺼도 진동과 화면으로 할 수 있어요') + '</span></div></div>';
+  if (STR.phase === 'ready' && !STR.intro) { STR.intro = true; setTimeout(function () { if (S.view === 'still' && STR.phase === 'ready') stillSay(0); }, 450); }
+  var line = stillLines()[STR.line || 0] || '';
+  return '<div class="screen st-scene">' + head +
+    '<div id="stPhoto" class="st-photo' + (STR.step ? ' st-' + STR.step : '') + '">' +
+    '<img src="/still-bowl.jpg" alt="" width="600" height="655" decoding="async">' +
+    '<span id="stRip" class="st-rip" aria-hidden="true"><i></i><i></i><i></i></span>' +
+    '<button class="st-hit" data-act="stillStrike" aria-label="' + T('싱잉볼 울리기') + '"></button>' +
+    '<span class="st-over"><b id="stSay" aria-live="polite">' + stillSayText() + '</b><span id="stDots" class="st-dots" aria-label="' + (STR.phase === 'ready' ? 0 : STR.n) + ' / ' + STILL_BREATHS + '">' + stillDots() + '</span></span></div>' +
+    '<p id="stLine" class="st-line st-show">' + esc(line) + '</p>' +
+    '<span id="stHint" class="xs" aria-live="polite" style="min-height:16px;text-align:center;color:#A9A2D6"></span>' +
+    '<p class="xs" style="margin:0;text-align:center;color:#8C86B8;line-height:1.6">' + T('싱잉볼을 울리고, 소리가 사라지는 동안 숨을 한 번 쉬어요. 7번이면 오늘의 고요가 끝나요.') + '<br>' + T('이번 주 108번 울림') + ' ' + Math.min(stillRings(), STILL_GOAL) + ' / ' + STILL_GOAL + '</p></div>';
 };
+function stillReset() { stillStop(); stillHush(); STR.phase = 'ready'; STR.step = ''; STR.n = 0; STR.saved = false; STR.shared = false; STR.note = ''; STR.intro = false; STR.line = 0; }
 function stillAct(a) {
   switch (a) {
     case 'stillStrike': stillStrike(); return true;
-    case 'stillMute': STR.mute = !STR.mute; var b = document.querySelector('[data-act="stillMute"]'); if (b) { b.setAttribute('aria-pressed', STR.mute); b.textContent = STR.mute ? T('🔕 소리 꺼짐') : T('🔔 소리 켜짐'); } return true;
-    case 'stillBack': stillStop(); STR.phase = 'ready'; STR.step = ''; STR.n = 0; STR.saved = false; STR.shared = false; STR.note = ''; go('home'); return true;
-    case 'stillAgain': stillStop(); STR.phase = 'ready'; STR.step = ''; STR.n = 0; STR.saved = false; STR.shared = false; STR.note = ''; render(); return true;
+    case 'stillMute': STR.mute = !STR.mute; var b = document.querySelector('[data-act="stillMute"]'); if (b) { b.setAttribute('aria-pressed', String(!STR.mute)); b.textContent = STR.mute ? T('🔕 소리 꺼짐') : T('🔔 소리 켜짐'); } return true;
+    case 'stillVoice': STL.voice = !STL.voice; stillSave(); var v = document.querySelector('[data-act="stillVoice"]'); if (v) { v.setAttribute('aria-pressed', String(STL.voice)); v.textContent = STL.voice ? T('🗣 안내 음성 켬') : T('🗣 안내 음성 끔'); }
+      track('still_voice', { mode: STL.voice ? 'on' : 'off' }); if (STL.voice && !STR.step && STR.phase !== 'q') stillSay(STR.line || 0); else if (!STL.voice) stillHush(); return true;
+    case 'stillBack': stillReset(); go('home'); return true;
+    case 'stillAgain': stillReset(); render(); return true;
     case 'stillSave': case 'stillSkip':
       var el = document.getElementById('stNote'), t = el ? el.value.trim() : '';
       if (a === 'stillSave' && !t) { toast(T('한 줄을 적어 주세요')); return true; }
