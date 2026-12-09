@@ -9233,10 +9233,12 @@ if (DEMO) { try { Storage.prototype.setItem = function () {}; Storage.prototype.
 var PUBLIC = true;
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbx2G0QG_yhq32sInKS2ScJDQsfuMxgpo4yIwiy5BEvhhK5LCy239wUOnT-Dz-FZsfGE/exec";
 var SITE_URL = "https://mymyme.app/";
-var BUILD = "1796781744";
+var BUILD = "1796782379";
 var SID = (function () { try { var v = localStorage.getItem('mymyme_sid'); if (!v) { v = Math.random().toString(36).slice(2, 12); localStorage.setItem('mymyme_sid', v); } return v; } catch (e) { return 'anon'; } })();
 function post(body) { if (!ENDPOINT || DEMO) return Promise.resolve(null); body.sid = SID; if (body.kind === 'hello' || body.kind === 'secret') body.lang = LANG; return fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
-function track(type, data) { post({ kind: 'event', type: type, data: data || {} }); if (REF_FINISH.indexOf(type) >= 0) refDone(); }
+function track(type, data) { post({ kind: 'event', type: type, data: data || {} }); if (REF_FINISH.indexOf(type) >= 0) { refDone(); geoDone(type); } }
+/* 나라별 통계(12/9): 테스트를 마칠 때 '나라|서비스'로 한 번 더 센다(집계용 숫자만, 나라 코드는 하루 한 번 받은 값) */
+function geoDone(type) { if (!PUBLIC || DEMO) return; try { var g = JSON.parse(localStorage.getItem('mymyme_geo') || 'null'); if (g && g.cc) post({ kind: 'event', type: 'geo_done', data: { mode: g.cc + '|' + type } }); } catch (e) {} }
 var REF_FINISH = ['finish', 'brain_finish', 'challenge_finish', 'money_finish', 'aiq_finish', 'gen_finish', 'temple_finish', 'palm_finish', 'adhd_finish', 'career_finish', 'burnout_finish', 'korname_finish', 'gc_result', 'dream_finish', 'pet_finish', 'love_finish', 'name_finish', 'stay_finish', 'nyf_view', 'face_finish'];
 var FOREST = { phase: 'write', text: '', note: '' }, FEED = { items: null, loading: false, mine: {}, tab: 'all', open: {}, busy: '' };
 /* 성향 숲: 성격 코드를 4개 큰 무리로 묶는다. 글쓴이가 고를 때만 무리가 붙고, 유형 이름·일간·생일은 보이지 않는다 */
@@ -13109,6 +13111,7 @@ try {
       var cc = j && /^[A-Z]{2}$/.test(j.cc || '') ? j.cc : 'XX';
       if (!G0) track('geo_new', { mode: cc, lang: LANG });
       track('geo', { mode: cc, lang: LANG });
+      track('geo_lang', { mode: cc + '|' + LANG });   // 나라 × 화면 언어(하루 한 번)
       try { localStorage.setItem(GK, JSON.stringify({ d: TODAY, cc: cc })); } catch (e) {}
     }).catch(function () {});
   }
