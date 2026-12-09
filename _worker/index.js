@@ -146,6 +146,21 @@ async function fxApi(env) {
   if (!c) return json({ ok: false, reason: 'fx' }, 503);
   return new Response(JSON.stringify({ ok: true, base: 'KRW', date: c.date, rates: c.rates, src: 'https://www.exchangerate-api.com' }), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=1800' } });
 }
+/* 오늘의 고요 '지금 함께 고요 중 N명' — 집계 숫자만. 익명번호는 해시로만 2분간 두고 지운다 (D1) */
+async function stillPresence(req, env) {
+  if (!env.DB) return json({ ok: false, reason: 'no-db' }, 503);
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS still_ping (h TEXT PRIMARY KEY, at INTEGER)').run();
+  const now = Date.now();
+  if (req.method === 'POST') {
+    const b = await req.json().catch(() => ({})), sid = String(b.sid || '').slice(0, 40);
+    if (!/^[a-z0-9]{4,40}$/i.test(sid)) return json({ ok: false, reason: 'sid' }, 400);
+    const h = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('mm-still:' + sid)))).slice(0, 8).map((x) => x.toString(16).padStart(2, '0')).join('');
+    await env.DB.prepare('INSERT INTO still_ping (h, at) VALUES (?1, ?2) ON CONFLICT(h) DO UPDATE SET at = ?2').bind(h, now).run();
+    if (Math.random() < 0.1) await env.DB.prepare('DELETE FROM still_ping WHERE at < ?1').bind(now - 120000).run();
+  }
+  const r = await env.DB.prepare('SELECT COUNT(*) AS n FROM still_ping WHERE at > ?1').bind(now - 90000).first();
+  return json({ ok: true, n: (r && r.n) || 0 });
+}
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -161,6 +176,9 @@ export default {
     if (url.pathname.startsWith('/api/temple/')) {
       if (!env.PUSH) return json({ ok: false, reason: 'no-kv' }, 503);
       try { return await templeApi(req, env, url.pathname, isAdmin); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
+    }
+    if (url.pathname === '/api/still/presence' && (req.method === 'GET' || req.method === 'POST')) {   // 오늘의 고요 함께하는 사람 수(집계만)
+      try { return await stillPresence(req, env); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
     }
     if (url.pathname.startsWith('/api/auth/') || url.pathname.startsWith('/api/wallet/') || url.pathname.startsWith('/auth/')) {   // 간단 로그인·서버 지갑 (D1). 설정 전엔 config만 on:false로 응답
       try { return await authApi(req, env, url); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
