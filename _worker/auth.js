@@ -299,8 +299,10 @@ export async function authApi(req, env, url) {
   if (p === '/api/wallet/migrate' && post) {   // 처음 로그인 때 한 번만: 이 기기의 무료 코인·열람권을 계정에 담는다(유상 코인은 서버 결제로만 생김)
     const w = await env.DB.prepare('SELECT migrated, own FROM wallet WHERE user_id = ?').bind(uid).first();
     if (!w || w.migrated) return J({ ok: false, reason: 'done' }, 409);
-    const free = Math.max(0, Math.min(MIGRATE_MAX, Math.floor(+body.free || 0)));
-    const own = [...new Set([...JSON.parse(w.own || '[]'), ...(Array.isArray(body.own) ? body.own : []).filter((k) => ITEMS.includes(k))])];
+    // 12/9 보안 점검: 기기에서 올리는 값은 위조할 수 있다. 유료 판매를 켜면(PAID_ON) 열람권은 받지 않고 무료 코인도 적게만 옮긴다
+    const paidOn = String(env.PAID_ON || '') === '1';
+    const free = Math.max(0, Math.min(paidOn ? 30 : MIGRATE_MAX, Math.floor(+body.free || 0)));
+    const own = [...new Set([...JSON.parse(w.own || '[]'), ...(paidOn ? [] : (Array.isArray(body.own) ? body.own : []).filter((k) => ITEMS.includes(k)))])];
     await env.DB.batch([
       env.DB.prepare('UPDATE wallet SET free = free + ?, own = ?, migrated = 1, updated = ? WHERE user_id = ?').bind(free, JSON.stringify(own), now(), uid),
       env.DB.prepare('INSERT INTO ledger (user_id, at, op, pool, amt, item) VALUES (?, ?, ?, ?, ?, ?)').bind(uid, now(), 'migrate', 'free', free, 'device')

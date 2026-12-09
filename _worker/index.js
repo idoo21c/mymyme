@@ -65,9 +65,15 @@ async function sendOne(v, sub, payload) {
 }
 async function subKey(endpoint) { return 'sub:' + b64u(await crypto.subtle.digest('SHA-256', enc.encode(endpoint))).slice(0, 32); }
 function okEndpoint(e) { try { const u = new URL(e); return u.protocol === 'https:' && PUSH_HOSTS.some(rx => rx.test(u.hostname)); } catch (err) { return false; } }
-async function isAdmin(key) {
+/* 관리자 비밀번호 확인 (12/9 보안 점검): 같은 IP에서 10분에 10번 넘게 틀리면 잠시 막는다(무차별 대입 방지). 비밀번호 자체는 저장·기록하지 않음 */
+async function isAdmin(key, env, req) {
   if (!key || typeof key !== 'string' || key.length > 200) return false;
-  try { const r = await fetch(ENDPOINT + '?action=pushauth&key=' + encodeURIComponent(key)); const j = await r.json(); return !!(j && j.ok); } catch (err) { return false; }
+  const ip = req && req.headers ? (req.headers.get('cf-connecting-ip') || '') : '', slot = Math.floor(Date.now() / 600000), fk = 'adm-fail:' + ip + ':' + slot;
+  if (env && env.PUSH && ip) { const n = +(await env.PUSH.get(fk)) || 0; if (n >= 10) return false; }
+  let ok = false;
+  try { const r = await fetch(ENDPOINT + '?action=pushauth&key=' + encodeURIComponent(key)); const j = await r.json(); ok = !!(j && j.ok); } catch (err) { ok = false; }
+  if (!ok && env && env.PUSH && ip) { const n = +(await env.PUSH.get(fk)) || 0; await env.PUSH.put(fk, String(n + 1), { expirationTtl: 1200 }); }
+  return ok;
 }
 
 /* 특정 이용자(익명번호)에게만 알림: 귀인 찾기 연결 요청·성사 */
@@ -96,11 +102,11 @@ async function api(req, env, path) {
     const tgt = ['members', 'mkt', 'hanseal'].includes(b.target) ? b.target : '';   // 받는 사람: 전체 / 로그인 회원 / 소식 동의 회원 / 한씰 알림 신청 회원
     const mset = tgt && tgt !== 'members' ? await memberSet(env, { mkt: tgt === 'mkt', topic: tgt === 'hanseal' ? 'hanseal' : '' }) : null;
     const pick = (x) => !tgt || (x.metadata && x.metadata.m && (!mset || mset.has(x.metadata.m)));
-    if (!(await isAdmin(b.key))) return json({ ok: false, reason: 'auth' }, 403);
+    if (!(await isAdmin(b.key, env, req))) return json({ ok: false, reason: 'auth' }, 403);
     if (path === '/api/push/count') { let n = 0, cursor; do { const l = await env.PUSH.list({ prefix: 'sub:', cursor }); n += l.keys.filter(pick).length; cursor = l.list_complete ? null : l.cursor; } while (cursor); return json({ ok: true, count: n }); }
     const title = String(b.title || '').slice(0, 60), text = String(b.body || '').slice(0, 180);
     if (!title) return json({ ok: false, reason: 'title' }, 400);
-    const url = /^\/[^\s]*$/.test(String(b.url || '')) ? String(b.url) : '/';
+    const url = /^\/(?![\/\\])[^\s]*$/.test(String(b.url || '')) ? String(b.url) : '/';   // //다른사이트 형태 막기
     const only = b.sid ? String(b.sid) : '';
     const v = await vapid(env), payload = { title, body: text, url, tag: String(b.tag || 'notice').slice(0, 30) };
     const l = await env.PUSH.list({ prefix: 'sub:', cursor: b.cursor || undefined, limit: only ? 1000 : BATCH });
@@ -168,18 +174,18 @@ export default {
     if (url.pathname.startsWith('/api/match/')) {
       if (!env.PUSH) return json({ ok: false, reason: 'no-kv' }, 503);
       env.NOTIFY = (sid, payload) => notifySid(env, sid, payload);
-      try { return await matchApi(req, env, url.pathname, isAdmin); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
+      try { return await matchApi(req, env, url.pathname, (k) => isAdmin(k, env, req)); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
     }
     if (url.pathname === '/api/shop' || url.pathname === '/api/shop/admin') {
       if (!env.PUSH) return json({ ok: false, reason: 'no-kv' }, 503);
-      try { return await shopApi(req, env, url.pathname, isAdmin); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
+      try { return await shopApi(req, env, url.pathname, (k) => isAdmin(k, env, req)); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
     }
     if (url.pathname.startsWith('/api/temple/')) {
       if (!env.PUSH) return json({ ok: false, reason: 'no-kv' }, 503);
-      try { return await templeApi(req, env, url.pathname, isAdmin); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
+      try { return await templeApi(req, env, url.pathname, (k) => isAdmin(k, env, req)); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
     }
     if (url.pathname.startsWith('/api/lounge/')) {   // 함께하기 라운지(사우나·고요 동접, 짧은 대화, 인연·팀)
-      try { return await loungeApi(req, env, url.pathname, isAdmin); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
+      try { return await loungeApi(req, env, url.pathname, (k) => isAdmin(k, env, req)); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
     }
     if (url.pathname === '/api/still/presence' && (req.method === 'GET' || req.method === 'POST')) {   // 오늘의 고요 함께하는 사람 수(집계만)
       try { return await stillPresence(req, env); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
@@ -188,13 +194,13 @@ export default {
       try { return await authApi(req, env, url); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
     }
     if (url.pathname.startsWith('/api/members/')) {   // 회원 관리·회원 대상 메일(관리자 전용)
-      try { return await membersApi(req, env, url.pathname, isAdmin); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
+      try { return await membersApi(req, env, url.pathname, (k) => isAdmin(k, env, req)); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
     }
     if (url.pathname === '/api/me/results') {   // 로그인 이용자 결과 보관(마이페이지)
       try { return await resultsApi(req, env); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
     }
     if (url.pathname === '/api/report' || url.pathname.startsWith('/api/report/')) {   // 불편·오류 신고(D1). 관리자 기능은 isAdmin 확인 뒤
-      try { return await reportsApi(req, env, url.pathname, isAdmin); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
+      try { return await reportsApi(req, env, url.pathname, (k) => isAdmin(k, env, req)); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
     }
     if (url.pathname === '/api/geo' && req.method === 'GET') {   // 나라별 유입 통계용: 나라 코드(2글자)만 돌려준다
       const cc = (req.cf && req.cf.country) || ''; return json({ ok: true, cc: /^[A-Z]{2}$/.test(cc) ? cc : 'XX' });
