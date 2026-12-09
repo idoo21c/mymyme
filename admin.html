@@ -96,6 +96,17 @@ table.heat{border-collapse:separate;border-spacing:2px;font-size:10.5px}table.he
 <script src="./daily-reflections.js"></script>
 <script>
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbx2G0QG_yhq32sInKS2ScJDQsfuMxgpo4yIwiy5BEvhhK5LCy239wUOnT-Dz-FZsfGE/exec";
+/* 12/9 보안 점검: 관리자 기능은 비밀번호를 주소(?key=)가 아니라 본문(POST)으로 보낸다. Apps Script를 새 코드(CODE_VER)로 바꾸기 전에는 예전 방식으로 */
+var AGET_POST = null;
+function agetMode() { if (AGET_POST !== null) return Promise.resolve(AGET_POST); return fetch(ENDPOINT + '?action=ver').then(function (r) { return r.json(); }).then(function (j) { AGET_POST = !!(j && j.v); return AGET_POST; }, function () { AGET_POST = false; return false; }); }
+function aget(action, extra) {
+  return agetMode().then(function (post) {
+    var q = Object.assign({ action: action }, extra || {});
+    if (post) return fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(Object.assign({ kind: 'admin_get', key: KEY }, q)) }).then(function (r) { return r.json(); });
+    var qs = Object.keys(q).map(function (k) { return k + '=' + encodeURIComponent(q[k]); }).join('&');
+    return fetch(ENDPOINT + '?' + qs + '&key=' + encodeURIComponent(KEY)).then(function (r) { return r.json(); });
+  });
+}
 var KEY = ''; try { KEY = sessionStorage.getItem('mm_admin') || ''; } catch (e) {}
 var app = document.getElementById('app'), DATA = null, FILTER = 'all', CONS = [], CFILTER = 'open';
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -117,10 +128,10 @@ function login(msg) {
 }
 function load() {
   app.innerHTML = '<h1>MyMyMe 관리자</h1><p class="muted">불러오는 중…</p>';
-  fetch(ENDPOINT + '?action=stats&key=' + encodeURIComponent(KEY)).then(function (r) { return r.json(); }).then(function (j) {
+  aget('stats').then(function (j) {
     if (!j.ok) { try { sessionStorage.removeItem('mm_admin'); } catch (e) {} login(j.reason === 'auth' ? '비밀번호가 맞지 않거나, 스크립트의 ADMIN_KEY가 아직 기본값이에요.' : '데이터를 불러오지 못했어요.'); return; }
     DATA = j;
-    return fetch(ENDPOINT + '?action=consults&key=' + encodeURIComponent(KEY)).then(function (r) { return r.json(); }).then(function (c) { CONS = (c && c.items) || []; render(); sinceShow(false); });
+    return aget('consults').then(function (c) { CONS = (c && c.items) || []; render(); sinceShow(false); });
   }).catch(function () { login('서버에 연결하지 못했어요. 웹 앱 URL과 배포 설정(액세스: 모든 사용자)을 확인해 주세요.'); });
 }
 function kpi(l, v, s, pred) { var pr = pred || (typeof kpiPred === 'function' && aud() ? kpiPred(l) : null), id = pr ? dr(String(l).replace(/<[^>]+>/g, ''), pr) : null;
@@ -1779,12 +1790,12 @@ document.addEventListener('click', function (e) {
     b.disabled = true; b.textContent = '등록 중…'; apost({ kind: 'admin_reply', id: b.dataset.reply, text: t }).then(load, load);
   }
   else if (b.dataset.cdone || b.dataset.creopen) { b.disabled = true; apost({ kind: 'admin_status', id: b.dataset.cdone || b.dataset.creopen, status: b.dataset.cdone ? '답변 완료' : '대기' }).then(load, load); }
-  else if (b.dataset.emod) { b.disabled = true; fetch(ENDPOINT + '?action=' + b.dataset.emod + '&id=' + encodeURIComponent(b.dataset.id) + '&key=' + encodeURIComponent(KEY)).then(function () { load(); }); }
+  else if (b.dataset.emod) { b.disabled = true; aget(b.dataset.emod, { id: b.dataset.id }).then(function () { load(); }); }
   else if (b.dataset.hdel) { if (confirm('이 한마디를 삭제할까요? 한마디를 지우면 달린 답도 함께 지워져요.')) { b.disabled = true; apost({ kind: 'admin_edit', op: 'hello_delete', id: b.dataset.hdel }).then(load, load); } }
   else if (b.dataset.edel) { if (confirm('이 답을 삭제할까요? 되돌릴 수 없어요.')) { b.disabled = true; apost({ kind: 'admin_edit', op: 'echo_delete', id: b.dataset.edel }).then(load, load); } }
   else if (b.dataset.mod) {
     b.disabled = true;
-    fetch(ENDPOINT + '?action=' + b.dataset.mod + '&id=' + encodeURIComponent(b.dataset.id) + '&key=' + encodeURIComponent(KEY)).then(function () { load(); });
+    aget(b.dataset.mod, { id: b.dataset.id }).then(function () { load(); });
   }
 });
 if (!ENDPOINT) setup(); else if (!KEY) login(); else load();

@@ -71,7 +71,11 @@ async function isAdmin(key, env, req) {
   const ip = req && req.headers ? (req.headers.get('cf-connecting-ip') || '') : '', slot = Math.floor(Date.now() / 600000), fk = 'adm-fail:' + ip + ':' + slot;
   if (env && env.PUSH && ip) { const n = +(await env.PUSH.get(fk)) || 0; if (n >= 10) return false; }
   let ok = false;
-  try { const r = await fetch(ENDPOINT + '?action=pushauth&key=' + encodeURIComponent(key)); const j = await r.json(); ok = !!(j && j.ok); } catch (err) { ok = false; }
+  try {   // 12/9: 비밀번호는 본문(POST)으로. Apps Script가 예전 코드면(admin_get을 모름: reason 없음) 예전 방식으로 한 번 더
+    const r = await fetch(ENDPOINT, { method: 'POST', body: JSON.stringify({ kind: 'admin_get', action: 'pushauth', key }) }); const j = await r.json();
+    if (j && j.ok) ok = true;
+    else if (j && !j.reason) { const r2 = await fetch(ENDPOINT + '?action=pushauth&key=' + encodeURIComponent(key)); const j2 = await r2.json(); ok = !!(j2 && j2.ok); }
+  } catch (err) { ok = false; }
   if (!ok && env && env.PUSH && ip) { const n = +(await env.PUSH.get(fk)) || 0; await env.PUSH.put(fk, String(n + 1), { expirationTtl: 1200 }); }
   return ok;
 }
