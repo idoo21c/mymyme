@@ -28,15 +28,15 @@ localStorage.setItem('mymyme_moved_in',String(Date.now()));}catch(e){}})();</scr
 <meta property="og:url" content="https://mymyme.app/">
 <meta property="og:site_name" content="MyMyMe 마이마이미">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:image" content="https://mymyme.app/og-v6.png">
-<meta property="og:image:secure_url" content="https://mymyme.app/og-v6.png">
+<meta property="og:image" content="https://mymyme.app/og-v7.png">
+<meta property="og:image:secure_url" content="https://mymyme.app/og-v7.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="소크라테스가 너 자신을 알라고 외치는 그림 · MyMyMe 마마미">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="너 자신을 알라! · MyMyMe 마마미">
 <meta name="twitter:description" content="나에 대해서 얼마나 알고 있어? 나를 알려면 마.마.미!">
-<meta name="twitter:image" content="https://mymyme.app/og-v6.png">
+<meta name="twitter:image" content="https://mymyme.app/og-v7.png">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="google-site-verification" content="N9ayadm9d9VFkzru9-mboGqQhWS0WaQ0bA4KczatX9s">
 <meta name="naver-site-verification" content="b2b3d9879fb160073b67aeeee7738cb367a2fb08">
@@ -59,7 +59,7 @@ localStorage.setItem('mymyme_moved_in',String(Date.now()));}catch(e){}})();</scr
 <script type="application/ld+json">{"@type": "Organization", "name": "㈜칼렛바이오", "alternateName": "Caretbio", "address": {"@type": "PostalAddress", "streetAddress": "선유서로25길 28, 디스테이트 10층", "addressLocality": "영등포구", "addressRegion": "서울특별시", "addressCountry": "KR"}, "@context": "https://schema.org", "url": "https://mymyme.app/", "logo": "https://mymyme.app/icon-512.png", "brand": {"@type": "Brand", "name": "MyMyMe"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "HowTo", "name": "MyMyMe로 30초 만에 내 사주 성향 보기", "inLanguage": "ko", "totalTime": "PT1M", "estimatedCost": {"@type": "MonetaryAmount", "currency": "KRW", "value": "0"}, "step": [{"@type": "HowToStep", "position": 1, "name": "생년월일 입력", "text": "첫 화면에서 양력·음력을 고르고 생년월일을 넣어요. 회원가입은 없어요."}, {"@type": "HowToStep", "position": 2, "name": "30초 결과 확인", "text": "사주의 일간과 타고난 기질 키워드가 바로 나와요."}, {"@type": "HowToStep", "position": 3, "name": "정밀 분석", "text": "82문항(약 13분)에 답하면 320가지 유형 이름, 4글자 성격 코드, 사주 원국을 볼 수 있어요."}]}</script>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#161632">
+<meta name="theme-color" content="#FFF9F1">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -240,18 +240,39 @@ body:has(.bnav){padding-bottom:72px}.bnav{position:fixed;left:50%;transform:tran
 @keyframes fcDot{0%,100%{transform:scale(.6);opacity:.4}50%{transform:scale(1.15);opacity:1}}
 .fc-scan-sok{position:absolute;right:-14px;bottom:-8px}
 @media (prefers-reduced-motion:reduce){.fc-scan-line,.fc-dot{animation:none}}
+/* 나의 지도 칸: 칸마다 파스텔 색(복숭아·민트·하늘·버터·분홍·라벤더), 아이콘은 컬러로, 남은 시간은 알약 모양 */
+.mapgrid{gap:10px}
+.mapgrid .maptile:nth-child(6n+1){--t1:#FFF1EA;--t2:#FFE0D3;--tb:#F6C2AE;--tx:#B84A33}
+.mapgrid .maptile:nth-child(6n+2){--t1:#ECF9F2;--t2:#D6F1E4;--tb:#A9DEC6;--tx:#23845F}
+.mapgrid .maptile:nth-child(6n+3){--t1:#EEF6FE;--t2:#DCEBFB;--tb:#AFCFF2;--tx:#2F68B0}
+.mapgrid .maptile:nth-child(6n+4){--t1:#FFF8E4;--t2:#FFEDBF;--tb:#F2D58A;--tx:#946A00}
+.mapgrid .maptile:nth-child(6n+5){--t1:#FFF0F5;--t2:#FFDCE8;--tb:#F5B6CC;--tx:#B23E6B}
+.mapgrid .maptile:nth-child(6n+6){--t1:#F5F3FF;--t2:#E6E1FF;--tb:#C7BEFA;--tx:#5546D6}
+.mapgrid .maptile{border:0;border-radius:22px;padding:12px 11px 11px;min-height:112px;background:radial-gradient(90% 60% at 100% 0%,rgba(255,255,255,.85),rgba(255,255,255,0) 60%),linear-gradient(160deg,var(--t1,#F5F3FF),var(--t2,#E6E1FF));box-shadow:0 2px 0 rgba(0,0,0,.02),0 6px 14px rgba(120,96,60,.06)}
+.mapgrid .maptile .mt-badge{width:38px;height:38px;border-radius:14px;background:#fff;box-shadow:0 2px 6px rgba(120,96,60,.08)}
+.mapgrid .maptile .mt-ico{filter:none;opacity:.95;font-size:21px}
+.mapgrid .maptile .mt-area{color:var(--tx,#8A87A6);opacity:.85}
+.mapgrid .maptile .mt-name{color:#2A2A48}
+.mapgrid .maptile .mt-meta{align-self:flex-start;margin-top:auto;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.75);color:var(--tx,var(--acc-d));font-size:11px}
+.mapgrid .maptile.lit{background:#fff;box-shadow:inset 0 0 0 2px var(--tb,#C7BEFA),0 6px 14px rgba(120,96,60,.06)}
+.mapgrid .maptile.lit::after{content:'✓';position:absolute;top:9px;right:10px;width:22px;height:22px;border-radius:50%;background:#2FA88A;color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.mapgrid .maptile.lit .mt-badge{background:linear-gradient(160deg,var(--t1),var(--t2));box-shadow:none}
+.mapgrid .maptile.lit .mt-meta{background:#E3F6EE;color:#23845F}
+.mapgrid .maptile.fog{background:repeating-linear-gradient(135deg,#FBF8F2 0 8px,#F6F2EA 8px 16px);box-shadow:inset 0 0 0 1.5px #E9E1D3}
+.mapgrid .maptile.fog .mt-badge{background:rgba(255,255,255,.7);box-shadow:none}.mapgrid .maptile.fog .mt-meta{background:transparent;padding-left:0;color:#ADA8B8}
 /* 2026-12 새 단장: 파스텔·둥근 모서리·작은 움직임 (소크 그림 크림색 종이와 맞춤) */
-:root{--bg:#FBF7EF;--card:#FFFFFF;--line:#EFE8DA;--line2:#E2DACB;--acc-l:#EEEBFD;--acc-ll:#F5F3FF;--pink:#FFE3EC;--mint:#E2F5EC;--sky:#E4F0FB;--butter:#FFF4D6}
+:root{--bg:#FFF9F1;--card:#FFFFFF;--ink:#2A2A48;--muted:#63617D;--sub:#4F4D6A;--line:#F0E8DC;--line2:#E4DCCE;--acc:#6C5CE7;--acc-d:#5546D6;--acc-l:#EEEBFF;--acc-ll:#F6F4FF;--coral:#FF8A70;--coral-d:#B84A33;--coral-l:rgba(255,138,112,.16);--pink:#FFE3EC;--mint:#DDF4EA;--sky:#E2F0FC;--butter:#FFF3D1}
+/* 12/9 톤앤매너: 젊고 활기차지만 밝고 화사하게, 친근하면서 고요하게 — 크림 바탕 + 라벤더(주색) + 복숭아(강조) + 민트·하늘·버터 파스텔 */
 html,body{background:#F3EEE3}
 .card{border-radius:22px;box-shadow:0 2px 0 rgba(30,33,64,.03),0 6px 18px rgba(120,96,60,.06)}
 .btn{border-radius:20px;transition:transform .12s ease,box-shadow .12s ease,background .15s}
 .btn:active,.chip:active,.opt:active,.maptile:active,.hrb:active{transform:scale(.97)}
-.btn-pri{background:linear-gradient(180deg,#5A4EDB,#4B3FC7);box-shadow:0 4px 0 #3A2FA8,0 8px 18px rgba(75,63,199,.22)}
-.btn-pri:active{box-shadow:0 1px 0 #3A2FA8,0 3px 8px rgba(75,63,199,.2);transform:translateY(3px)}
+.btn-pri{background:linear-gradient(180deg,#8172F0,#6C5CE7);box-shadow:0 4px 0 #5546D6,0 8px 18px rgba(108,92,231,.25)}
+.btn-pri:active{box-shadow:0 1px 0 #5546D6,0 3px 8px rgba(75,63,199,.2);transform:translateY(3px)}
 .btn-sec{border-radius:20px;box-shadow:0 3px 0 #E8E1D2}
 .chip,.opt,.inp{border-radius:16px}.seg{border-radius:16px}.seg button{border-radius:12px}
 .pill{border-radius:999px}
-.hero{border-radius:26px;background:radial-gradient(120% 90% at 100% 0%,#3B3478 0%,rgba(59,52,120,0) 60%),linear-gradient(160deg,#232650,#1E2140)}
+.hero{border-radius:26px;background:radial-gradient(110% 80% at 100% 0%,rgba(255,158,187,.38) 0%,rgba(255,158,187,0) 55%),radial-gradient(90% 70% at 0% 100%,rgba(120,196,255,.28) 0%,rgba(120,196,255,0) 60%),linear-gradient(160deg,#3A3092,#4C40BC);box-shadow:0 10px 28px rgba(76,64,188,.22)}
 .maptile{border-radius:20px;transition:transform .12s ease}
 .sokimg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transform-origin:50% 100%}
 .sok-hop{animation:sokHop 1.8s ease-in-out infinite}@keyframes sokHop{0%,60%,100%{transform:translateY(0)}70%{transform:translateY(-8px) scaleY(1.03)}80%{transform:translateY(0) scaleY(.96)}}
@@ -270,7 +291,7 @@ html,body{background:#F3EEE3}
 <p style="font-size:13px;line-height:1.6;color:#5A5D72;margin:0 0 12px">“너 자신을 알라.” 테스트 하나를 마칠 때마다 나의 지도가 한 칸씩 밝혀지는 무료 자기탐구 서비스예요. 회원가입 없이 바로 시작해요.</p>
 <ul style="list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px"><li><a href="about" style="display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:14px;background:#F7F5F0;text-decoration:none;color:#1E2140;min-height:44px"><span style="font-size:18px" aria-hidden="true">🌙</span><b style="font-size:13.5px">서비스 소개</b><span style="font-size:11.5px;color:#5A5D72">사주 × 성향, 이렇게 봐요</span></a></li><li><a href="faq" style="display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:14px;background:#F7F5F0;text-decoration:none;color:#1E2140;min-height:44px"><span style="font-size:18px" aria-hidden="true">💬</span><b style="font-size:13.5px">자주 묻는 질문</b><span style="font-size:11.5px;color:#5A5D72">무료인지, 무엇이 저장되는지</span></a></li><li><a href="tests" style="display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:14px;background:#F7F5F0;text-decoration:none;color:#1E2140;min-height:44px"><span style="font-size:18px" aria-hidden="true">🧪</span><b style="font-size:13.5px">테스트 모음</b><span style="font-size:11.5px;color:#5A5D72">22가지 무료 테스트</span></a></li><li><a href="types" style="display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:14px;background:#F7F5F0;text-decoration:none;color:#1E2140;min-height:44px"><span style="font-size:18px" aria-hidden="true">🧭</span><b style="font-size:13.5px">16가지 성격 유형</b><span style="font-size:11.5px;color:#5A5D72">ENFP부터 ISTJ까지</span></a></li><li><a href="saju" style="display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:14px;background:#F7F5F0;text-decoration:none;color:#1E2140;min-height:44px"><span style="font-size:18px" aria-hidden="true">🌳</span><b style="font-size:13.5px">10가지 일간</b><span style="font-size:11.5px;color:#5A5D72">갑목부터 계수까지</span></a></li><li><a href="temples/seoul" style="display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:14px;background:#F7F5F0;text-decoration:none;color:#1E2140;min-height:44px"><span style="font-size:18px" aria-hidden="true">🛕</span><b style="font-size:13.5px">지역별 가볼 만한 절</b><span style="font-size:11.5px;color:#5A5D72">17개 시·도</span></a></li></ul>
 </div>
-<div style="background:#fff;border:1px solid #E8E3D8;border-radius:18px;padding:16px;margin-top:12px"><h2 style="font-size:15px;margin:0 0 8px">✨ 새로 나왔어요</h2><ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px"><li><a href="?go=sauna" style="display:flex;justify-content:space-between;gap:8px;text-decoration:none;color:#1E2140"><b style="font-size:14px;flex:none;white-space:nowrap">마음 사우나</b><span style="font-size:12px;color:#5A5D72;text-align:right">양머리 소크와 3분: 온탕에서 걱정 방울 톡톡 → 냉탕 숨 한 번 → 평상 휴식, 오늘의 사우나 루틴 기록</span></a></li><li style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:14px;flex:none;white-space:nowrap">소크 새 단장 · 소크의 하루</b><span style="font-size:12px;color:#5A5D72;text-align:right">더 말랑해진 곰돌이 철학자 소크 스티커 9종, 날마다 바뀌는 20대 공감 한 컷</span></li><li><a href="?go=room" style="display:flex;justify-content:space-between;gap:8px;text-decoration:none;color:#1E2140"><b style="font-size:14px;flex:none;white-space:nowrap">나만의 고요한 방</b><span style="font-size:12px;color:#5A5D72;text-align:right">오늘의 고요를 마칠 때마다 방에 물건 하나, 지금 함께 고요 중인 사람 수도 보여요</span></a></li></ul></div>
+<div style="background:#fff;border:1px solid #E8E3D8;border-radius:18px;padding:16px;margin-top:12px"><h2 style="font-size:15px;margin:0 0 8px">✨ 새로 나왔어요</h2><ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px"><li style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:14px;flex:none;white-space:nowrap">새 옷 입은 마마미</b><span style="font-size:12px;color:#5A5D72;text-align:right">밝고 화사한 새 색감과 칸마다 다른 파스텔 지도, 카톡 공유 이미지에도 새 소크가 나와요</span></li><li><a href="?go=sauna" style="display:flex;justify-content:space-between;gap:8px;text-decoration:none;color:#1E2140"><b style="font-size:14px;flex:none;white-space:nowrap">마음 사우나</b><span style="font-size:12px;color:#5A5D72;text-align:right">양머리 소크와 3분: 온탕에서 걱정 방울 톡톡 → 냉탕 숨 한 번 → 평상 휴식, 오늘의 사우나 루틴 기록</span></a></li><li style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:14px;flex:none;white-space:nowrap">소크 새 단장 · 소크의 하루</b><span style="font-size:12px;color:#5A5D72;text-align:right">더 말랑해진 곰돌이 철학자 소크 스티커 9종, 날마다 바뀌는 20대 공감 한 컷</span></li></ul></div>
 <p style="font-size:11px;color:#8A8D9E;text-align:center;margin:14px 0 0">© ㈜칼렛바이오 · MyMyMe는 재미와 자기이해를 위한 해석을 제공해요.</p>
 </section>
 <div id="modal"></div><div id="toast"></div>
@@ -9212,7 +9233,7 @@ if (DEMO) { try { Storage.prototype.setItem = function () {}; Storage.prototype.
 var PUBLIC = true;
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbx2G0QG_yhq32sInKS2ScJDQsfuMxgpo4yIwiy5BEvhhK5LCy239wUOnT-Dz-FZsfGE/exec";
 var SITE_URL = "https://mymyme.app/";
-var BUILD = "1796780882";
+var BUILD = "1796781744";
 var SID = (function () { try { var v = localStorage.getItem('mymyme_sid'); if (!v) { v = Math.random().toString(36).slice(2, 12); localStorage.setItem('mymyme_sid', v); } return v; } catch (e) { return 'anon'; } })();
 function post(body) { if (!ENDPOINT || DEMO) return Promise.resolve(null); body.sid = SID; if (body.kind === 'hello' || body.kind === 'secret') body.lang = LANG; return fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
 function track(type, data) { post({ kind: 'event', type: type, data: data || {} }); if (REF_FINISH.indexOf(type) >= 0) refDone(); }
@@ -10540,20 +10561,24 @@ function makeCard() {
   var r = S.result, sj = r.saju, dm = SJ.dayMasters[sj.dayStem], ty = TY.types[r.per.code], vr = TY.variants[r.per.variant];
   var rname = typeName(sj.dayStem, r.per.code), all = rname + dm.read + ty.name + ty.tagline + vr.label + T('당신의 유형나도 몰랐던 나 15분이면 보여요 에너지방향세상을받아들이는방식판단기준생활리듬마음결외향내향감각직관사고감정계획즉흥단단함섬세함일간MyMyMe') + SITE_URL;
   var ready = (document.fonts && document.fonts.load) ? Promise.all([document.fonts.load('700 80px "Noto Serif KR"', all), document.fonts.load('500 32px "Noto Sans KR"', all), document.fonts.load('700 32px "Noto Sans KR"', all)]).catch(function () {}) : Promise.resolve();
-  return ready.then(function () {
+  var sokImg = new Promise(function (ok) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = '/sok-main.webp'; setTimeout(function () { ok(null); }, 2500); });
+  return Promise.all([ready, sokImg]).then(function (got) {
+    var sok = got[1];
     var W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
     var x = c.getContext('2d'), SANS = '"Noto Sans KR", sans-serif', SERIF = '"Noto Serif KR", serif';
-    x.fillStyle = '#1E2140'; x.fillRect(0, 0, W, H);
+    var bg = x.createLinearGradient(0, 0, W * .4, H); bg.addColorStop(0, '#3A3092'); bg.addColorStop(1, '#4C40BC'); x.fillStyle = bg; x.fillRect(0, 0, W, H);   // 12/9 톤: 해 질 녘 라벤더 + 분홍·하늘 빛
+    [[W, 0, 760, 'rgba(255,158,187,0.38)'], [0, H - 150, 700, 'rgba(120,196,255,0.26)']].forEach(function (g) { var rg = x.createRadialGradient(g[0], g[1], 0, g[0], g[1], g[2]); rg.addColorStop(0, g[3]); rg.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = rg; x.fillRect(0, 0, W, H); });
     x.save(); x.translate(W / 2, H / 2); x.rotate(-0.35); x.fillStyle = 'rgba(247,245,240,0.045)'; x.font = '700 92px ' + SERIF;
     for (var yy = -1100; yy < 1100; yy += 170) for (var xx = -1300; xx < 1300; xx += 520) x.fillText('MyMyMe', xx + (yy / 170 % 2 ? 260 : 0), yy);
     x.restore();
-    x.lineWidth = 5; x.strokeStyle = '#8F86F0'; x.beginPath(); x.arc(102, 104, 30, 0, Math.PI * 2); x.stroke(); x.strokeStyle = '#E07A5F'; x.beginPath(); x.arc(132, 104, 30, 0, Math.PI * 2); x.stroke();
+    x.lineWidth = 5; x.strokeStyle = '#B9AEFF'; x.beginPath(); x.arc(102, 104, 30, 0, Math.PI * 2); x.stroke(); x.strokeStyle = '#FF8A70'; x.beginPath(); x.arc(132, 104, 30, 0, Math.PI * 2); x.stroke();
     x.fillStyle = '#F7F5F0'; x.font = '700 46px ' + SERIF; x.fillText('MyMyMe', 186, 120);
-    x.fillStyle = '#C9C7E8'; x.font = '500 34px ' + SANS; x.fillText(T('당신의 유형'), 80, 262);
+    if (sok) { var sh = 230, sw = sh * sok.width / sok.height; x.save(); x.fillStyle = 'rgba(255,255,255,0.14)'; x.beginPath(); x.arc(W - 150, 140, 125, 0, Math.PI * 2); x.fill(); x.restore(); x.drawImage(sok, W - 150 - sw / 2, 30, sw, sh); }
+    x.fillStyle = '#D9D4FF'; x.font = '500 34px ' + SANS; x.fillText(T('당신의 유형'), 80, 262);
     x.fillStyle = '#FFFFFF'; x.font = '700 88px ' + SERIF; var y = 372;
-    wrapText(x, rname, 920).forEach(function (l) { x.fillText(l, 80, y); y += 108; });
+    wrapText(x, rname, sok ? 900 : 920).forEach(function (l) { x.fillText(l, 80, y); y += 108; });
     x.font = '700 32px ' + SANS; var tags = [dmTag(sj.dayStem), varName(vr, ty.name), r.per.code], tx = 80; y += 4;
-    tags.forEach(function (t, i) { var w = x.measureText(t).width + 44; x.fillStyle = i === 1 ? 'rgba(224,122,95,0.32)' : 'rgba(247,245,240,0.14)'; x.beginPath(); if (x.roundRect) x.roundRect(tx, y - 40, w, 58, 29); else x.rect(tx, y - 40, w, 58); x.fill(); x.fillStyle = i === 1 ? '#FFE3D9' : '#F7F5F0'; x.fillText(t, tx + 22, y); tx += w + 14; });
+    tags.forEach(function (t, i) { var w = x.measureText(t).width + 44; x.fillStyle = i === 1 ? 'rgba(255,138,112,0.4)' : 'rgba(247,245,240,0.14)'; x.beginPath(); if (x.roundRect) x.roundRect(tx, y - 40, w, 58, 29); else x.rect(tx, y - 40, w, 58); x.fill(); x.fillStyle = i === 1 ? '#FFE3D9' : '#F7F5F0'; x.fillText(t, tx + 22, y); tx += w + 14; });
     y += 84; x.fillStyle = '#E4E2F2'; x.font = '500 36px ' + SANS;
     wrapText(x, ty.tagline, 920).forEach(function (l) { x.fillText(l, 80, y); y += 54; });
     y += 26;
@@ -10561,15 +10586,15 @@ function makeCard() {
       var ax = Q.axes[k], v = r.per.pct[k], pos = v >= 50, side = (pos ? ax.posLabel : ax.negLabel).split(' · ')[0], val = pos ? v : 100 - v;
       x.font = '500 28px ' + SANS; x.fillStyle = '#C9C7E8'; x.fillText(ax.title, 80, y);
       x.font = '700 28px ' + SANS; x.fillStyle = '#F7F5F0'; var lab = side + ' ' + val + '%'; x.fillText(lab, 1000 - x.measureText(lab).width, y);
-      x.fillStyle = 'rgba(247,245,240,0.16)'; x.fillRect(80, y + 16, 920, 12); x.fillStyle = '#E07A5F'; x.fillRect(80, y + 16, 920 * v / 100, 12);
+      x.fillStyle = 'rgba(247,245,240,0.16)'; x.fillRect(80, y + 16, 920, 12); var bar = x.createLinearGradient(80, 0, 1000, 0); bar.addColorStop(0, '#FF8A70'); bar.addColorStop(1, '#FF9EBB'); x.fillStyle = bar; x.fillRect(80, y + 16, 920 * v / 100, 12);
       y += 72;
     });
     y += 18; x.font = '500 28px ' + SANS; x.fillStyle = '#C9C7E8'; x.fillText(T('나의 강점'), 80, y); y += 58; tx = 80; x.font = '700 30px ' + SANS;
-    dm.strengths.concat(ty.strengths).slice(0, 4).forEach(function (t) { var w = x.measureText(t).width + 40; if (tx + w > 1000) return; x.fillStyle = 'rgba(143,134,240,0.28)'; x.beginPath(); if (x.roundRect) x.roundRect(tx, y - 38, w, 54, 27); else x.rect(tx, y - 38, w, 54); x.fill(); x.fillStyle = '#ECEAFB'; x.fillText(t, tx + 20, y); tx += w + 12; });
-    x.fillStyle = '#F7F5F0'; x.fillRect(0, H - 150, W, 150);
-    x.lineWidth = 4; x.strokeStyle = '#4B3FC7'; x.beginPath(); x.arc(100, H - 75, 22, 0, Math.PI * 2); x.stroke(); x.strokeStyle = '#E07A5F'; x.beginPath(); x.arc(122, H - 75, 22, 0, Math.PI * 2); x.stroke();
-    x.fillStyle = '#1E2140'; x.font = '700 34px ' + SANS; x.fillText(T('나도 몰랐던 나, 13분이면 보여요'), 166, H - 86);
-    x.fillStyle = '#4B3FC7'; x.font = '700 28px ' + SANS; x.fillText((SITE_URL || 'MyMyMe').replace(/^https?:\/\//, '').replace(/\/$/, ''), 166, H - 40);
+    dm.strengths.concat(ty.strengths).slice(0, 4).forEach(function (t) { var w = x.measureText(t).width + 40; if (tx + w > 1000) return; x.fillStyle = 'rgba(185,174,255,0.3)'; x.beginPath(); if (x.roundRect) x.roundRect(tx, y - 38, w, 54, 27); else x.rect(tx, y - 38, w, 54); x.fill(); x.fillStyle = '#ECEAFB'; x.fillText(t, tx + 20, y); tx += w + 12; });
+    x.fillStyle = '#FFF9F1'; x.fillRect(0, H - 150, W, 150);
+    x.lineWidth = 4; x.strokeStyle = '#6C5CE7'; x.beginPath(); x.arc(100, H - 75, 22, 0, Math.PI * 2); x.stroke(); x.strokeStyle = '#FF8A70'; x.beginPath(); x.arc(122, H - 75, 22, 0, Math.PI * 2); x.stroke();
+    x.fillStyle = '#2A2A48'; x.font = '700 34px ' + SANS; x.fillText(T('나도 몰랐던 나, 13분이면 보여요'), 166, H - 86);
+    x.fillStyle = '#6C5CE7'; x.font = '700 28px ' + SANS; x.fillText((SITE_URL || 'MyMyMe').replace(/^https?:\/\//, '').replace(/\/$/, ''), 166, H - 40);
     return c;
   });
 }
