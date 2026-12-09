@@ -1,3 +1,4 @@
+import { loungeApi } from './lounge.js';
 import { matchApi } from './match.js';
 import { templeApi } from './temple.js';
 import { shopApi } from './shop.js';
@@ -176,6 +177,9 @@ export default {
     if (url.pathname.startsWith('/api/temple/')) {
       if (!env.PUSH) return json({ ok: false, reason: 'no-kv' }, 503);
       try { return await templeApi(req, env, url.pathname, isAdmin); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
+    }
+    if (url.pathname.startsWith('/api/lounge/')) {   // 함께하기 라운지(사우나·고요 동접, 짧은 대화, 인연·팀)
+      try { return await loungeApi(req, env, url.pathname, isAdmin); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
     }
     if (url.pathname === '/api/still/presence' && (req.method === 'GET' || req.method === 'POST')) {   // 오늘의 고요 함께하는 사람 수(집계만)
       try { return await stillPresence(req, env); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
