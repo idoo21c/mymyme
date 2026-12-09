@@ -63,6 +63,15 @@ async function sendOne(v, sub, payload) {
   const r = await fetch(sub.e, { method: 'POST', body, headers: { Authorization: await vapidHeader(v, sub.e), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '86400', Urgency: 'normal' } });
   return r.status;
 }
+async function countsApi() {   // 지도 칸 'N명이 해봤어요': Apps Script 집계를 6시간 동안 가장자리 캐시에 둔다(숫자만 통과)
+  const ck = new Request('https://mymyme.app/api/counts?v=1'), hit = await caches.default.match(ck);
+  if (hit) return hit;
+  const c = {};
+  try { const r = await fetch(ENDPOINT + '?action=counts', { redirect: 'follow' }); const j = await r.json(); if (j && j.ok && j.c) for (const k in j.c) if (/^[a-z_]{2,24}$/.test(k) && Number.isFinite(+j.c[k])) c[k] = Math.max(0, Math.floor(+j.c[k])); } catch (e) {}
+  const has = Object.keys(c).length, res = new Response(JSON.stringify({ ok: true, c }), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=' + (has ? 21600 : 600) } });
+  try { await caches.default.put(ck, res.clone()); } catch (e) {}
+  return res;
+}
 async function subKey(endpoint) { return 'sub:' + b64u(await crypto.subtle.digest('SHA-256', enc.encode(endpoint))).slice(0, 32); }
 function okEndpoint(e) { try { const u = new URL(e); return u.protocol === 'https:' && PUSH_HOSTS.some(rx => rx.test(u.hostname)); } catch (err) { return false; } }
 /* 관리자 비밀번호 확인 (12/9 보안 점검): 같은 IP에서 10분에 10번 넘게 틀리면 잠시 막는다(무차별 대입 방지). 비밀번호 자체는 저장·기록하지 않음 */
@@ -209,6 +218,7 @@ export default {
     if (url.pathname === '/api/geo' && req.method === 'GET') {   // 나라별 유입 통계용: 나라 코드(2글자)만 돌려준다
       const cc = (req.cf && req.cf.country) || ''; return json({ ok: true, cc: /^[A-Z]{2}$/.test(cc) ? cc : 'XX' });
     }
+    if (url.pathname === '/api/counts' && req.method === 'GET') { try { return await countsApi(); } catch (err) { return json({ ok: true, c: {} }); } }
     if (url.pathname === '/api/fx' && req.method === 'GET') {   // 해외 화면 가격 표시용 환율(원 → USD·JPY·CNY·TWD). 출처: ExchangeRate-API 공개 엔드포인트(하루 1번 갱신), 6시간 캐시
       try { return await fxApi(env); } catch (err) { return json({ ok: false, reason: 'error' }, 502); }
     }
