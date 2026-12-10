@@ -9,6 +9,7 @@
  * 하나라도 없으면 그 방법은 꺼진 채로(config에 false) 응답한다.
  * 12/10 결제사 심사용 계정: 비밀 REVIEW_ID·REVIEW_PASS(샘이 클라우드플레어에 직접)가 있을 때만, 그 계정 하나만 아이디·비밀번호로 들어온다(/?review=1).
  *   일반 회원은 여전히 비밀번호가 없다. 5번 틀리면 10분 막힘. 결제 미리 써 보기 허용: 심사용 계정 + 비밀 PAY_TEST_EMAILS(쉼표 목록). PAY_OPEN=1이면 모두. */
+import { payKeyState } from './payapi.js';
 const SITE = 'https://mymyme.app';
 const DAY = 864e5, SESSION_DAYS = 90, DEVICE_DAYS = 365, EMAIL_MIN = 15, MIGRATE_MAX = 500;
 const ITEMS = ['ny2027', 'group', 'brainx', 'moneyx', 'aix', 'genx', 'templex', 'palmx', 'adhdx', 'careerx', 'burnoutx', 'lovex', 'attachx', 'sokx'];
@@ -52,7 +53,7 @@ async function schema(db) {
 }
 function cfg(env) {
   const base = !!(env.DB && env.SESSION_SECRET);
-  return { review: base && !!(env.REVIEW_ID && env.REVIEW_PASS), on: base, google: base && env.GOOGLE_CLIENT_ID ? env.GOOGLE_CLIENT_ID : '', kakao: base && !!env.KAKAO_REST_KEY, email: base && !!env.MAIL_API_KEY, kch: /^_[A-Za-z0-9]{3,20}$/.test(env.KAKAO_CHANNEL || '') ? env.KAKAO_CHANNEL : '' };   // kch: 카카오톡 채널 공개 ID(예: _xYzAb) — '카카오톡으로 소식 받기'(채널 친구 추가) 버튼
+  return { review: base && !!(env.REVIEW_ID && env.REVIEW_PASS), payKeys: payKeyState(env), on: base, google: base && env.GOOGLE_CLIENT_ID ? env.GOOGLE_CLIENT_ID : '', kakao: base && !!env.KAKAO_REST_KEY, email: base && !!env.MAIL_API_KEY, kch: /^_[A-Za-z0-9]{3,20}$/.test(env.KAKAO_CHANNEL || '') ? env.KAKAO_CHANNEL : '' };   // kch: 카카오톡 채널 공개 ID(예: _xYzAb) — '카카오톡으로 소식 받기'(채널 친구 추가) 버튼
 }
 
 /* 다른 모듈(푸시 구독·회원 관리)에서 쓰는 도우미 */

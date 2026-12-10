@@ -24,10 +24,18 @@ async function schema(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS idx_pay_user ON pay_orders (user_id, created)')
   ]);
 }
-function keys(env) {
+/* 키 상태: ok | missing | widget(결제위젯 키 gck/gsk는 결제창에서 안 됨) | mixed(테스트·실서비스 섞임) | bad. 값은 밖으로 내보내지 않는다 */
+export function payKeyState(env) {
   const ck = String(env.TOSS_CLIENT_KEY || '').trim(), sk = String(env.TOSS_SECRET_KEY || '').trim();
-  const ok = /^(test|live)_(g?ck)_/.test(ck) && /^(test|live)_(g?sk)_/.test(sk) && ck.slice(0, 4) === sk.slice(0, 4);   // 테스트·실서비스 키 섞임 방지
-  return { ok, ck, sk, test: ck.startsWith('test_') };
+  if (!ck || !sk) return 'missing';
+  if (/^(test|live)_g(ck|sk)_/.test(ck) || /^(test|live)_g(ck|sk)_/.test(sk)) return 'widget';
+  if (!/^(test|live)_ck_/.test(ck) || !/^(test|live)_sk_/.test(sk)) return 'bad';
+  if (ck.slice(0, 4) !== sk.slice(0, 4)) return 'mixed';
+  return 'ok';
+}
+function keys(env) {
+  const ck = String(env.TOSS_CLIENT_KEY || '').trim(), sk = String(env.TOSS_SECRET_KEY || '').trim(), st = payKeyState(env);
+  return { ok: st === 'ok', state: st, ck, sk, test: ck.startsWith('test_') };
 }
 const basic = (sk) => 'Basic ' + btoa(sk + ':');
 async function customerKey(env, uid) {   // 회원번호를 그대로 쓰지 않고 해시(22~255자, 영문·숫자·-_=.@)
@@ -66,7 +74,7 @@ export async function payApi(req, env, url, isAdmin) {
     if (!(await isAdmin(String(body.key || '')))) return J({ ok: false, reason: 'auth' }, 401);
     if (p === '/api/pay/admin/list') {
       const rows = (await env.DB.prepare("SELECT * FROM pay_orders WHERE status IN ('done','refund_req','refunded') ORDER BY created DESC LIMIT 200").all()).results;
-      return J({ ok: true, test: K.test, orders: rows.map((o) => Object.assign(view(o), { note: o.note || '' })) });   // 회원 정보는 보내지 않는다
+      return J({ ok: true, test: K.test, keys: K.state, orders: rows.map((o) => Object.assign(view(o), { note: o.note || '' })) });   // 회원 정보는 보내지 않는다
     }
     const o = await env.DB.prepare('SELECT * FROM pay_orders WHERE id = ?').bind(String(body.id || '')).first();
     if (!o || !/^(done|refund_req)$/.test(o.status) || !o.payment_key) return J({ ok: false, reason: 'state' }, 400);
