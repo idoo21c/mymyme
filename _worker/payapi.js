@@ -1,0 +1,141 @@
+/* ---------- 코인 충전 결제 (토스페이먼츠 결제창 v2 · 12/10) ----------
+ * 흐름: 앱 → /api/pay/order(서버가 가격을 정하고 주문번호 발급) → 토스 결제창 → /pay/success?paymentKey&orderId&amount
+ *       → 앱이 /api/pay/confirm → 서버가 금액·주인을 확인한 뒤 토스 승인 API 호출 → 성공하면 계정 지갑에 유상 코인 + 장부(op='pay')
+ * · 가격은 서버의 CATALOG만 믿는다(화면·주소창의 금액은 확인용). 승인은 주문당 한 번만(멱등).
+ * · 승인 API가 실패해도 바로 실패로 보지 않고 주문 조회로 실제 상태를 확인한다(토스 권장).
+ * · 환불은 '요청'만 받는다(refund_req). 관리자가 확인하고 /api/pay/admin/cancel로 토스 취소 + 지갑에서 회수.
+ * · 출시 전에는 payAllowed(심사용 계정·PAY_TEST_EMAILS)만. 키: 변수 TOSS_CLIENT_KEY(공개 키), 비밀 TOSS_SECRET_KEY(샘이 클라우드플레어에 직접).
+ *   테스트 키(test_ck_/test_sk_)면 실제 돈이 나가지 않는다. 테스트·실서비스 키를 섞지 않는다. */
+import { authUid, authSchema, payAllowed } from './auth.js';
+
+export const CATALOG = {
+  p10: { coins: 10, won: 1000, name: '마이마이미 코인 10개' },
+  p55: { coins: 55, won: 5000, name: '마이마이미 코인 55개 (보너스 5)' },
+  p120: { coins: 120, won: 10000, name: '마이마이미 코인 120개 (보너스 20)' }
+};
+const TOSS = 'https://api.tosspayments.com/v1/payments';
+const J = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+const now = () => Date.now();
+const rid = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
+
+async function schema(db) {
+  await db.batch([
+    db.prepare('CREATE TABLE IF NOT EXISTS pay_orders (id TEXT PRIMARY KEY, user_id TEXT, item TEXT, coins INTEGER, amount INTEGER, status TEXT, payment_key TEXT, method TEXT, receipt TEXT, created INTEGER, done_at INTEGER, refund_at INTEGER, note TEXT)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS idx_pay_user ON pay_orders (user_id, created)')
+  ]);
+}
+function keys(env) {
+  const ck = String(env.TOSS_CLIENT_KEY || '').trim(), sk = String(env.TOSS_SECRET_KEY || '').trim();
+  const ok = /^(test|live)_(g?ck)_/.test(ck) && /^(test|live)_(g?sk)_/.test(sk) && ck.slice(0, 4) === sk.slice(0, 4);   // 테스트·실서비스 키 섞임 방지
+  return { ok, ck, sk, test: ck.startsWith('test_') };
+}
+const basic = (sk) => 'Basic ' + btoa(sk + ':');
+async function customerKey(env, uid) {   // 회원번호를 그대로 쓰지 않고 해시(22~255자, 영문·숫자·-_=.@)
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.SESSION_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const h = new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode('ck:' + uid)));
+  return 'mm_' + Array.from(h.slice(0, 18), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+async function userInfo(env, uid) {
+  const u = await env.DB.prepare('SELECT email FROM users WHERE id = ?').bind(uid).first() || {};
+  const ids = (await env.DB.prepare('SELECT provider FROM identities WHERE user_id = ?').bind(uid).all()).results.map((r) => r.provider);
+  return { email: u.email || '', ids };
+}
+async function grant(env, o, pay) {   // 승인된 주문 하나를 지갑에 한 번만 넣는다(status 'pending' → 'done' 바뀔 때만)
+  const db = env.DB, t = now();
+  const r = await db.prepare("UPDATE pay_orders SET status = 'done', payment_key = ?, method = ?, receipt = ?, done_at = ? WHERE id = ? AND status = 'pending'")
+    .bind(pay.paymentKey || '', String(pay.easyPay && pay.easyPay.provider || pay.method || ''), String(pay.receipt && pay.receipt.url || ''), t, o.id).run();
+  if (!r.meta || !r.meta.changes) return false;
+  await db.batch([
+    db.prepare('INSERT INTO wallet (user_id, updated) VALUES (?, ?) ON CONFLICT(user_id) DO NOTHING').bind(o.user_id, t),
+    db.prepare('UPDATE wallet SET paid = paid + ?, updated = ? WHERE user_id = ?').bind(o.coins, t, o.user_id),
+    db.prepare('INSERT INTO ledger (user_id, at, op, pool, amt, item) VALUES (?, ?, ?, ?, ?, ?)').bind(o.user_id, t, 'pay', 'paid', o.coins, o.id)
+  ]);
+  return true;
+}
+const view = (o) => ({ id: o.id, item: o.item, coins: o.coins, amount: o.amount, status: o.status, method: o.method || '', receipt: o.receipt || '', at: o.done_at || o.created,
+  refundable: o.status === 'done' && now() - (o.done_at || 0) < 7 * 864e5 });
+
+export async function payApi(req, env, url, isAdmin) {
+  const p = url.pathname, post = req.method === 'POST', K = keys(env);
+  if (!env.DB || !env.SESSION_SECRET) return J({ ok: false, reason: 'off' }, 503);
+  if (post && req.headers.get('origin') !== url.origin) return J({ ok: false, reason: 'origin' }, 403);
+  await authSchema(env); await schema(env.DB);
+  const body = post ? await req.json().catch(() => ({})) : {};
+
+  if (p === '/api/pay/admin/list' || p === '/api/pay/admin/cancel') {   // 관리자: 주문·환불 요청 보기, 취소
+    if (!(await isAdmin(String(body.key || '')))) return J({ ok: false, reason: 'auth' }, 401);
+    if (p === '/api/pay/admin/list') {
+      const rows = (await env.DB.prepare("SELECT * FROM pay_orders WHERE status IN ('done','refund_req','refunded') ORDER BY created DESC LIMIT 200").all()).results;
+      return J({ ok: true, test: K.test, orders: rows.map((o) => Object.assign(view(o), { note: o.note || '' })) });   // 회원 정보는 보내지 않는다
+    }
+    const o = await env.DB.prepare('SELECT * FROM pay_orders WHERE id = ?').bind(String(body.id || '')).first();
+    if (!o || !/^(done|refund_req)$/.test(o.status) || !o.payment_key) return J({ ok: false, reason: 'state' }, 400);
+    const r = await fetch(TOSS + '/' + encodeURIComponent(o.payment_key) + '/cancel', { method: 'POST', headers: { Authorization: basic(K.sk), 'Content-Type': 'application/json', 'Idempotency-Key': 'cancel_' + o.id },
+      body: JSON.stringify({ cancelReason: String(body.reason || '고객 요청 환불').slice(0, 200) }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.status !== 'CANCELED') return J({ ok: false, reason: 'toss', code: j.code || '', message: j.message || '' }, 502);
+    const t = now();
+    await env.DB.batch([
+      env.DB.prepare("UPDATE pay_orders SET status = 'refunded', refund_at = ? WHERE id = ?").bind(t, o.id),
+      env.DB.prepare('UPDATE wallet SET paid = MAX(0, paid - ?), updated = ? WHERE user_id = ?').bind(o.coins, t, o.user_id),
+      env.DB.prepare('INSERT INTO ledger (user_id, at, op, pool, amt, item) VALUES (?, ?, ?, ?, ?, ?)').bind(o.user_id, t, 'refund-pay', 'paid', -o.coins, o.id)
+    ]);
+    return J({ ok: true });
+  }
+
+  const uid = await authUid(req, env);
+  if (!uid) return J({ ok: false, reason: 'login' }, 401);
+  const ui = await userInfo(env, uid), allowed = payAllowed(env, ui.email, ui.ids);
+
+  if (p === '/api/pay/config') return J({ ok: true, allowed, ready: K.ok, test: K.test, clientKey: allowed && K.ok ? K.ck : '', items: CATALOG });
+  if (p === '/api/pay/history') {
+    const rows = (await env.DB.prepare("SELECT * FROM pay_orders WHERE user_id = ? AND status IN ('done','refund_req','refunded') ORDER BY created DESC LIMIT 30").bind(uid).all()).results;
+    return J({ ok: true, orders: rows.map(view) });
+  }
+  if (!post) return J({ ok: false, reason: 'method' }, 405);
+  if (!allowed) return J({ ok: false, reason: 'closed' }, 403);
+  if (!K.ok) return J({ ok: false, reason: 'keys' }, 503);
+
+  if (p === '/api/pay/order') {
+    const it = CATALOG[body.item]; if (!it) return J({ ok: false, reason: 'item' }, 400);
+    const recent = await env.DB.prepare('SELECT COUNT(*) AS n FROM pay_orders WHERE user_id = ? AND created > ?').bind(uid, now() - 3600e3).first();
+    if (recent && recent.n >= 30) return J({ ok: false, reason: 'busy' }, 429);
+    const id = 'mm' + new Date(now() + 9 * 3600e3).toISOString().slice(2, 10).replace(/-/g, '') + '_' + rid(16);   // 6~64자, 영문·숫자·_
+    await env.DB.prepare("INSERT INTO pay_orders (id, user_id, item, coins, amount, status, created) VALUES (?, ?, ?, ?, ?, 'pending', ?)").bind(id, uid, body.item, it.coins, it.won, now()).run();
+    return J({ ok: true, orderId: id, amount: it.won, orderName: it.name, customerKey: await customerKey(env, uid), clientKey: K.ck, test: K.test });
+  }
+  if (p === '/api/pay/confirm') {
+    const id = String(body.orderId || ''), pk = String(body.paymentKey || ''), amt = Number(body.amount);
+    const o = await env.DB.prepare('SELECT * FROM pay_orders WHERE id = ? AND user_id = ?').bind(id, uid).first();
+    if (!o) return J({ ok: false, reason: 'order' }, 404);
+    if (o.status === 'done') return J({ ok: true, already: true, coins: o.coins, order: view(o) });
+    if (o.status !== 'pending' || !pk) return J({ ok: false, reason: 'state' }, 400);
+    if (amt !== o.amount) return J({ ok: false, reason: 'amount' }, 400);   // 주소창 금액이 주문과 다르면 승인하지 않는다
+    let r = await fetch(TOSS + '/confirm', { method: 'POST', headers: { Authorization: basic(K.sk), 'Content-Type': 'application/json', 'Idempotency-Key': 'confirm_' + o.id },
+      body: JSON.stringify({ paymentKey: pk, orderId: o.id, amount: o.amount }) });
+    let j = await r.json().catch(() => ({}));
+    if (!(r.ok && j.status === 'DONE')) {   // 실패처럼 보여도 실제로 승인됐을 수 있어 한 번 조회
+      const q = await fetch(TOSS + '/orders/' + encodeURIComponent(o.id), { headers: { Authorization: basic(K.sk) } });
+      const qj = await q.json().catch(() => ({}));
+      if (q.ok && qj.status === 'DONE' && qj.totalAmount === o.amount) j = qj;
+      else { await env.DB.prepare("UPDATE pay_orders SET status = 'failed', note = ? WHERE id = ? AND status = 'pending'").bind(String(j.code || 'fail').slice(0, 60), o.id).run();
+        return J({ ok: false, reason: 'toss', code: j.code || '', message: j.message || '' }, 402); }
+    }
+    if (j.totalAmount !== o.amount) return J({ ok: false, reason: 'amount' }, 400);
+    await grant(env, o, j);
+    const w = await env.DB.prepare('SELECT free, paid FROM wallet WHERE user_id = ?').bind(uid).first();
+    const done = await env.DB.prepare('SELECT * FROM pay_orders WHERE id = ?').bind(o.id).first();
+    return J({ ok: true, coins: o.coins, order: view(done), wallet: w });
+  }
+  if (p === '/api/pay/fail') {   // 결제창에서 취소·실패: 주문만 닫는다(승인 API는 부르지 않음)
+    await env.DB.prepare("UPDATE pay_orders SET status = 'canceled', note = ? WHERE id = ? AND user_id = ? AND status = 'pending'").bind(String(body.code || '').slice(0, 60), String(body.orderId || ''), uid).run();
+    return J({ ok: true });
+  }
+  if (p === '/api/pay/refund') {   // 환불 요청(7일 이내). 처리는 관리자가 확인 후
+    const o = await env.DB.prepare('SELECT * FROM pay_orders WHERE id = ? AND user_id = ?').bind(String(body.orderId || ''), uid).first();
+    if (!o || o.status !== 'done') return J({ ok: false, reason: 'state' }, 400);
+    await env.DB.prepare("UPDATE pay_orders SET status = 'refund_req', note = ? WHERE id = ?").bind(String(body.reason || '').slice(0, 200), o.id).run();
+    return J({ ok: true });
+  }
+  return J({ ok: false, reason: 'route' }, 404);
+}

@@ -3,6 +3,7 @@ import { matchApi } from './match.js';
 import { templeApi } from './temple.js';
 import { shopApi } from './shop.js';
 import { authApi, authUid } from './auth.js';
+import { payApi } from './payapi.js';
 import { membersApi, memberSet } from './members.js';
 import { reportsApi } from './reports.js';
 import { resultsApi } from './results.js';
@@ -205,6 +206,9 @@ export default {
     }
     if (url.pathname.startsWith('/api/auth/') || url.pathname.startsWith('/api/wallet/') || url.pathname.startsWith('/auth/')) {   // 간단 로그인·서버 지갑 (D1). 설정 전엔 config만 on:false로 응답
       try { return await authApi(req, env, url); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
+    }
+    if (url.pathname.startsWith('/api/pay/')) {   // 코인 충전 결제(토스페이먼츠). 출시 전엔 심사용·테스트 계정만
+      try { return await payApi(req, env, url, (k) => isAdmin(k, env, req)); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
     }
     if (url.pathname.startsWith('/api/members/')) {   // 회원 관리·회원 대상 메일(관리자 전용)
       try { return await membersApi(req, env, url.pathname, (k) => isAdmin(k, env, req)); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }

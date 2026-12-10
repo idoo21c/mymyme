@@ -6,7 +6,9 @@
  * - 테스트 답은 받지 않는다. 지갑은 코인(무료/유상 분리)과 열람권만.
  * 필요한 설정(샘이 클라우드플레어에 직접): D1 바인딩 DB, 변수 GOOGLE_CLIENT_ID(wrangler.jsonc), 비밀 SESSION_SECRET·KAKAO_REST_KEY·MAIL_API_KEY(+ 카카오 클라이언트 시크릿을 켰다면 KAKAO_CLIENT_SECRET).
  * 카카오 리다이렉트 URI는 [앱] > [플랫폼 키] > 쓰는 REST API 키 상세 > '카카오 로그인 리다이렉트 URI'에 https://mymyme.app/auth/kakao/callback (2025-12-03 개편 위치).
- * 하나라도 없으면 그 방법은 꺼진 채로(config에 false) 응답한다. */
+ * 하나라도 없으면 그 방법은 꺼진 채로(config에 false) 응답한다.
+ * 12/10 결제사 심사용 계정: 비밀 REVIEW_ID·REVIEW_PASS(샘이 클라우드플레어에 직접)가 있을 때만, 그 계정 하나만 아이디·비밀번호로 들어온다(/?review=1).
+ *   일반 회원은 여전히 비밀번호가 없다. 5번 틀리면 10분 막힘. 결제 미리 써 보기 허용: 심사용 계정 + 비밀 PAY_TEST_EMAILS(쉼표 목록). PAY_OPEN=1이면 모두. */
 const SITE = 'https://mymyme.app';
 const DAY = 864e5, SESSION_DAYS = 90, DEVICE_DAYS = 365, EMAIL_MIN = 15, MIGRATE_MAX = 500;
 const ITEMS = ['ny2027', 'group', 'brainx', 'moneyx', 'aix', 'genx', 'templex', 'palmx', 'adhdx', 'careerx', 'burnoutx', 'lovex', 'attachx', 'sokx'];
@@ -50,7 +52,7 @@ async function schema(db) {
 }
 function cfg(env) {
   const base = !!(env.DB && env.SESSION_SECRET);
-  return { on: base, google: base && env.GOOGLE_CLIENT_ID ? env.GOOGLE_CLIENT_ID : '', kakao: base && !!env.KAKAO_REST_KEY, email: base && !!env.MAIL_API_KEY, kch: /^_[A-Za-z0-9]{3,20}$/.test(env.KAKAO_CHANNEL || '') ? env.KAKAO_CHANNEL : '' };   // kch: 카카오톡 채널 공개 ID(예: _xYzAb) — '카카오톡으로 소식 받기'(채널 친구 추가) 버튼
+  return { review: base && !!(env.REVIEW_ID && env.REVIEW_PASS), on: base, google: base && env.GOOGLE_CLIENT_ID ? env.GOOGLE_CLIENT_ID : '', kakao: base && !!env.KAKAO_REST_KEY, email: base && !!env.MAIL_API_KEY, kch: /^_[A-Za-z0-9]{3,20}$/.test(env.KAKAO_CHANNEL || '') ? env.KAKAO_CHANNEL : '' };   // kch: 카카오톡 채널 공개 ID(예: _xYzAb) — '카카오톡으로 소식 받기'(채널 친구 추가) 버튼
 }
 
 /* 다른 모듈(푸시 구독·회원 관리)에서 쓰는 도우미 */
@@ -112,12 +114,21 @@ async function linkTo(env, uid, provider, sub, email) {
   if (email) await env.DB.prepare('UPDATE users SET email = COALESCE(email, ?) WHERE id = ?').bind(email, uid).run();
   return { ok: true };
 }
+/* 결제를 미리 써 볼 수 있는 계정인지(출시 전): 심사용 계정 또는 PAY_TEST_EMAILS에 적힌 이메일 */
+export function payAllowed(env, email, providers) {
+  if (String(env.PAY_OPEN || '') === '1') return true;
+  if ((providers || []).indexOf('review') >= 0) return true;
+  const list = String(env.PAY_TEST_EMAILS || '').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean);
+  return !!(email && list.indexOf(String(email).toLowerCase()) >= 0);
+}
+async function same(env, a, b) { return (await hmac(env, 'cmp:' + a)) === (await hmac(env, 'cmp:' + b)); }   // 길이·글자에 따라 걸리는 시간이 달라지지 않게 해시끼리 비교
 async function me(env, uid) {
   const u = await env.DB.prepare('SELECT id, email, created FROM users WHERE id = ?').bind(uid).first(); if (!u) return null;
   const ids = (await env.DB.prepare('SELECT provider FROM identities WHERE user_id = ?').bind(uid).all()).results.map((r) => r.provider);
   const w = await env.DB.prepare('SELECT free, paid, own, migrated FROM wallet WHERE user_id = ?').bind(uid).first() || { free: 0, paid: 0, own: '[]', migrated: 0 };
   const pf = await env.DB.prepare('SELECT mkt, notify FROM prefs WHERE user_id = ?').bind(uid).first() || { mkt: 0, notify: '' };
-  return { user: { email: mask(u.email), providers: ids, since: u.created, mkt: !!pf.mkt, notify: (pf.notify || '').split(',').filter(Boolean) }, wallet: { free: w.free, paid: w.paid, own: JSON.parse(w.own || '[]'), migrated: !!w.migrated } };
+  const payOk = payAllowed(env, u.email, ids);
+  return { pay: { allowed: payOk, open: String(env.PAY_OPEN || '') === '1' }, user: { email: ids.indexOf('review') >= 0 ? '' : mask(u.email), review: ids.indexOf('review') >= 0, providers: ids, since: u.created, mkt: !!pf.mkt, notify: (pf.notify || '').split(',').filter(Boolean) }, wallet: { free: w.free, paid: w.paid, own: JSON.parse(w.own || '[]'), migrated: !!w.migrated } };
 }
 async function sendMail(env, to, link, lang, code) {
   const T = {
@@ -194,6 +205,16 @@ export async function authApi(req, env, url) {
     return landing(env, fr);
   }
 
+  if (p === '/api/auth/review' && post) {   // 결제사 심사용 계정 하나만 아이디·비밀번호 로그인
+    if (!c.review) return J({ ok: false, reason: 'off' }, 404);
+    const ip = req.headers.get('cf-connecting-ip') || '', fk = 'rv-fail:' + ip + ':' + Math.floor(now() / 600000);
+    const fails = env.PUSH && ip ? (+(await env.PUSH.get(fk)) || 0) : 0;
+    if (fails >= 5) return J({ ok: false, reason: 'wait' }, 429);
+    const ok = (await same(env, String(body.id || '').trim().toLowerCase(), String(env.REVIEW_ID).trim().toLowerCase())) && (await same(env, String(body.pass || ''), String(env.REVIEW_PASS)));
+    if (!ok) { if (env.PUSH && ip) await env.PUSH.put(fk, String(fails + 1), { expirationTtl: 900 }); return J({ ok: false, reason: 'wrong' }, 401); }
+    const res = await finish(env, 'review', 'review', '', lang, true);
+    return J(Object.assign({ ok: true }, await me(env, res.uid)), 200, { 'Set-Cookie': await newSession(env, res.uid) });
+  }
   if (p === '/api/auth/email/send' && post && c.email) {
     const email = String(body.email || '').trim().toLowerCase();
     if (!okEmail(email)) return J({ ok: false, reason: 'email' }, 400);
