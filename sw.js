@@ -5,7 +5,7 @@
  *    앱은 /version.txt로 새 버전을 알아채면 스스로 새로고침하므로(updCheck) 오래된 화면에 머물지 않는다.
  *  - 이름에 해시가 붙은 파일(js-*, lang-*)·그림(webp·png·jpg, /tarot/): '저장본 먼저'(내용이 바뀌면 이름이 바뀜)
  *  - 서버(API)·로그인·사진 분석 모델·관리자는 건드리지 않는다 */
-var CACHE = 'mymyme-v5';
+var CACHE = 'mymyme-v6';
 var SHELL = ['./', './daily-reflections.js', './icon-192.png', './icon-512.png', './manifest.webmanifest'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
