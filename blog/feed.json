@@ -2,6 +2,40 @@
   "version": 1,
   "items": [
     {
+      "id": "korean-mind-sauna-daily-stillness",
+      "lang": "en",
+      "audience": [
+        "ko",
+        "en"
+      ],
+      "published": "2026-12-10",
+      "title": "3 Minutes in a Korean Mind Sauna: Pop Your Worry Bubbles & Reset",
+      "summary": "Hot bath 1m, cold plunge 30s, rest 1m30s & snack — plus a 7-breath singing bowl reset. Free, no signup.",
+      "url": "/blog/korean-mind-sauna-daily-stillness",
+      "image": "/blog/img/og-korean-mind-sauna-daily-stillness.png",
+      "test": "/?lang=en&go=sauna",
+      "tests": [
+        "sauna",
+        "still",
+        "room",
+        "bonds"
+      ],
+      "ko": {
+        "title": "한국 찜질방 감성 3분 마음 사우나 & 오늘의 고요 (영문)",
+        "summary": "온탕 1분·냉탕 걱정 방울 터뜨리기·평상 휴식·간식 고르기 3분 루틴과 싱잉볼 숨 7번을 영어로 소개했어요."
+      },
+      "push": {
+        "title": "양머리 소크랑 3분 마음 사우나 (영문)",
+        "body": "걱정 방울 터뜨리고 간식 고르는 3분 사우나와 싱잉볼 숨 7번, 영문 새 글이 올라왔어요."
+      },
+      "email": {
+        "subject": "영문 새 글: 양머리 소크와 3분 마음 사우나",
+        "body": "안녕하세요, 마마미예요.\n\n지친 20대를 위한 3분 리셋 루틴, '마음 사우나'와 '오늘의 고요'를 영문 블로그에 올렸어요.\n\n한국 찜질방에서 양머리 수건을 쓰고 온탕·냉탕·평상 휴식을 거치듯, 3분 동안 온탕 1분 → 냉탕 30초(걱정 방울 터뜨리기) → 평상 휴식 1분 30초 → 오늘의 간식 고르기까지 가볍게 쉬어 가는 흐름을 담았어요. 하루 첫 완료 시 +1 마마미코인도 받을 수 있어요.\n\n열기보다 고요가 필요한 날을 위한 '오늘의 고요(싱잉볼 울리고 숨 7번 · 이번 주 108번 울림 · 나만의 고요한 방)'와 익명·만 14세+ 기준으로 인사만 나누는 '함께하기'도 함께 소개했어요.\n\n치료나 진단이 아닌 가벼운 일상 휴식·재미와 자기이해용 콘텐츠예요. 해외 친구에게도 편하게 전해 보세요.",
+        "button": "글 읽어 보기"
+      },
+      "kakao": "(마마미 그레이) 양머리 소크랑 3분 마음 사우나! 걱정 방울 터뜨리고 숨 7번 쉬는 영문 새 글이 올라왔어요 ♨️"
+    },
+    {
       "id": "es-k-saju-tu-nombre-coreano",
       "lang": "es",
       "audience": [
