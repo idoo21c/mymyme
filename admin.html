@@ -361,6 +361,8 @@ function inviteHtml() {
 }
 /* 코인 채우기 상품: 칼렛스토어 둘러보기(+10) · 쿠팡 파트너스 추천템(보상 없음) */
 var SHOPA = { d: null, busy: false, msg: '' };
+var IXN = { msg: '' };
+function ixnRun(mode) { IXN.msg = '보내는 중…'; render(); wpost('/api/indexnow', { mode: mode }).then(function (j) { var l = j && j.last; if (mode === 'status') IXN.msg = l ? new Date(l.at).toLocaleString('ko-KR') + ' · ' + l.sent + '개 · ' + JSON.stringify(l.res) : '아직 보낸 기록이 없어요'; else IXN.msg = j && j.ok ? (j.sent ? j.sent + '개 주소를 알렸어요 (사이트맵 ' + j.total + '개) · 응답 ' + JSON.stringify(j.res) : '바뀐 주소가 없어요 (사이트맵 ' + j.total + '개)') : '보내지 못했어요 (' + (j && (j.reason || JSON.stringify(j.res))) + ')'; render(); }, function () { IXN.msg = '연결 실패'; render(); }); }
 function shopLines(a) { return (a || []).map(function (x) { return [x.name, x.desc, x.url].join(' | '); }).join('\n'); }
 function shopParse(t, kind) {
   return String(t || '').split(/\r?\n/).map(function (l, i) {
@@ -617,7 +619,10 @@ function pushTab() {
     '<label class="small">누르면 열 주소 (사이트 안 경로)<input id="pu" value="/" style="width:100%;height:42px;font-size:15px"></label>' +
     '<div class="row" style="gap:8px;flex-wrap:wrap"><input id="psid" placeholder="테스트 받을 익명번호 (지갑의 \'내 번호\')" style="flex:1;min-width:200px;height:42px;font-size:14px"><button class="sec" id="pushTest"' + (PUSH.busy ? ' disabled' : '') + '>이 번호로만 테스트</button></div>' +
     '<button id="pushAll"' + (PUSH.busy ? ' disabled' : '') + ' style="height:46px">모든 구독자에게 보내기</button>' +
-    (PUSH.log.length ? '<div class="col small" style="gap:4px">' + PUSH.log.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' : '') + '</div>';
+    (PUSH.log.length ? '<div class="col small" style="gap:4px">' + PUSH.log.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' : '') + '</div>' +
+    '<div class="card col" style="gap:8px;margin-top:14px"><b>검색엔진에 알리기 (IndexNow · 네이버·빙)</b><span class="small">3시간마다 사이트맵에서 바뀐 주소를 자동으로 알려요. 새 글을 올린 직후 바로 알리고 싶을 때 누르세요.</span>' +
+    '<div class="row" style="gap:6px;flex-wrap:wrap"><button class="sec" id="ixnRecent">바뀐 주소만 지금 알리기</button><button class="sec" id="ixnAll">전체 주소 다시 알리기</button><button class="sec" id="ixnStatus">마지막 결과 보기</button></div>' +
+    (IXN.msg ? '<span class="small" style="white-space:pre-wrap">' + esc(IXN.msg) + '</span>' : '') + '</div>';
 }
 function pushSend(only) {
   var t = (document.getElementById('pt').value || '').trim(), b = (document.getElementById('pb').value || '').trim(), u = (document.getElementById('pu').value || '/').trim(), sid = (document.getElementById('psid').value || '').trim();
@@ -1862,6 +1867,9 @@ document.addEventListener('click', function (e) {
   else if (b.dataset.tview) { TABLEVIEW[b.dataset.tview] = !TABLEVIEW[b.dataset.tview]; render(); }
   else if (b.dataset.pfilter) { PFILTER = b.dataset.pfilter; render(); }
   else if (b.id === 'csv') downloadCsv();
+  else if (b.id === 'ixnRecent') ixnRun('recent');
+  else if (b.id === 'ixnAll') { if (confirm('사이트맵 전체 주소를 네이버·빙에 다시 알릴까요?')) ixnRun('all'); }
+  else if (b.id === 'ixnStatus') ixnRun('status');
   else if (b.id === 'pushTest') pushSend(true);
   else if (b.id === 'madmReload') { MADM.d = null; render(); }
   else if (b.id === 'shopSave') { var sv = shopParse(document.getElementById('shopVisit').value, 'visit'), sc = shopParse(document.getElementById('shopCp').value, 'cp'); SHOPA.busy = true; render(); wpost('/api/shop/admin', { op: 'set', visit: sv, cp: sc }).then(function (j) { SHOPA.busy = false; if (j && j.ok) { SHOPA.d = j; SHOPA.shopVisit = SHOPA.shopCp = null; SHOPA.msg = '저장했어요 · 칼렛스토어 ' + j.visit.length + '개, 쿠팡 ' + j.cp.length + '개' + (j.dropped ? ' (주소 형식이 맞지 않아 ' + j.dropped + '줄은 뺐어요)' : '') + ' · 앱에서 지갑을 다시 열면 바로 보여요'; } else SHOPA.msg = '저장하지 못했어요 (' + (j && j.reason) + ')'; render(); }); }
