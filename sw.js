@@ -5,7 +5,12 @@
  *    앱은 /version.txt로 새 버전을 알아채면 스스로 새로고침하므로(updCheck) 오래된 화면에 머물지 않는다.
  *  - 이름에 해시가 붙은 파일(js-*, lang-*)·그림(webp·png·jpg, /tarot/): '저장본 먼저'(내용이 바뀌면 이름이 바뀜)
  *  - 서버(API)·로그인·사진 분석 모델·관리자는 건드리지 않는다 */
-var CACHE = 'mymyme-v6';
+var CACHE = 'mymyme-v7';
+/* 12/13: 앱 첫 화면('./')으로 가로채면 안 되는 주소.
+ *  - PASS: 블로그·문서·지역 페이지(화면 이동일 때 서버 페이지를 그대로 보여준다). 예전엔 /blog/로 들어가도 앱 첫 화면이 떠서 블로그가 안 보였다.
+ *  - PASS_FILE: RSS·사이트맵·llms 같은 SEO 파일은 저장하지 않고 늘 서버에서 받는다(내용이 자주 바뀐다). */
+var PASS = /^\/(blog|about|faq|tests|types|saju|temples|privacy|terms|refund|s|en|ja|th|vi|es|zh-CN|zh-TW)(\/|$)/;
+var PASS_FILE = /^\/(rss\.xml|sitemap\.xml|llms\.txt|llms-full\.txt|robots\.txt|legal\.json)$/;
 var SHELL = ['./', './daily-reflections.js', './icon-192.png', './icon-512.png', './manifest.webmanifest'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
@@ -19,6 +24,8 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET' || url.origin !== self.location.origin || p.indexOf('admin') >= 0) return;
   if (p.indexOf('/api/') === 0 || p.indexOf('/auth/') === 0 || p === '/version.txt' || p === '/sw.js') return;   // 로그인·지갑 응답, 버전 확인은 저장하지 않는다
   if (p.indexOf('/hands/') === 0 || p.indexOf('/face/') === 0) return;   // 사진 분석 모델(수 MB~19MB)은 브라우저 기본 캐시에 맡긴다
+  if (PASS_FILE.test(p)) return;   // RSS·사이트맵·llms·robots·legal: 저장하지 않고 늘 서버에서
+  if (req.mode === 'navigate' && PASS.test(p)) return;   // 블로그·문서·지역 페이지 화면 이동은 앱 셸('./')로 가로채지 않고 서버 페이지로
   if (/^\/(js|lang)-[^/]+\.js$/.test(p) || /\.(webp|png|jpg|jpeg|svg)$/.test(p) || p.indexOf('/tarot/') === 0) {
     e.respondWith(caches.match(req).then(function (hit) { return hit || fetch(req).then(function (res) { return put(req, res); }); }));
     return;
