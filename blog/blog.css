@@ -353,8 +353,6 @@ table.data .tag::before{content:"";width:7px;height:7px;border-radius:50%;backgr
 .short:hover{border-color:var(--line-2);box-shadow:0 12px 30px rgba(30,33,64,.07)}
 .short-frame{position:relative;background:#15162B;aspect-ratio:9/16}
 .short-frame video,.short-frame iframe{position:absolute;inset:0;width:100%;height:100%;display:block;border:0;object-fit:cover;background:#15162B}
-.short-len{position:absolute;right:9px;bottom:9px;z-index:2;border-radius:7px;background:rgba(15,16,32,.72);color:#FFF9EC;
-  font-size:11px;font-weight:700;letter-spacing:.04em;padding:3px 7px;line-height:1.3;pointer-events:none}
 .short-body{display:flex;flex-direction:column;gap:8px;padding:14px 15px 16px;flex:1}
 .short-kicker{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .short-kicker .badge{font-size:10.5px;padding:4px 9px;letter-spacing:.04em}
