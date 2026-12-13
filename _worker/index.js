@@ -7,6 +7,7 @@ import { payApi } from './payapi.js';
 import { membersApi, memberSet } from './members.js';
 import { reportsApi } from './reports.js';
 import { resultsApi } from './results.js';
+import { indexNowRun, indexNowLast } from './indexnow.js';
 /* MyMyMe 웹 푸시 Worker (Cloudflare).
  * /api/push/* 만 이 코드가 처리하고, 나머지 주소는 정적 파일(사이트)을 그대로 돌려준다.
  * - 구독 정보(엔드포인트·키)는 KV(PUSH)에만 저장한다. 서버 비밀키(VAPID)는 처음 요청 때 Worker가 직접 만들어 KV에 둔다(저장소·채팅 어디에도 안 나감).
@@ -185,6 +186,12 @@ async function stillPresence(req, env) {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (url.pathname === '/api/indexnow' && req.method === 'POST') {   // 12/13 관리자: 검색엔진(네이버·빙)에 바뀐 주소 알리기
+      let b = {}; try { b = await req.json(); } catch (e) {}
+      if (!(await isAdmin(b.key, env, req))) return json({ ok: false, reason: 'auth' }, 403);
+      if (b.mode === 'status') return json({ ok: true, last: await indexNowLast(env) });
+      try { return json(await indexNowRun(env, b.mode === 'all' ? 'all' : 'recent')); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
+    }
     if (url.pathname.startsWith('/api/match/')) {
       if (!env.PUSH) return json({ ok: false, reason: 'no-kv' }, 503);
       env.NOTIFY = (sid, payload) => notifySid(env, sid, payload);
@@ -232,5 +239,7 @@ export default {
     }
     if (url.pathname.startsWith('/c/')) return compatShare(req, env, url);
     return env.ASSETS.fetch(req);
-  }
+  },
+  /* 크론(3시간마다): sitemap.xml에서 바뀐 주소만 IndexNow로 알림. 배포로 lastmod가 바뀌면 다음 크론 때 자동으로 나간다 */
+  async scheduled(ev, env, ctx) { ctx.waitUntil(indexNowRun(env, 'recent').catch(() => null)); }
 };
