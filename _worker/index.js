@@ -8,6 +8,7 @@ import { membersApi, memberSet } from './members.js';
 import { reportsApi } from './reports.js';
 import { resultsApi } from './results.js';
 import { indexNowRun, indexNowLast } from './indexnow.js';
+import { plusCron } from './plus.js';
 /* MyMyMe 웹 푸시 Worker (Cloudflare).
  * /api/push/* 만 이 코드가 처리하고, 나머지 주소는 정적 파일(사이트)을 그대로 돌려준다.
  * - 구독 정보(엔드포인트·키)는 KV(PUSH)에만 저장한다. 서버 비밀키(VAPID)는 처음 요청 때 Worker가 직접 만들어 KV에 둔다(저장소·채팅 어디에도 안 나감).
@@ -241,5 +242,5 @@ export default {
     return env.ASSETS.fetch(req);
   },
   /* 크론(3시간마다): sitemap.xml에서 바뀐 주소만 IndexNow로 알림. 배포로 lastmod가 바뀌면 다음 크론 때 자동으로 나간다 */
-  async scheduled(ev, env, ctx) { ctx.waitUntil(indexNowRun(env, 'recent').catch(() => null)); }
+  async scheduled(ev, env, ctx) { ctx.waitUntil(indexNowRun(env, 'recent').catch(() => null)); ctx.waitUntil(plusCron(env).catch(() => null)); }   // 플러스 갱신 결제·보너스·안내도 같은 3시간 크론
 };
