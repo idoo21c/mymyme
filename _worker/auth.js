@@ -13,6 +13,7 @@
  * 12/10 결제사 심사용 계정: 비밀 REVIEW_ID·REVIEW_PASS(샘이 클라우드플레어에 직접)가 있을 때만, 그 계정 하나만 아이디·비밀번호로 들어온다(/?review=1).
  *   일반 회원은 여전히 비밀번호가 없다. 5번 틀리면 10분 막힘. 결제 미리 써 보기 허용: 심사용 계정 + 비밀 PAY_TEST_EMAILS(쉼표 목록). PAY_OPEN=1이면 모두. */
 import { payKeyState } from './payapi.js';
+import { plusInfo } from './plus.js';
 const SITE = 'https://mymyme.app';
 const DAY = 864e5, SESSION_DAYS = 90, DEVICE_DAYS = 365, EMAIL_MIN = 15, MIGRATE_MAX = 500;
 const ITEMS = ['ny2027', 'group', 'brainx', 'moneyx', 'aix', 'genx', 'templex', 'palmx', 'adhdx', 'careerx', 'burnoutx', 'lovex', 'attachx', 'sokx'];
@@ -155,7 +156,8 @@ async function me(env, uid) {
   const w = await env.DB.prepare('SELECT free, paid, own, migrated FROM wallet WHERE user_id = ?').bind(uid).first() || { free: 0, paid: 0, own: '[]', migrated: 0 };
   const pf = await env.DB.prepare('SELECT mkt, notify FROM prefs WHERE user_id = ?').bind(uid).first() || { mkt: 0, notify: '' };
   const payOk = payAllowed(env, u.email, ids);
-  return { pay: { allowed: payOk, open: String(env.PAY_OPEN || '') === '1' }, user: { email: ids.indexOf('review') >= 0 ? '' : mask(u.email), review: ids.indexOf('review') >= 0, providers: ids, since: u.created, mkt: !!pf.mkt, notify: (pf.notify || '').split(',').filter(Boolean) }, wallet: { free: w.free, paid: w.paid, own: JSON.parse(w.own || '[]'), migrated: !!w.migrated } };
+  const plus = await plusInfo(env, uid).catch(() => ({ active: false }));
+  return { plus, pay: { allowed: payOk, open: String(env.PAY_OPEN || '') === '1' }, user: { email: ids.indexOf('review') >= 0 ? '' : mask(u.email), review: ids.indexOf('review') >= 0, providers: ids, since: u.created, mkt: !!pf.mkt, notify: (pf.notify || '').split(',').filter(Boolean) }, wallet: { free: w.free, paid: w.paid, own: JSON.parse(w.own || '[]'), migrated: !!w.migrated } };
 }
 async function sendMail(env, to, link, lang, code) {
   const T = {
