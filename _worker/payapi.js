@@ -23,8 +23,18 @@ const rid = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => 
 async function schema(db) {
   await db.batch([
     db.prepare('CREATE TABLE IF NOT EXISTS pay_orders (id TEXT PRIMARY KEY, user_id TEXT, item TEXT, coins INTEGER, amount INTEGER, status TEXT, payment_key TEXT, method TEXT, receipt TEXT, created INTEGER, done_at INTEGER, refund_at INTEGER, note TEXT)'),
-    db.prepare('CREATE INDEX IF NOT EXISTS idx_pay_user ON pay_orders (user_id, created)')
+    db.prepare('CREATE INDEX IF NOT EXISTS idx_pay_user ON pay_orders (user_id, created)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS pay_spends (rid TEXT PRIMARY KEY, user_id TEXT, at INTEGER, item TEXT, amt INTEGER, paid INTEGER)')
   ]);
+  for (const c of ['used INTEGER DEFAULT 0', 'refund_amt INTEGER', 'refund_coins INTEGER']) { try { await db.prepare('ALTER TABLE pay_orders ADD COLUMN ' + c).run(); } catch (e) {} }   // 12/15 유상 코인 사용량·환불액(이미 있으면 넘어감)
+}
+/* 12/15 환불 금액(환불 정책 1항): 결제 후 7일 안에 하나도 안 썼으면 전액.
+   그 밖에는 남은 유상 코인 중 보너스를 뺀 몫(보너스부터 쓴 것으로 봄)을 1코인 100원으로 계산해 10%를 뺀다(10원 단위 내림). 이용권(plus_*)은 관리자가 금액을 정한다 */
+export function refundWon(o, t) {
+  if (!o || o.status !== 'done' && o.status !== 'refund_req' || !(o.coins > 0)) return 0;
+  const used = Math.max(0, o.used || 0), left = Math.max(0, o.coins - used), base = Math.floor(o.amount / 100);
+  if (used === 0 && (t || Date.now()) - (o.done_at || 0) < 7 * 864e5) return o.amount;
+  return Math.floor(Math.min(base, left) * 90 / 10) * 10;
 }
 /* 키 상태: ok | missing | widget(결제위젯 키 gck/gsk는 결제창에서 안 됨) | mixed(테스트·실서비스 섞임) | bad. 값은 밖으로 내보내지 않는다 */
 export function payKeyState(env) {
@@ -62,8 +72,12 @@ async function grant(env, o, pay) {   // 승인된 주문 하나를 지갑에 �
   ]);
   return true;
 }
-const view = (o) => ({ id: o.id, item: o.item, coins: o.coins, amount: o.amount, status: o.status, method: o.method || '', receipt: o.receipt || '', at: o.done_at || o.created,
-  refundable: o.status === 'done' && now() - (o.done_at || 0) < 7 * 864e5 });
+const view = (o) => {
+  const isPass = /^plus_/.test(o.item), used = Math.max(0, o.used || 0), est = isPass ? null : refundWon(o);
+  return { id: o.id, item: o.item, coins: o.coins, amount: o.amount, status: o.status, method: o.method || '', receipt: o.receipt || '', at: o.done_at || o.created,
+    used, left: Math.max(0, (o.coins || 0) - used), refundEst: est, refundAmt: o.refund_amt == null ? null : o.refund_amt, refundCoins: o.refund_coins == null ? null : o.refund_coins,
+    refundable: o.status === 'done' && (isPass ? now() - (o.done_at || 0) < 365 * 864e5 : est > 0) };
+};
 
 
 export async function payApi(req, env, url, isAdmin) {
@@ -81,15 +95,20 @@ export async function payApi(req, env, url, isAdmin) {
     }
     const o = await env.DB.prepare('SELECT * FROM pay_orders WHERE id = ?').bind(String(body.id || '')).first();
     if (!o || !/^(done|refund_req)$/.test(o.status) || !o.payment_key) return J({ ok: false, reason: 'state' }, 400);
+    // 환불 금액: 관리자가 적은 금액(이용권·특수 사례) 또는 규정 계산값. 결제 금액을 넘을 수 없다
+    const want = body.amount != null && body.amount !== '' ? Math.floor(+body.amount) : (PASSES[o.item] ? o.amount : refundWon(o));
+    if (!(want > 0) || want > o.amount) return J({ ok: false, reason: 'amount', est: refundWon(o) }, 400);
+    const cbody = { cancelReason: String(body.reason || '고객 요청 환불').slice(0, 200) };
+    if (want < o.amount) cbody.cancelAmount = want;   // 부분 취소
     const r = await fetch(TOSS + '/' + encodeURIComponent(o.payment_key) + '/cancel', { method: 'POST', headers: { Authorization: basic(K.sk), 'Content-Type': 'application/json', 'Idempotency-Key': 'cancel_' + o.id },
-      body: JSON.stringify({ cancelReason: String(body.reason || '고객 요청 환불').slice(0, 200) }) });
+      body: JSON.stringify(cbody) });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok || j.status !== 'CANCELED') return J({ ok: false, reason: 'toss', code: j.code || '', message: j.message || '' }, 502);
-    const t = now();
+    if (!r.ok || !/^(CANCELED|PARTIAL_CANCELED)$/.test(j.status)) return J({ ok: false, reason: 'toss', code: j.code || '', message: j.message || '' }, 502);
+    const t = now(), back = Math.max(0, o.coins - (o.used || 0));   // 아직 안 쓴 유상 코인만 회수
     await env.DB.batch([
-      env.DB.prepare("UPDATE pay_orders SET status = 'refunded', refund_at = ? WHERE id = ?").bind(t, o.id),
-      env.DB.prepare('UPDATE wallet SET paid = MAX(0, paid - ?), updated = ? WHERE user_id = ?').bind(o.coins, t, o.user_id),
-      env.DB.prepare('INSERT INTO ledger (user_id, at, op, pool, amt, item) VALUES (?, ?, ?, ?, ?, ?)').bind(o.user_id, t, 'refund-pay', 'paid', -o.coins, o.id)
+      env.DB.prepare("UPDATE pay_orders SET status = 'refunded', refund_at = ?, refund_amt = ?, refund_coins = ?, used = coins WHERE id = ?").bind(t, want, back, o.id),
+      env.DB.prepare('UPDATE wallet SET paid = MAX(0, paid - ?), updated = ? WHERE user_id = ?').bind(back, t, o.user_id),
+      env.DB.prepare('INSERT INTO ledger (user_id, at, op, pool, amt, item) VALUES (?, ?, ?, ?, ?, ?)').bind(o.user_id, t, 'refund-pay', 'paid', -back, o.id)
     ]);
     if (PASSES[o.item]) await plusRefund(env, o.user_id, o.item);   // 이용권을 환불하면 그만큼 기간을 줄인다
     return J({ ok: true });
@@ -105,7 +124,25 @@ export async function payApi(req, env, url, isAdmin) {
     return J({ ok: true, orders: rows.map(view) });
   }
   if (!post) return J({ ok: false, reason: 'method' }, 405);
-  if (p === '/api/pay/plus/claim') return plusApi(p, body, env, uid);   // 보너스 받기는 결제가 닫혀 있어도
+  if (p === '/api/pay/plus/claim') return plusApi(p, body, env, uid);
+  if (p === '/api/pay/spend') {   // 12/15 코인 사용 기록: 기기가 무료 코인부터 쓰고 모자란 몫(paid)만큼 유상 코인을 썼다고 알린다. 오래된 결제부터 차감(한 번만)
+    const rid = String(body.rid || '').slice(0, 40), amt = Math.max(0, Math.floor(+body.amt || 0)), item = String(body.item || '').slice(0, 40);
+    let paid = Math.max(0, Math.min(amt, Math.floor(+body.paid || 0)));
+    if (!/^[a-z0-9]{8,40}$/.test(rid) || !amt) return J({ ok: false, reason: 'bad' }, 400);
+    const dup = await env.DB.prepare('SELECT 1 AS x FROM pay_spends WHERE rid = ?').bind(rid).first();
+    if (dup) return J({ ok: true, already: true });
+    const rows = (await env.DB.prepare("SELECT id, coins, used FROM pay_orders WHERE user_id = ? AND status = 'done' AND coins > COALESCE(used, 0) ORDER BY done_at").bind(uid).all()).results;
+    const t = now(), q = [];
+    let need = paid;
+    for (const r of rows) { if (!need) break; const take = Math.min(need, r.coins - (r.used || 0)); need -= take; q.push(env.DB.prepare('UPDATE pay_orders SET used = COALESCE(used, 0) + ? WHERE id = ?').bind(take, r.id)); }
+    paid -= need;   // 서버에 남은 유상 코인보다 많이 썼다고 하면 남은 만큼만
+    q.push(env.DB.prepare('INSERT INTO pay_spends (rid, user_id, at, item, amt, paid) VALUES (?, ?, ?, ?, ?, ?)').bind(rid, uid, t, item, amt, paid));
+    if (paid) q.push(env.DB.prepare('UPDATE wallet SET paid = MAX(0, paid - ?), updated = ? WHERE user_id = ?').bind(paid, t, uid));
+    if (paid) q.push(env.DB.prepare('INSERT INTO ledger (user_id, at, op, pool, amt, item) VALUES (?, ?, ?, ?, ?, ?)').bind(uid, t, 'spend', 'paid', -paid, item));
+    if (amt - paid) q.push(env.DB.prepare('INSERT INTO ledger (user_id, at, op, pool, amt, item) VALUES (?, ?, ?, ?, ?, ?)').bind(uid, t, 'spend', 'free', -(amt - paid), item));
+    await env.DB.batch(q);
+    return J({ ok: true, paid });
+  }   // 보너스 받기는 결제가 닫혀 있어도
   if (!allowed) return J({ ok: false, reason: 'closed' }, 403);
   if (!K.ok) return J({ ok: false, reason: 'keys' }, 503);
 
@@ -147,7 +184,7 @@ export async function payApi(req, env, url, isAdmin) {
   }
   if (p === '/api/pay/refund') {   // 환불 요청(7일 이내). 처리는 관리자가 확인 후
     const o = await env.DB.prepare('SELECT * FROM pay_orders WHERE id = ? AND user_id = ?').bind(String(body.orderId || ''), uid).first();
-    if (!o || o.status !== 'done') return J({ ok: false, reason: 'state' }, 400);
+    if (!o || o.status !== 'done' || !view(o).refundable) return J({ ok: false, reason: 'state' }, 400);
     await env.DB.prepare("UPDATE pay_orders SET status = 'refund_req', note = ? WHERE id = ?").bind(String(body.reason || '').slice(0, 200), o.id).run();
     return J({ ok: true });
   }
