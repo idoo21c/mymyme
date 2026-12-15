@@ -14,7 +14,14 @@ export const CATALOG = {
   p55: { coins: 55, won: 5000, name: '마이마이미 코인 55개 (보너스 5)' },
   p120: { coins: 120, won: 10000, name: '마이마이미 코인 120개 (보너스 20)' }
 };
-const ITEMS = Object.assign({}, CATALOG, PASSES);   // 주문 받을 수 있는 상품: 코인 + 플러스 이용권(coins 0)
+const ITEMS = Object.assign({}, CATALOG, PASSES);
+/* 12/15 첫 충전 보너스 +10%: 코인 결제를 한 번도 하지 않은 계정의 첫 코인 주문에 결제 금액의 10%만큼(1,000원당 1코인) 더 준다. 보너스라 환불 계산에서는 빠진다 */
+const FIRST_BONUS_RATE = 0.1;
+async function isFirstCharge(env, uid) {
+  const r = await env.DB.prepare("SELECT 1 AS x FROM pay_orders WHERE user_id = ? AND item LIKE 'p%' AND item NOT LIKE 'plus_%' AND status IN ('done','refund_req','refunded') LIMIT 1").bind(uid).first();
+  return !r;
+}
+const firstBonus = (won) => Math.floor(won / 100 * FIRST_BONUS_RATE);   // 주문 받을 수 있는 상품: 코인 + 플러스 이용권(coins 0)
 const TOSS = 'https://api.tosspayments.com/v1/payments';
 const J = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const now = () => Date.now();
@@ -118,7 +125,7 @@ export async function payApi(req, env, url, isAdmin) {
   if (!uid) return J({ ok: false, reason: 'login' }, 401);
   const ui = await userInfo(env, uid), allowed = payAllowed(env, ui.email, ui.ids);
 
-  if (p === '/api/pay/config') return J({ ok: true, allowed, ready: K.ok, test: K.test, clientKey: allowed && K.ok ? K.ck : '', items: ITEMS, plus: await plusInfo(env, uid) });
+  if (p === '/api/pay/config') return J({ ok: true, allowed, ready: K.ok, test: K.test, clientKey: allowed && K.ok ? K.ck : '', items: ITEMS, plus: await plusInfo(env, uid), first: await isFirstCharge(env, uid), firstRate: FIRST_BONUS_RATE });
   if (p === '/api/pay/history') {
     const rows = (await env.DB.prepare("SELECT * FROM pay_orders WHERE user_id = ? AND status IN ('done','refund_req','refunded') ORDER BY created DESC LIMIT 30").bind(uid).all()).results;
     return J({ ok: true, orders: rows.map(view) });
@@ -151,8 +158,9 @@ export async function payApi(req, env, url, isAdmin) {
     const recent = await env.DB.prepare('SELECT COUNT(*) AS n FROM pay_orders WHERE user_id = ? AND created > ?').bind(uid, now() - 3600e3).first();
     if (recent && recent.n >= 30) return J({ ok: false, reason: 'busy' }, 429);
     const id = 'mm' + new Date(now() + 9 * 3600e3).toISOString().slice(2, 10).replace(/-/g, '') + '_' + rid(16);   // 6~64자, 영문·숫자·_
-    await env.DB.prepare("INSERT INTO pay_orders (id, user_id, item, coins, amount, status, created) VALUES (?, ?, ?, ?, ?, 'pending', ?)").bind(id, uid, body.item, it.coins, it.won, now()).run();
-    return J({ ok: true, orderId: id, amount: it.won, orderName: it.name, customerKey: await customerKey(env, uid), clientKey: K.ck, test: K.test });
+    const bonus = CATALOG[body.item] && await isFirstCharge(env, uid) ? firstBonus(it.won) : 0;   // 첫 충전 보너스(승인 때 함께 지급)
+    await env.DB.prepare("INSERT INTO pay_orders (id, user_id, item, coins, amount, status, created) VALUES (?, ?, ?, ?, ?, 'pending', ?)").bind(id, uid, body.item, it.coins + bonus, it.won, now()).run();
+    return J({ ok: true, orderId: id, amount: it.won, coins: it.coins + bonus, firstBonus: bonus, orderName: it.name, customerKey: await customerKey(env, uid), clientKey: K.ck, test: K.test });
   }
   if (p === '/api/pay/confirm') {
     const id = String(body.orderId || ''), pk = String(body.paymentKey || ''), amt = Number(body.amount);
@@ -161,6 +169,9 @@ export async function payApi(req, env, url, isAdmin) {
     if (o.status === 'done') return J({ ok: true, already: true, coins: o.coins, order: view(o), plus: PASSES[o.item] ? await plusInfo(env, uid) : null });
     if (o.status !== 'pending' || !pk) return J({ ok: false, reason: 'state' }, 400);
     if (amt !== o.amount) return J({ ok: false, reason: 'amount' }, 400);   // 주소창 금액이 주문과 다르면 승인하지 않는다
+    if (CATALOG[o.item] && o.coins > CATALOG[o.item].coins && !(await isFirstCharge(env, uid))) {   // 첫 충전 보너스는 한 번만(주문창을 두 개 열어 둔 경우)
+      o.coins = CATALOG[o.item].coins; await env.DB.prepare('UPDATE pay_orders SET coins = ? WHERE id = ?').bind(o.coins, o.id).run();
+    }
     let r = await fetch(TOSS + '/confirm', { method: 'POST', headers: { Authorization: basic(K.sk), 'Content-Type': 'application/json', 'Idempotency-Key': 'confirm_' + o.id },
       body: JSON.stringify({ paymentKey: pk, orderId: o.id, amount: o.amount }) });
     let j = await r.json().catch(() => ({}));
