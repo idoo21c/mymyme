@@ -1160,9 +1160,9 @@ function payTab() {
     (d.keys && d.keys !== 'ok' ? '<div class="card" style="border-color:#E8B4A0"><p class="small" style="color:#B5422A">' + ({ missing: '토스 키가 아직 없어요(TOSS_CLIENT_KEY·TOSS_SECRET_KEY).', widget: '키 종류가 맞지 않아요: 결제위젯 연동 키(gck/gsk)가 들어 있어요. 토스 개발자센터 → API 키 → API 개별 연동 키(ck/sk)로 바꿔 주세요.', mixed: '테스트 키와 실서비스 키가 섞여 있어요. 같은 종류 한 쌍으로 넣어 주세요.', bad: '키 형식이 맞지 않아요. API 개별 연동 키(ck/sk)를 넣어 주세요.' }[d.keys] || d.keys) + '</p></div>' : '') +
     (d.test ? '<div class="card"><p class="small" style="color:#1D5A8A">테스트 키로 연결돼 있어요. 실제로 돈이 오가지 않아요.</p></div>' : '') +
     '<div class="card"><div class="row between"><h2>최근 결제 ' + O.length + '</h2><button class="sec mini" data-padm="reload">새로고침</button></div>' +
-    (O.length ? '<table class="tbl"><thead><tr><th>시각</th><th>주문번호</th><th>상품</th><th>금액</th><th>수단</th><th>상태</th><th></th></tr></thead><tbody>' + O.map(function (o) {
-      return '<tr><td>' + new Date(o.at).toLocaleString('ko-KR') + '</td><td><code>' + esc(o.id) + '</code></td><td>' + o.coins + '코인</td><td>' + o.amount.toLocaleString('ko-KR') + '원</td><td>' + esc(o.method || '') + '</td><td>' + (st[o.status] || o.status) + (o.note ? '<br><span class="xs muted">' + esc(o.note) + '</span>' : '') + '</td><td>' +
-        (o.status !== 'refunded' ? '<button class="sec mini" data-padm="cancel" data-id="' + esc(o.id) + '">취소·환불</button>' : '') + '</td></tr>';
+    (O.length ? '<table class="tbl"><thead><tr><th>시각</th><th>주문번호</th><th>상품</th><th>금액</th><th>수단</th><th>유상 코인 사용</th><th>상태</th><th></th></tr></thead><tbody>' + O.map(function (o) {
+      return '<tr><td>' + new Date(o.at).toLocaleString('ko-KR') + '</td><td><code>' + esc(o.id) + '</code></td><td>' + o.coins + '코인</td><td>' + o.amount.toLocaleString('ko-KR') + '원</td><td>' + esc(o.method || '') + '</td><td>' + (/^plus_/.test(o.item) ? '이용권' : o.used + '/' + o.coins + '<br><span class="xs muted">규정 환불 ' + (o.refundEst != null ? o.refundEst.toLocaleString('ko-KR') + '원' : '-') + '</span>') + '</td><td>' + (st[o.status] || o.status) + (o.refundAmt != null ? '<br><span class="xs muted">환불 ' + o.refundAmt.toLocaleString('ko-KR') + '원</span>' : '') + (o.note ? '<br><span class="xs muted">' + esc(o.note) + '</span>' : '') + '</td><td>' +
+        (o.status !== 'refunded' ? '<button class="sec mini" data-padm="cancel" data-id="' + esc(o.id) + '" data-est="' + (o.refundEst != null ? o.refundEst : o.amount) + '" data-amt="' + o.amount + '">취소·환불</button>' : '') + '</td></tr>';
     }).join('') + '</tbody></table>' : '<p class="small muted">아직 결제가 없어요</p>') + '</div>' +
     '<div class="card"><p class="small muted">취소·환불을 누르면 토스페이먼츠에서 결제를 취소하고 그 계정 지갑의 유상 코인을 회수해요. 이용자 기기에 이미 들어간 코인은 따로 빠지지 않으니, 환불 정책(7일·미사용)을 확인한 뒤 눌러 주세요.</p></div>';
 }
@@ -1849,7 +1849,8 @@ document.addEventListener('click', function (e) {
   else if (b.dataset.calm) { CALM = b.dataset.calm; render(); }
   else if (b.dataset.dayre) { delete DAYD[b.dataset.dayre]; render(); }
   else if (b.dataset.padm) { if (b.dataset.padm === 'reload') { PADM.d = null; render(); return; }
-    if (b.dataset.padm === 'cancel' && confirm('이 결제를 취소하고 환불할까요? 토스페이먼츠에서 바로 취소돼요.')) wpost('/api/pay/admin/cancel', { id: b.dataset.id }).then(function (j) { alert(j && j.ok ? '취소했어요' : '취소하지 못했어요: ' + ((j && (j.message || j.reason)) || '')); PADM.d = null; render(); }); }
+    var amtIn = b.dataset.padm === 'cancel' ? prompt('환불할 금액(원). 결제 ' + (+b.dataset.amt).toLocaleString('ko-KR') + '원 · 규정 계산 ' + (+b.dataset.est).toLocaleString('ko-KR') + '원. 이용권은 규정에 맞게 직접 정해 주세요. 토스페이먼츠에서 바로 취소돼요.', b.dataset.est) : null;
+    if (b.dataset.padm === 'cancel' && amtIn != null && amtIn !== '') wpost('/api/pay/admin/cancel', { id: b.dataset.id, amount: Math.floor(+String(amtIn).replace(/[^0-9]/g, '')) }).then(function (j) { alert(j && j.ok ? '취소했어요' : '취소하지 못했어요: ' + ((j && (j.message || j.reason)) || '')); PADM.d = null; render(); }); }
   else if (b.dataset.ladm) { var lo = b.dataset.ladm; if (lo === 'reload') { LADM.d = null; render(); return; } if (lo === 'delete' && !confirm('이 말을 지울까요? 되돌릴 수 없어요.')) return; b.disabled = true; wpost('/api/lounge/admin', { op: lo, id: +b.dataset.lid }).then(function () { LADM.d = null; render(); }); }
   else if (b.dataset.tab) { TAB = b.dataset.tab; NAVOPEN = false; if (TAB === 'reports') RPT.st = null; render(); window.scrollTo(0, 0); }
   else if (b.dataset.rpf !== undefined) { RPT.filter = b.dataset.rpf; RPT.st = null; render(); }
