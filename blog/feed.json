@@ -2,6 +2,40 @@
   "version": 1,
   "items": [
     {
+      "id": "vi-mind-sauna-3-phut",
+      "lang": "vi",
+      "audience": [
+        "ko",
+        "vi"
+      ],
+      "published": "2026-12-16",
+      "title": "Tin nhắn gõ rồi xóa lần thứ ba, hôm nay 3 phút xông hơi tâm hồn",
+      "summary": "Bể nóng 1 phút chọc vỡ bong bóng lo âu, bể lạnh 30 giây, nghỉ 1 phút 30 giây, chọn món ăn vặt — đúng 3 phút.",
+      "url": "/blog/vi-mind-sauna-3-phut",
+      "image": "/blog/img/og-vi-mind-sauna-3-phut.png",
+      "test": "/?lang=vi&go=sauna",
+      "tests": [
+        "sauna",
+        "still",
+        "room",
+        "bonds"
+      ],
+      "ko": {
+        "title": "베트남어판: 3분 마음 사우나, 베트남 20대에게",
+        "summary": "베트남어판 새 글. Zalo에 썼다 지운 세 번째 문장에서 시작해 베트남 20대 감성으로 다시 쓴 3분 마음 사우나. 온탕 1분·냉탕 30초·휴식 1분 30초와 간식 4종, 번아웃 체크리스트까지."
+      },
+      "push": {
+        "title": "베트남어판 새 글: 3분 마음 사우나",
+        "body": "Zalo에 썼다 지운 세 번째 문장인 날, 3분 마음 사우나 이야기가 베트남어로도 올라왔어요."
+      },
+      "email": {
+        "subject": "베트남어판 새 글: 3분 마음 사우나",
+        "body": "안녕하세요, 마마미예요.\n\n블로그에 베트남어판 글 'Tin nhắn gõ rồi xóa lần thứ ba, hôm nay 3 phút xông hơi tâm hồn'을 올렸어요.\n\n베트남에서는 카톡 대신 Zalo를 쓰고, 퇴근길에 오토바이로 40분을 막히고 돌아와도 단톡방 알림은 그대로 쌓여 있어요. 그래서 한국어 글을 그대로 옮기지 않고, 'em xin lỗi, hôm nay em không kịp'를 세 번 썼다 지운 밤 같은 장면에서 시작했어요.\n\n앱의 '마음 사우나'는 베트남어 화면에서 'Xông hơi tâm hồn'이에요. 온탕은 Bể nóng, 냉탕은 Bể lạnh, 휴식은 Nghỉ이고, 뜨거운 물 1분 동안 'bong bóng lo âu'를 톡톡 터뜨리면 'Đã chọc vỡ N bong bóng'만 세어 줘요. 걱정을 입력하는 칸은 없어요.\n\n간식은 식혜(Sikhye nước gạo)·바나나우유·맥반석 계란·아이스 커피 네 가지, 하루 처음 마치면 +1 xu, 'Nhật ký xông hơi tuần này'는 최근 7일이에요. 기록은 휴대폰 안에만 저장돼요.\n\n번아웃은 세계보건기구 ICD-11(QD85) 정의를 그대로 인용했고, 3분으로 번아웃이 풀린다는 식의 효능 단정은 넣지 않았어요. 베트남 독자를 위해 'Ngày mai' 상담 전화 096 306 1414(무료, 수~일 13:00–20:30)와 응급 115도 함께 적었어요.\n\n재미와 자기이해용 콘텐츠이고, 진단이나 치료가 아니에요. 궁금하면 아래 버튼에서 이어서 볼 수 있어요.",
+        "button": "글 읽어 보기"
+      },
+      "kakao": "(마마미 그레이) Zalo에 썼다 지운 세 번째 문장인 날, 3분 마음 사우나 어때요? 베트남어판 새 글도 올라왔어요 ♨️"
+    },
+    {
       "id": "ko-year-end-procrastination-reset",
       "lang": "ko",
       "audience": [
