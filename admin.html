@@ -228,19 +228,19 @@ function bindCharts() {
 function rate(a, b) { return b ? Math.round(a / b * 100) : null; }
 /* ---------- 달력: 하루를 골라 그날 데이터만 보기 ---------- */
 function kstToday() { var d = new Date(Date.now() + 9 * 3600e3); return d.toISOString().slice(0, 10); }
-var DAYSEL = kstToday(), CALM = DAYSEL.slice(0, 7);
+var DAYSEL = kstToday(), TRM = DAYSEL.slice(0, 7);   // 일자별 보기 달력의 달(📅 캘린더 탭의 CALM과 따로)
 function dayRow(date) { return (DATA.daily || []).filter(function (x) { return x.date === date; })[0] || null; }
 function calendarHtml() {
-  var y = +CALM.slice(0, 4), m = +CALM.slice(5, 7), first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(), days = new Date(Date.UTC(y, m, 0)).getUTCDate(), today = kstToday();
-  var max = 1; (DATA.daily || []).forEach(function (x) { if (x.date.slice(0, 7) === CALM) max = Math.max(max, x.visit || 0); });
+  var y = +TRM.slice(0, 4), m = +TRM.slice(5, 7), first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(), days = new Date(Date.UTC(y, m, 0)).getUTCDate(), today = kstToday();
+  var max = 1; (DATA.daily || []).forEach(function (x) { if (x.date.slice(0, 7) === TRM) max = Math.max(max, x.visit || 0); });
   var cells = '';
   for (var i = 0; i < first; i++) cells += '<span></span>';
   for (var dd = 1; dd <= days; dd++) {
-    var key = CALM + '-' + (dd < 10 ? '0' : '') + dd, r = dayRow(key), v = r ? r.visit || 0 : 0, fut = key > today, sel = key === DAYSEL;
+    var key = TRM + '-' + (dd < 10 ? '0' : '') + dd, r = dayRow(key), v = r ? r.visit || 0 : 0, fut = key > today, sel = key === DAYSEL;
     var bg = v ? 'rgba(75,63,199,' + (0.1 + 0.6 * v / max).toFixed(2) + ')' : 'transparent', dark = v / max > 0.55;
     cells += '<button class="calday" data-day="' + key + '"' + (fut ? ' disabled' : '') + ' style="background:' + bg + ';color:' + (dark ? '#fff' : 'var(--ink)') + ';' + (sel ? 'outline:2.5px solid var(--coral);outline-offset:-2px;' : '') + (fut ? 'opacity:.35;' : '') + '"><b>' + dd + '</b><span>' + (v ? v + '명' : '') + '</span></button>';
   }
-  return '<div class="card"><div class="row between"><button class="sec" data-calm="-1">‹</button><h2 style="margin:0">' + y + '년 ' + m + '월</h2><button class="sec" data-calm="1">›</button></div>' +
+  return '<div class="card"><div class="row between"><button class="sec" data-trm="-1">‹</button><h2 style="margin:0">' + y + '년 ' + m + '월</h2><button class="sec" data-trm="1">›</button></div>' +
     '<div class="calgrid" style="margin-top:10px">' + ['일', '월', '화', '수', '목', '금', '토'].map(function (w) { return '<span class="calw">' + w + '</span>'; }).join('') + cells + '</div>' +
     '<p class="small muted" style="margin-top:8px">날짜를 누르면 그날 데이터만 보여요. 칸 색이 진할수록 방문자가 많은 날이에요. (한국 시간 기준)</p></div>';
 }
@@ -1866,6 +1866,7 @@ document.addEventListener('click', function (e) {
   else if (b.id === 'gsend') { var gs = (document.getElementById('gsids').value || '').split(/[\s,]+/).filter(Boolean); giftTo(gs, +document.getElementById('gamt').value, document.getElementById('gmemo').value); }
   else if (b.dataset.gcancel) { if (confirm('이 선물을 취소할까요? 아직 받지 않은 선물만 취소돼요.')) { b.disabled = true; apost({ kind: 'admin_edit', op: 'coin_cancel', id: b.dataset.gcancel }).then(load, load); } }
   else if (b.dataset.day) { DAYSEL = b.dataset.day; render(); }
+  else if (b.dataset.trm) { var ty = +TRM.slice(0, 4), tm = +TRM.slice(5, 7) + (+b.dataset.trm); if (tm < 1) { tm = 12; ty--; } if (tm > 12) { tm = 1; ty++; } TRM = ty + '-' + (tm < 10 ? '0' : '') + tm; render(); }
   else if (b.dataset.calm) { var cy = +CALM.slice(0, 4), cm = +CALM.slice(5, 7) + (+b.dataset.calm); if (cm < 1) { cm = 12; cy--; } if (cm > 12) { cm = 1; cy++; } CALM = cy + '-' + (cm < 10 ? '0' : '') + cm; render(); }
   else if (b.dataset.tview) { TABLEVIEW[b.dataset.tview] = !TABLEVIEW[b.dataset.tview]; render(); }
   else if (b.dataset.pfilter) { PFILTER = b.dataset.pfilter; render(); }
