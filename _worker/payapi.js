@@ -21,7 +21,23 @@ async function isFirstCharge(env, uid) {
   const r = await env.DB.prepare("SELECT 1 AS x FROM pay_orders WHERE user_id = ? AND item LIKE 'p%' AND item NOT LIKE 'plus_%' AND status IN ('done','refund_req','refunded') LIMIT 1").bind(uid).first();
   return !r;
 }
-const firstBonus = (won) => Math.floor(won / 100 * FIRST_BONUS_RATE);   // 주문 받을 수 있는 상품: 코인 + 플러스 이용권(coins 0)
+const firstBonus = (won) => Math.floor(won / 100 * FIRST_BONUS_RATE);
+/* 12/16 유상 코인 유효기간: 결제일로부터 1년(토스페이먼츠 심사 요청). 지나면 남은 코인을 소멸 처리한다(크론) */
+export const COIN_VALID_MS = 365 * 864e5;
+export async function payExpireCron(env) {
+  if (!env.DB) return { ok: false };
+  await schema(env.DB);
+  const t = now(), rows = (await env.DB.prepare("SELECT id, user_id, coins, used FROM pay_orders WHERE status = 'done' AND item LIKE 'p%' AND item NOT LIKE 'plus_%' AND done_at < ? AND coins > COALESCE(used, 0) LIMIT 200").bind(t - COIN_VALID_MS).all()).results;
+  for (const o of rows) {
+    const left = o.coins - (o.used || 0);
+    await env.DB.batch([
+      env.DB.prepare('UPDATE pay_orders SET used = coins, expired = ? WHERE id = ?').bind(left, o.id),
+      env.DB.prepare('UPDATE wallet SET paid = MAX(0, paid - ?), updated = ? WHERE user_id = ?').bind(left, t, o.user_id),
+      env.DB.prepare('INSERT INTO ledger (user_id, at, op, pool, amt, item) VALUES (?, ?, ?, ?, ?, ?)').bind(o.user_id, t, 'expire', 'paid', -left, o.id)
+    ]);
+  }
+  return { ok: true, expired: rows.length };
+}   // 주문 받을 수 있는 상품: 코인 + 플러스 이용권(coins 0)
 const TOSS = 'https://api.tosspayments.com/v1/payments';
 const J = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const now = () => Date.now();
@@ -33,7 +49,7 @@ async function schema(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS idx_pay_user ON pay_orders (user_id, created)'),
     db.prepare('CREATE TABLE IF NOT EXISTS pay_spends (rid TEXT PRIMARY KEY, user_id TEXT, at INTEGER, item TEXT, amt INTEGER, paid INTEGER)')
   ]);
-  for (const c of ['used INTEGER DEFAULT 0', 'refund_amt INTEGER', 'refund_coins INTEGER']) { try { await db.prepare('ALTER TABLE pay_orders ADD COLUMN ' + c).run(); } catch (e) {} }   // 12/15 유상 코인 사용량·환불액(이미 있으면 넘어감)
+  for (const c of ['used INTEGER DEFAULT 0', 'refund_amt INTEGER', 'refund_coins INTEGER', 'expired INTEGER']) { try { await db.prepare('ALTER TABLE pay_orders ADD COLUMN ' + c).run(); } catch (e) {} }   // 12/15 유상 코인 사용량·환불액(이미 있으면 넘어감)
 }
 /* 12/15 환불 금액(환불 정책 1항): 결제 후 7일 안에 하나도 안 썼으면 전액.
    그 밖에는 남은 유상 코인 중 보너스를 뺀 몫(보너스부터 쓴 것으로 봄)을 1코인 100원으로 계산해 10%를 뺀다(10원 단위 내림). 이용권(plus_*)은 관리자가 금액을 정한다 */
@@ -82,7 +98,7 @@ async function grant(env, o, pay) {   // 승인된 주문 하나를 지갑에 �
 const view = (o) => {
   const isPass = /^plus_/.test(o.item), used = Math.max(0, o.used || 0), est = isPass ? null : refundWon(o);
   return { id: o.id, item: o.item, coins: o.coins, amount: o.amount, status: o.status, method: o.method || '', receipt: o.receipt || '', at: o.done_at || o.created,
-    used, left: Math.max(0, (o.coins || 0) - used), refundEst: est, refundAmt: o.refund_amt == null ? null : o.refund_amt, refundCoins: o.refund_coins == null ? null : o.refund_coins,
+    used, left: Math.max(0, (o.coins || 0) - used), refundEst: est, expiresAt: isPass ? null : (o.done_at || o.created) + COIN_VALID_MS, expired: o.expired || 0, refundAmt: o.refund_amt == null ? null : o.refund_amt, refundCoins: o.refund_coins == null ? null : o.refund_coins,
     refundable: o.status === 'done' && (isPass ? now() - (o.done_at || 0) < 365 * 864e5 : est > 0) };
 };
 
