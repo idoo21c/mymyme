@@ -2,6 +2,38 @@
   "version": 1,
   "items": [
     {
+      "id": "th-groupchat-friend-compatibility",
+      "lang": "th",
+      "audience": [
+        "ko",
+        "th"
+      ],
+      "published": "2026-12-17",
+      "title": "แชตกลุ่มสิ้นปีทีไร เช็กกุงฮัปเพื่อน K-ซาจูด้วยรหัส MM-",
+      "summary": "ไม่ต้องบอกวันเกิดในแชตกลุ่ม แค่ส่งรหัส MM- แล้ววางข้อความทั้งแชต ดูสมดุลโอแฮง 5 ธาตุกับเพื่อนได้ทันที ฟรี",
+      "url": "/blog/th-groupchat-friend-compatibility",
+      "image": "/blog/img/og-th-groupchat-friend-compatibility.png",
+      "test": "/?lang=th&go=birth",
+      "tests": [
+        "compat",
+        "birth"
+      ],
+      "ko": {
+        "title": "태국어판: 연말 단톡방 친구 궁합 · MM- 코드 K-Saju 케미",
+        "summary": "태국어 2호 글이에요. LINE 단톡방에 생일 없이 MM- 코드만 올려서 오행(5원소)과 16성향 친구 궁합을 한 번에 보는 방법을 담았어요."
+      },
+      "push": {
+        "title": "태국어판 새 글: 연말 단톡방 친구 궁합",
+        "body": "생일 말할 필요 없이 MM- 코드로 보는 태국어판 친구 궁합 K-Saju 가이드가 올라왔어요."
+      },
+      "email": {
+        "subject": "태국어판 새 글: 연말 단톡방 친구 궁합 · MM- 코드 K-Saju",
+        "body": "안녕하세요, 마마미예요.\n\n블로그에 태국어 2호 글 'แชตกลุ่มสิ้นปีทีไร เช็กกุงฮัปเพื่อน K-ซาจูด้วยรหัส MM-'을 올렸어요.\n\n연말 모임이나 여행 일정을 잡다가 흐지부지되기 쉬운 LINE 단톡방에서, 각자 생일 정보 없는 MM- 코드만 올리고 대화창을 통째로 붙여 넣어 오행(목·화·토·금·수) 균형과 16성향 케미를 확인하는 법을 태국 20대 감성으로 정리했어요.\n\n재미와 자기이해를 위한 풀이이며 진단이나 예측이 아니에요. 아래 버튼에서 확인해 보세요.",
+        "button": "태국어 글 보기"
+      },
+      "kakao": "(마마미 그레이) 태국어판 새 글 🇹🇭 생일 없이 MM- 코드만 단톡방에 올려서 친구랑 오행 케미 보는 법이 올라왔어요!"
+    },
+    {
       "id": "ko-groupchat-chemistry-saju-compatibility",
       "lang": "ko",
       "audience": [
