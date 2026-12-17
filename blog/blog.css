@@ -376,3 +376,30 @@ table.data .tag::before{content:"";width:7px;height:7px;border-radius:50%;backgr
   .short h3{font-size:15.5px}
   .short-dek{font-size:12.5px}
 }
+
+/* ---------- 글 공유 바 (added 2026-12-17) ---------- */
+.share-bar{max-width:var(--read);margin:30px auto 0;padding:0 24px}
+.share-bar-inner{display:flex;align-items:center;justify-content:space-between;gap:14px 20px;flex-wrap:wrap;
+  background:#FFF9F1;border:1px solid #EFE6D6;border-radius:18px;padding:16px 18px}
+.share-bar-text{min-width:0}
+.share-bar-title{margin:0;font-family:var(--sans);font-size:13px;font-weight:700;letter-spacing:.01em;color:var(--ink)}
+.share-bar-sub{margin:3px 0 0;font-size:12px;line-height:1.55;color:var(--muted)}
+.share-bar-acts{display:flex;gap:8px;flex-wrap:wrap}
+.share-btn{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  font-family:var(--sans);font-size:13.5px;font-weight:700;line-height:1.2;white-space:nowrap;
+  padding:10px 16px;border-radius:999px;border:1px solid #DED6F5;background:#FAF8F5;color:#3A2FA8;
+  transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease}
+.share-btn:hover{background:#F1EDFB;border-color:#CFC5EE;color:#4B3FC7}
+.share-btn:active{transform:translateY(1px)}
+.share-btn:focus-visible{outline:2px solid #6C5CE7;outline-offset:2px}
+.share-btn-primary{background:#6C5CE7;border-color:#6C5CE7;color:#fff}
+.share-btn-primary:hover{background:#5B4CD8;border-color:#5B4CD8;color:#fff}
+.share-btn.is-done,.share-btn-primary.is-done{background:#EEF7F0;border-color:#C9E3D3;color:#1F5B42}
+.share-bar-note{margin:8px 2px 0;font-size:11.5px;line-height:1.5;color:var(--muted)}
+.share-bar-note:empty{margin:0}
+@media (max-width:640px){
+  .share-bar{margin-top:24px;padding:0 18px}
+  .share-bar-inner{padding:15px 16px;gap:12px}
+  .share-bar-acts{width:100%}
+  .share-btn{flex:1 1 0;padding:11px 14px}
+}
