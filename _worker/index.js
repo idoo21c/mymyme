@@ -6,6 +6,7 @@ import { authApi, authUid } from './auth.js';
 import { payApi } from './payapi.js';
 import { membersApi, memberSet } from './members.js';
 import { reportsApi } from './reports.js';
+import { blogCommentsApi } from './blogcomments.js';
 import { resultsApi } from './results.js';
 import { indexNowRun, indexNowLast } from './indexnow.js';
 import { plusCron } from './plus.js';
@@ -227,6 +228,9 @@ export default {
     }
     if (url.pathname === '/api/report' || url.pathname.startsWith('/api/report/')) {   // 불편·오류 신고(D1). 관리자 기능은 isAdmin 확인 뒤
       try { return await reportsApi(req, env, url.pathname, (k) => isAdmin(k, env, req)); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
+    }
+    if (url.pathname === '/api/blog/comments' || url.pathname === '/api/blog/comments/delete') {   // 블로그 댓글(D1). 삭제는 비밀번호 또는 기존 어드민 인증(key)
+      try { return await blogCommentsApi(req, env, url.pathname, (k) => isAdmin(k, env, req)); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
     }
     if (url.pathname === '/api/geo' && req.method === 'GET') {   // 나라별 유입 통계용: 나라 코드(2글자)만 돌려준다
       const cc = (req.cf && req.cf.country) || ''; return json({ ok: true, cc: /^[A-Z]{2}$/.test(cc) ? cc : 'XX' });
