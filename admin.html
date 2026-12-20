@@ -432,6 +432,9 @@ function qSection(i) { return i <= 60 ? '성향 ' + i : i <= 72 ? '상황 ' + (i
 var SRC_NAME = { threads: '스레드', instagram: '인스타그램', kakaotalk: '카카오톡', naver: '네이버', google: '구글', daum: '다음', facebook: '페이스북', x: 'X(트위터)', youtube: '유튜브', bing: '빙', line: '라인', everytime: '에브리타임', pickle: '피클', direct: '직접 방문·북마크', other: '기타 사이트', unknown: '이전 기록(경로 없음)' };
 function srcName(k) { return SRC_NAME[k] || k; }
 var UTM_SRC = 'threads', UTM_CAMP = '';
+// UTM 값 정규화: 앞뒤 공백·백틱·따옴표·문장부호 제거(블로그·SNS에 링크를 붙일 때 섞여 들어온 값이 같은 캠페인으로 합산되게)
+function normUtm(v) { return String(v == null ? '' : v).replace(/[\s`'"“”‘’.,;:!?()\[\]{}<>]+$/, '').replace(/^[\s`'"“”‘’.,;:!?()\[\]{}<>]+/, ''); }
+function campAgg(list) { var m = {}, out = []; (list || []).forEach(function (c) { var k = normUtm(c.camp) || c.camp || ''; var key = (c.src || '') + '\u0001' + k; if (!m[key]) { m[key] = { camp: k, src: c.src, visitors: 0, finish: 0 }; out.push(m[key]); } m[key].visitors += c.visitors || 0; m[key].finish += c.finish || 0; }); out.sort(function (a, b) { return b.visitors - a.visitors; }); return out; }
 function pct(a, b) { return b ? Math.round(a / b * 100) + '%' : '–'; }
 function geoBox() {   // 나라별 유입: 'geo_new'(기기 첫 방문 = 새 방문자) · 'geo'(하루 한 번 = 방문일수). 나라 코드만 받는다
   var nw = EVN('geo_new'), dv = EVN('geo'), keys = Object.keys(Object.assign({}, nw.sub, dv.sub));
@@ -450,7 +453,7 @@ function trafficTab0() {
   var t = DATA.traffic;
   if (!t) return '<div class="card"><p class="small muted">Code.gs를 최신 버전으로 배포하면 유입 경로가 쌓여요.</p></div>';
   var srcs = t.sources || [], top = srcs.filter(function (x) { return x.src !== 'unknown'; }).slice(0, 5).map(function (x) { return x.src; });
-  var dmap = {}; (t.days || []).forEach(function (d) { dmap[d.date] = d; });
+  var dmap = {}, camps = campAgg(t.campaigns); (t.days || []).forEach(function (d) { dmap[d.date] = d; });
   var labels = (DATA.daily || []).slice(-Math.min(RANGE, 30)).map(function (d) { return d.date; }); if (!labels.length) labels = Object.keys(dmap).sort();
   var series = top.map(function (k, i) { return { name: srcName(k), color: SERIES[i % SERIES.length], values: labels.map(function (dt) { return (dmap[dt] || {})[k] || 0; }) }; });
   var base = location.origin + location.pathname.replace(/admin(\.html)?\/?$/, '');
@@ -462,7 +465,7 @@ function trafficTab0() {
     (srcs.length ? srcs.map(function (x) { return '<tr><td><b>' + esc(srcName(x.src)) + '</b></td><td>' + dn(x.visitors, srcName(x.src) + ' 유입', function (p) { return (p.src || 'unknown') === x.src; }) + '</td><td>' + dn(x.start, srcName(x.src) + ' · 참여 시작', function (p) { return (p.src || 'unknown') === x.src && p.e.start; }) + ' <span class="xs muted">' + pct(x.start, x.visitors) + '</span></td><td>' + dn(x.finish, srcName(x.src) + ' · 결과 확인', function (p) { return (p.src || 'unknown') === x.src && p.e.finish; }) + ' <span class="xs muted">' + pct(x.finish, x.visitors) + '</span></td><td>' + x.report + ' <span class="xs muted">' + pct(x.report, x.visitors) + '</span></td><td>' + x.share + ' <span class="xs muted">' + pct(x.share, x.visitors) + '</span></td><td>' + x.consult + '</td></tr>'; }).join('') : '<tr><td colspan="7" class="muted">데이터 없음</td></tr>') +
     '</tbody></table></div></div>' +
     (series.length && labels.length ? lineChart('c_src', '경로별 일일 방문자 (사람/일, 상위 5개 경로)', '명', labels, series) : '<div class="card"><p class="small muted">경로별 일일 추이는 데이터가 쌓이면 보여요.</p></div>') +
-    '<div class="card"><h2>캠페인 (utm_campaign)</h2>' + ((t.campaigns || []).length ? '<table class="tbl"><thead><tr><th>캠페인</th><th>경로</th><th>방문자</th><th>결과 확인</th></tr></thead><tbody>' + t.campaigns.map(function (c) { return '<tr><td><b>' + esc(c.camp) + '</b></td><td>' + esc(srcName(c.src)) + '</td><td>' + c.visitors + '</td><td>' + c.finish + ' <span class="xs muted">' + pct(c.finish, c.visitors) + '</span></td></tr>'; }).join('') + '</tbody></table>' : '<p class="small muted">아직 캠페인 링크로 들어온 사람이 없어요. 아래에서 캠페인 링크를 만들어 홍보 글에 쓰세요.</p>') + '</div>' +
+    '<div class="card"><h2>캠페인 (utm_campaign)</h2>' + (camps.length ? '<table class="tbl"><thead><tr><th>캠페인</th><th>경로</th><th>방문자</th><th>결과 확인</th></tr></thead><tbody>' + camps.map(function (c) { return '<tr><td><b>' + esc(c.camp) + '</b></td><td>' + esc(srcName(c.src)) + '</td><td>' + c.visitors + '</td><td>' + c.finish + ' <span class="xs muted">' + pct(c.finish, c.visitors) + '</span></td></tr>'; }).join('') + '</tbody></table>' : '<p class="small muted">아직 캠페인 링크로 들어온 사람이 없어요. 아래에서 캠페인 링크를 만들어 홍보 글에 쓰세요.</p>') + '</div>' +
     '<div class="card col" style="gap:10px"><h2 style="margin:0">홍보 링크 만들기</h2><p class="small muted">게시물마다 캠페인 이름을 다르게 붙이면 어떤 글이 사람을 데려왔는지 위 표에서 바로 보여요.</p>' +
     '<div class="row" style="gap:8px;flex-wrap:wrap"><select id="utmSrc" style="height:40px">' + ['threads', 'instagram', 'kakaotalk', 'naver', 'youtube', 'pickle', 'blog', 'etc'].map(function (k) { return '<option value="' + k + '"' + (UTM_SRC === k ? ' selected' : '') + '>' + srcName(k) + ' (' + k + ')</option>'; }).join('') + '</select>' +
     '<input id="utmCamp" placeholder="캠페인 이름 예: 1119_pickle_mbti" value="' + esc(UTM_CAMP) + '" style="height:40px;min-width:240px"></div>' +
@@ -1826,7 +1829,7 @@ function render() {
   bindCharts();
   var pq = document.getElementById('pq');
   var uc = document.getElementById('utmCamp');
-  if (uc) uc.addEventListener('input', function () { UTM_CAMP = uc.value.trim().replace(/\s+/g, '_'); var base = location.origin + location.pathname.replace(/admin(\.html)?\/?$/, ''); document.getElementById('utmLink').textContent = base + '?utm_source=' + encodeURIComponent(UTM_SRC) + (UTM_CAMP ? '&utm_campaign=' + encodeURIComponent(UTM_CAMP) : ''); });
+  if (uc) uc.addEventListener('input', function () { UTM_CAMP = normUtm(uc.value.trim().replace(/\s+/g, '_')); var base = location.origin + location.pathname.replace(/admin(\.html)?\/?$/, ''); document.getElementById('utmLink').textContent = base + '?utm_source=' + encodeURIComponent(UTM_SRC) + (UTM_CAMP ? '&utm_campaign=' + encodeURIComponent(UTM_CAMP) : ''); });
   if (pq) pq.addEventListener('input', function () { PQ = pq.value; var pos = pq.selectionStart; render(); var n = document.getElementById('pq'); n.focus(); n.setSelectionRange(pos, pos); });
 }
 document.addEventListener('visibilitychange', function () {
