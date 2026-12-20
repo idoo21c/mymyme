@@ -2,6 +2,38 @@
   "version": 1,
   "items": [
     {
+      "id": "es-k-saju-basics-ilgan",
+      "lang": "es",
+      "audience": [
+        "ko",
+        "es"
+      ],
+      "published": "2026-12-20",
+      "title": "K-Saju para principiantes: «¿Y tú, qué Ilgan eres?» y cómo leer tus ocho caracteres",
+      "summary": "K-Saju desde cero: ocho caracteres, tu Ilgan, diez troncos, doce ramas, Cinco Elementos, Diez Dioses y Daeun. Gratis.",
+      "url": "/blog/es-k-saju-basics-ilgan",
+      "image": "/blog/img/og-es-k-saju-basics-ilgan.png",
+      "test": "/?lang=es&go=birth",
+      "tests": [
+        "birth",
+        "taste"
+      ],
+      "ko": {
+        "title": "스페인어판: K-사주 입문 — 여덟 글자·일간·천간·지지·십성·대운",
+        "summary": "스페인어 2호로 '사주 공부' 입문 글을 올렸어요. 사주팔자 여덟 글자부터 천간 10·지지 12, 음양오행, 십성, 12운성, 대운까지 표와 사례 4장면으로 풀었어요."
+      },
+      "push": {
+        "title": "스페인어 새 글: K-사주 입문 — 일간·십성·대운",
+        "body": "여덟 글자·천간 10·지지 12·오행·십성·대운을 스페인어로. 30초 맛보기로 내 일간부터 무료로 볼 수 있어요."
+      },
+      "email": {
+        "subject": "스페인어 새 글: K-사주 입문 — 여덟 글자 읽는 순서",
+        "body": "안녕하세요, 마마미예요.\n\n블로그에 스페인어 새 글 'K-Saju para principiantes: «¿Y tú, qué Ilgan eres?» y cómo leer tus ocho caracteres'를 올렸어요.\n\n한국 20대가 '사주 공부'라 부르며 사주를 읽는 이유부터, 사주 네 기둥과 여덟 글자, 일간 10종(앱의 스페인어 이름 Madera Jia~Agua Gui), 지지 12와 띠·시간·계절, 음양오행 상생·상극과 균형, 십성 5묶음과 10종, 지장간·12운성·납음·신살, 10년 대운과 2027 정미년 흐름까지 표와 사례 4장면으로 풀었어요. 스페인어로 보는 K-사주·바지·서양 점성술 비교표와 저장용 체크리스트 8개, FAQ 8문항도 담았어요.\n\n앱에서는 생일만 넣으면 30초 맛보기로 내 일간을 무료로 볼 수 있고, 82문항 사주×성향 테스트(약 13분)를 마치면 320유형 이름과 만세력 표(십성·지장간·12운성·납음), 10년 대운 그래프, 2027 신년운세 흐름을 볼 수 있어요. 회원가입 없이 시작하고 연락처는 받지 않아요.\n\n사주 풀이는 재미와 자기이해를 위한 콘텐츠이고, 의료·투자·법률 조언이 아니에요. 아래 버튼에서 확인해 보세요.",
+        "button": "스페인어 글 보기"
+      },
+      "kakao": "(마마미 그레이) 스페인어 'K-사주 입문' 글을 올렸어요 📖 일간·천간·지지·십성·대운을 표와 사례로 쉽게 풀었어요."
+    },
+    {
       "id": "ko-saju-study-basics",
       "lang": "ko",
       "audience": [
