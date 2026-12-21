@@ -2,6 +2,38 @@
   "version": 1,
   "items": [
     {
+      "id": "en-k-saju-shinsal-dohwasal",
+      "lang": "en",
+      "audience": [
+        "ko",
+        "en"
+      ],
+      "published": "2026-12-21",
+      "title": "Dohwasal, Yeokmasal, Hwagae-sal: Find Your Saju Shinsal in 3 Minutes",
+      "summary": "Saju shinsal guide: find Peach Blossom, Traveling Horse, Canopy Star, Heavenly Noble and Red Glow in three characters.",
+      "url": "/blog/en-k-saju-shinsal-dohwasal",
+      "image": "/blog/img/og-en-k-saju-shinsal-dohwasal.png",
+      "test": "/?lang=en&go=birth",
+      "tests": [
+        "birth",
+        "taste"
+      ],
+      "ko": {
+        "title": "영문판: 사주 신살 찾는 법 — 도화살·역마살·화개살·천을귀인·홍염살",
+        "summary": "영어 5호로 '사주 신살(Saju Shinsal)' 글을 올렸어요. 세 글자로 신살 5종을 찾는 조견표 두 장과 일상 사례 5장면, 체크리스트까지 담았어요."
+      },
+      "push": {
+        "title": "영문 새 글: 사주 신살 3분 만에 찾는 법",
+        "body": "연지·일지·일간 세 글자로 도화살·역마살·화개살 등 신살 5종을 찾는 조견표 두 장. 30초 맛보기로 내 일간부터 무료로 볼 수 있어요."
+      },
+      "email": {
+        "subject": "영문 새 글: 사주 신살 — 도화살·역마살·화개살 찾는 법",
+        "body": "안녕하세요, 마마미예요.\n\n블로그에 영문 새 글 'Dohwasal, Yeokmasal, Hwagae-sal: Find Your Saju Shinsal in 3 Minutes'을 올렸어요.\n\n사주 카페에서 '도화살이 세네요'라는 말을 듣고도 정확한 뜻을 모르겠다면 — 연지(태어난 해의 지지), 일지(태어난 날의 지지), 일간(태어난 날의 천간) 세 글자만 있으면 다섯 가지 신살(도화살·역마살·화개살·천을귀인·홍염살)을 직접 찾을 수 있어요. 삼합 조견표와 일간 조견표 두 장, 2000년생 예시, 신살 5종 풀이, 흔한지 단순 계산한 확률표, 20대 일상 사례 5장면, 흔한 오해 세 가지, 저장용 체크리스트 8개와 FAQ 8문항을 담았어요. K-Saju Study 시리즈 두 번째 편이에요.\n\n생일만 넣으면 30초 맛보기로 내 일간을 무료로 볼 수 있고, 82문항 사주×성향 테스트(약 13분)를 마치면 결과 화면에 '나의 신살'이 몇 개인지 보이고 심층 리포트에서 다섯 신살 풀이를 볼 수 있어요. 회원가입 없이 시작하고 연락처는 받지 않아요.\n\n신살 풀이는 재미와 자기이해를 위한 콘텐츠이고, 의료·투자·법률 조언이 아니에요. 아래 버튼에서 확인해 보세요.",
+        "button": "영문 글 보기"
+      },
+      "kakao": "(마마미 그레이) 영문 '사주 신살(Saju Shinsal)' 글을 올렸어요 ✨ 세 글자로 도화살·역마살·화개살을 찾는 조견표 두 장과 사례 5장면."
+    },
+    {
       "id": "ko-saju-shinsal-dohwasal",
       "lang": "ko",
       "audience": [
