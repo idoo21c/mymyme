@@ -2,6 +2,38 @@
   "version": 1,
   "items": [
     {
+      "id": "vi-k-saju-dai-van-guide",
+      "lang": "vi",
+      "audience": [
+        "ko",
+        "vi"
+      ],
+      "published": "2026-12-23",
+      "title": "Cách xem đại vận: tuổi khởi đại vận, năm đổi đại vận và đồ thị 10 năm cuộc đời",
+      "summary": "Cách xem đại vận: thuận – nghịch hành, tuổi khởi đại vận 3 ngày = 1 năm, năm đổi đại vận, đồ thị 10 năm, lưu niên 2027.",
+      "url": "/blog/vi-k-saju-dai-van-guide",
+      "image": "/blog/img/og-vi-k-saju-dai-van-guide.png",
+      "test": "/?lang=vi&go=birth",
+      "tests": [
+        "birth",
+        "taste"
+      ],
+      "ko": {
+        "title": "베트남어판: 대운 보는 법 — 대운수·대운 바뀌는 해·10년 인생 그래프",
+        "summary": "베트남어 새 글로 '대운 보는 법'을 올렸어요. 순행·역행과 대운수 계산, 대운이 바뀌는 해, 인생 그래프·내 인생 세 계절, 2027 정미년 세운을 담았어요."
+      },
+      "push": {
+        "title": "베트남어판 새 글: 대운 보는 법",
+        "body": "대운수·대운 바뀌는 해·10년 인생 그래프·대운의 십성까지. 생일만 넣고 내 대운과 2027 흐름을 무료로 봐요."
+      },
+      "email": {
+        "subject": "베트남어판 새 글: 대운 보는 법 — 대운수·인생 그래프",
+        "body": "안녕하세요, 마마미예요.\n\n블로그에 베트남어(vi) 새 글 'Cách xem đại vận: tuổi khởi đại vận, năm đổi đại vận và đồ thị 10 năm cuộc đời'을 올렸어요.\n\n오늘 오전 한국어 10호 '대운 보는 법'을 베트남 20대 감성으로 다시 쓴 글이에요. Zalo 단톡방에 'sang năm tao đổi đại vận'이라는 말이 떠도는 장면에서 시작해, 대운이란 무엇인지·월주에서 한 칸씩 옮기는 순행·역행·대운수 계산(3일=1년)·대운이 바뀌는 해·앱의 'Đồ thị cuộc đời · đại vận 10 năm'·대운의 십성 5묶음과 합충·신살·2027 정미년 세운(입춘 2월 4일 10:46 KST)을 풀었어요.\n\n앱의 베트남어 문구도 그대로 인용했어요. 'Đại vận là những mùa 10 năm lớn của cuộc đời', 'Tuổi khởi đại vận', 'Giới tính (không bắt buộc · dùng cho đại vận 10 năm)', Thập thần 5묶음 문장과 점수, 'Vận trình năm mới 2027'까지요.\n\n2027 입춘 시각은 한국 시간 10:46을 베트남 시간 08:46으로 함께 적었어요. 20대 일상 사례 5장면, 흔한 오해 3가지, 체크리스트 8개, FAQ 8문항도 담았어요.\n\n생일만 넣으면 30초 맛보기로 내 Nhật chủ를 무료로 볼 수 있고, 82문항 사주×성향 테스트(약 13분)를 마치면 심층 리포트에서 'Đồ thị cuộc đời · đại vận 10 năm'과 'Vận trình năm mới 2027'을 볼 수 있어요. 회원가입 없이 시작하고 연락처는 받지 않아요.\n\n대운·세운 풀이는 재미와 자기이해를 위한 콘텐츠이고, 의료·투자·법률 조언이 아니에요. 아래 버튼에서 확인해 보세요.",
+        "button": "대운 글 보기"
+      },
+      "kakao": "(마마미 그레이) 베트남어판 '대운 보는 법' 글을 올렸어요 🔮 대운수·대운 바뀌는 해·10년 인생 그래프까지, 베트남 20대 감성으로 다시 썼어요."
+    },
+    {
       "id": "ko-saju-daeun-guide",
       "lang": "ko",
       "audience": [
