@@ -102,15 +102,21 @@ table.heat{border-collapse:separate;border-spacing:2px;font-size:10.5px}table.he
 <script src="./daily-reflections.js"></script>
 <script>
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbx2G0QG_yhq32sInKS2ScJDQsfuMxgpo4yIwiy5BEvhhK5LCy239wUOnT-Dz-FZsfGE/exec";
-/* 12/9 보안 점검: 관리자 기능은 비밀번호를 주소(?key=)가 아니라 본문(POST)으로 보낸다. Apps Script를 새 코드(CODE_VER)로 바꾸기 전에는 예전 방식으로 */
-var AGET_POST = null;
-function agetMode() { if (AGET_POST !== null) return Promise.resolve(AGET_POST); return fetch(ENDPOINT + '?action=ver').then(function (r) { return r.json(); }).then(function (j) { AGET_POST = !!(j && j.v); return AGET_POST; }, function () { AGET_POST = false; return false; }); }
+/* 12/9 보안 점검: 관리자 기능은 비밀번호를 주소(?key=)가 아니라 본문(POST)으로 보낸다.
+ * 12/24: 매 로드마다 2.4초쯤 걸리던 `?action=ver` 프로브를 없앤다. 지금 배포본(ver=2026-12-11-say)이 admin_get POST를
+ * 지원하는 것을 확인했고, 혹시 예전 Code.gs(doPost 없음 → JSON이 아닌 응답)이면 예전 GET 방식으로 한 번 더 보낸다. */
+function agetGet(action, extra) {
+  var q = Object.assign({ action: action }, extra || {});
+  var qs = Object.keys(q).map(function (k) { return k + '=' + encodeURIComponent(q[k]); }).join('&');
+  return fetch(ENDPOINT + '?' + qs + '&key=' + encodeURIComponent(KEY)).then(function (r) { return r.json(); });
+}
 function aget(action, extra) {
-  return agetMode().then(function (post) {
-    var q = Object.assign({ action: action }, extra || {});
-    if (post) return fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(Object.assign({ kind: 'admin_get', key: KEY }, q)) }).then(function (r) { return r.json(); });
-    var qs = Object.keys(q).map(function (k) { return k + '=' + encodeURIComponent(q[k]); }).join('&');
-    return fetch(ENDPOINT + '?' + qs + '&key=' + encodeURIComponent(KEY)).then(function (r) { return r.json(); });
+  var q = Object.assign({ action: action }, extra || {});
+  return fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(Object.assign({ kind: 'admin_get', key: KEY }, q)) }).then(function (r) {
+    return r.json().then(function (j) {
+      if (j && j.ok === false && !j.reason) return agetGet(action, extra);   // 예전 Code.gs: POST 본문을 못 읽음 → 예전 방식
+      return j;
+    }, function () { return agetGet(action, extra); });   // POST 미지원(HTML 응답) → 예전 방식
   });
 }
 var KEY = ''; try { KEY = sessionStorage.getItem('mm_admin') || ''; } catch (e) {}
@@ -132,13 +138,53 @@ function login(msg) {
     '<div class="row"><input id="k" type="password" autocomplete="current-password"><button type="submit">들어가기</button></div>' + (msg ? '<p class="err" role="alert">' + esc(msg) + '</p>' : '') + '</form>';
   document.getElementById('f').addEventListener('submit', function (e) { e.preventDefault(); KEY = document.getElementById('k').value; try { sessionStorage.setItem('mm_admin', KEY); } catch (er) {} load(); });
 }
+var LOADTIMER = null, LOADWARN = '';
+function loadFail(msg) {
+  app.innerHTML = '<h1>MyMyMe 관리자</h1><div class="card"><p class="err" role="alert">' + esc(msg) + '</p>' +
+    '<p class="small muted">관리자 키는 지우지 않았어요. 잠시 뒤 다시 시도해 보세요.</p>' +
+    '<div class="row"><button id="retry">다시 시도</button><button class="sec" id="out">로그아웃</button></div></div>';
+}
 function load() {
-  app.innerHTML = '<h1>MyMyMe 관리자</h1><p class="muted">불러오는 중…</p>';
-  aget('stats').then(function (j) {
-    if (!j.ok) { try { sessionStorage.removeItem('mm_admin'); } catch (e) {} login(j.reason === 'auth' ? '비밀번호가 맞지 않거나, 스크립트의 ADMIN_KEY가 아직 기본값이에요.' : '데이터를 불러오지 못했어요.'); return; }
-    DATA = j;
-    return aget('consults').then(function (c) { CONS = (c && c.items) || []; render(); sinceShow(false); });
-  }).catch(function () { login('서버에 연결하지 못했어요. 웹 앱 URL과 배포 설정(액세스: 모든 사용자)을 확인해 주세요.'); });
+  var t0 = Date.now(), today = todayKST();
+  DATA = null;
+  app.innerHTML = '<h1>MyMyMe 관리자</h1><div class="card" id="loadcard"><p class="muted" style="margin:0">불러오는 중… <b id="loadsec">0</b>초</p><p class="small muted" id="loadhint" style="margin:6px 0 0"></p></div>';
+  if (LOADTIMER) clearInterval(LOADTIMER);
+  LOADTIMER = setInterval(function () {
+    var el = document.getElementById('loadsec'); if (!el) { clearInterval(LOADTIMER); LOADTIMER = null; return; }
+    var s = Math.floor((Date.now() - t0) / 1000); el.textContent = s;
+    if (s >= 10) { var h = document.getElementById('loadhint'); if (h && !h.textContent) h.textContent = '집계 중… 처음 불러올 때는 통계를 계산하느라 10초 넘게 걸릴 수 있어요. 조금만 기다려 주세요.'; }
+  }, 500);
+  var stopTimer = function () { if (LOADTIMER) { clearInterval(LOADTIMER); LOADTIMER = null; } };
+  /* stats·consults·오늘 상세(day)를 동시에 보낸다. 하나가 늦거나 실패해도 나머지는 보여 준다 */
+  var pStats = aget('stats');
+  var pCons = aget('consults');
+  var pDay;
+  if (DAYD[today]) pDay = Promise.resolve(DAYD[today]);
+  else if (DAYBUSY[today]) pDay = Promise.resolve(null);
+  else {
+    DAYBUSY[today] = 1;
+    pDay = aget('day', { date: today }).then(function (j) {
+      DAYBUSY[today] = 0; DAYD[today] = j && j.ok && j.date ? j : { err: j && j.reason === 'auth' ? '권한 없음' : 'Code.gs 새 버전(2026-12-11-day) 배포가 필요해요' }; return DAYD[today];
+    }, function () { DAYBUSY[today] = 0; DAYD[today] = { err: '연결 실패' }; return DAYD[today]; });
+  }
+  pDay.then(function () { if (DATA) render(); });   // 오늘 상세가 통계보다 늦게 오면 도착한 뒤 다시 그린다
+  Promise.allSettled([pStats, pCons]).then(function (rs) {
+    stopTimer();
+    var r0 = rs[0], r1 = rs[1], sj = r0.status === 'fulfilled' ? r0.value : null, cj = r1.status === 'fulfilled' ? r1.value : null;
+    if (!sj || sj.ok === false) {
+      if (sj && (sj.reason === 'auth' || sj.reason === 'unauthorized' || sj.reason === 'forbidden')) {   // 명시적 인증 오류일 때만 키를 지운다
+        try { sessionStorage.removeItem('mm_admin'); } catch (e) {}
+        login('비밀번호가 맞지 않거나, 스크립트의 ADMIN_KEY가 아직 기본값이에요.'); return;
+      }
+      loadFail(sj ? '데이터를 불러오지 못했어요.' + (sj.reason ? ' (' + sj.reason + ')' : '') + ' 일시적인 오류이면 다시 시도해 주세요.' : '서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요. (계속되면 웹 앱 URL과 배포 설정(액세스: 모든 사용자)을 확인해 주세요.)');
+      return;
+    }
+    DATA = sj;
+    CONS = (cj && cj.ok !== false && cj.items) || [];
+    LOADWARN = (!cj || cj.ok === false) ? '상담함을 불러오지 못했어요. 상담 데이터를 뺀 나머지 화면을 표시하고 있어요. ' : '';
+    render();
+    sinceShow(false);
+  });
 }
 function kpi(l, v, s, pred) { var pr = pred || (typeof kpiPred === 'function' && aud() ? kpiPred(l) : null), id = pr ? dr(String(l).replace(/<[^>]+>/g, ''), pr) : null;
   return '<div class="card kpi' + (id != null ? ' kclick" data-drill="' + id + '" title="누르면 누가인지 보여요' : '') + '"><div class="l">' + l + '</div><div class="v">' + v + '</div>' + (s ? '<div class="s">' + s + '</div>' : '') + (id != null ? '<div class="kgo">대상자 보기 →</div>' : '') + '</div>'; }
@@ -408,6 +454,18 @@ function coinTabBase() {
     '<p class="small muted">마마미코인은 베타 체험용(실제 돈 아님)이에요. 지갑은 이용자 기기에 저장되고, 여기에는 지급·사용·부족 기록만 모여요.</p>';
 }
 function pres(p) { if (p.result) return p.result; var t = p.taste; return t ? { birth: t.birth, cal: t.cal, solar: t.cal !== 'solar' ? t.solar : '', pillars: t.pillars, dayStem: t.stem, hour: '', noticed: true, tasteOnly: true } : {}; }
+/* 참여자 검색 디바운스(220ms): 타이핑마다 표 전체를 다시 그리지 않는다 */
+var PQ_DEB = null;
+function schedulePeopleSearch() {
+  if (PQ_DEB) clearTimeout(PQ_DEB);
+  PQ_DEB = setTimeout(function () {
+    PQ_DEB = null;
+    var cur = document.getElementById('pq'); if (!cur) return;
+    PQ = cur.value; var pos = cur.selectionStart;
+    render(); var n = document.getElementById('pq');
+    if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} }
+  }, 220);
+}
 function peopleRows() {
   var q = PQ.trim().toLowerCase();
   return (DATA.participants || []).filter(function (p) {
@@ -416,7 +474,7 @@ function peopleRows() {
     if (PFILTER === 'taste' && !(p.taste && !p.started)) return false;
     if (PFILTER === 'research' && !pres(p).birth) return false;
     if (!q) return true;
-    var r = pres(p); return [p.sid, p.rcode, SRC_NAME[p.src] || p.src, p.camp, r.name, r.code, STEM_READ[r.dayStem], r.blood, r.person, r.pillars, r.birth].join(' ').toLowerCase().indexOf(q) >= 0;
+    var r = pres(p); return [p.sid, p.rcode, SRC_NAME[p.src] || p.src, p.camp, normUtm(p.camp), r.name, r.code, STEM_READ[r.dayStem], r.blood, r.person, r.pillars, r.birth].join(' ').toLowerCase().indexOf(q) >= 0;
   });
 }
 var TGN = ['비견', '겁재', '식신', '상관', '편재', '정재', '편관', '정관', '편인', '정인'];
@@ -435,6 +493,23 @@ var UTM_SRC = 'threads', UTM_CAMP = '';
 // UTM 값 정규화: 앞뒤 공백·백틱·따옴표·문장부호 제거(블로그·SNS에 링크를 붙일 때 섞여 들어온 값이 같은 캠페인으로 합산되게)
 function normUtm(v) { return String(v == null ? '' : v).replace(/[\s`'"“”‘’.,;:!?()\[\]{}<>]+$/, '').replace(/^[\s`'"“”‘’.,;:!?()\[\]{}<>]+/, ''); }
 function campAgg(list) { var m = {}, out = []; (list || []).forEach(function (c) { var k = normUtm(c.camp) || c.camp || ''; var key = (c.src || '') + '\u0001' + k; if (!m[key]) { m[key] = { camp: k, src: c.src, visitors: 0, finish: 0 }; out.push(m[key]); } m[key].visitors += c.visitors || 0; m[key].finish += c.finish || 0; }); out.sort(function (a, b) { return b.visitors - a.visitors; }); return out; }
+/* 캠페인 집계 (12/24): 서버 DATA.traffic.campaigns는 사람별 기록(DATA.audience)과 다른 기준으로 계산돼
+ * 경로별 표·개인 집계와 결과가 어긋났다(예: 블로그 캠페인 결과 1 vs audience 기준 0명). audience가 있으면
+ * 경로별 표와 같은 원본(사람마다 첫 유입의 src·camp)으로 다시 묶어 일치시킨다. normUtm을 집계 키에도 적용해
+ * 백틱·따옴표·앞뒤 공백이 붙은 값(ko-saju-study-basics`)을 하나의 캠페인으로 병합한다. */
+function campAggAudience(list) {
+  var m = {}, out = [];
+  (list || []).forEach(function (p) {
+    var k = normUtm(p.camp); if (!k) return;
+    var s = p.src || 'unknown', key = s + '\u0001' + k;
+    if (!m[key]) { m[key] = { camp: k, src: s, visitors: 0, start: 0, finish: 0 }; out.push(m[key]); }
+    m[key].visitors++;
+    if (p.e && p.e.start) m[key].start++;
+    if (p.e && p.e.finish) m[key].finish++;
+  });
+  out.sort(function (a, b) { return b.visitors - a.visitors || b.finish - a.finish; });
+  return out;
+}
 function pct(a, b) { return b ? Math.round(a / b * 100) + '%' : '–'; }
 function geoBox() {   // 나라별 유입: 'geo_new'(기기 첫 방문 = 새 방문자) · 'geo'(하루 한 번 = 방문일수). 나라 코드만 받는다
   var nw = EVN('geo_new'), dv = EVN('geo'), keys = Object.keys(Object.assign({}, nw.sub, dv.sub));
@@ -453,7 +528,7 @@ function trafficTab0() {
   var t = DATA.traffic;
   if (!t) return '<div class="card"><p class="small muted">Code.gs를 최신 버전으로 배포하면 유입 경로가 쌓여요.</p></div>';
   var srcs = t.sources || [], top = srcs.filter(function (x) { return x.src !== 'unknown'; }).slice(0, 5).map(function (x) { return x.src; });
-  var dmap = {}, camps = campAgg(t.campaigns); (t.days || []).forEach(function (d) { dmap[d.date] = d; });
+  var dmap = {}, useAudCamp = !!(aud() && aud().length), camps = useAudCamp ? campAggAudience(aud()) : campAgg(t.campaigns); (t.days || []).forEach(function (d) { dmap[d.date] = d; });
   var labels = (DATA.daily || []).slice(-Math.min(RANGE, 30)).map(function (d) { return d.date; }); if (!labels.length) labels = Object.keys(dmap).sort();
   var series = top.map(function (k, i) { return { name: srcName(k), color: SERIES[i % SERIES.length], values: labels.map(function (dt) { return (dmap[dt] || {})[k] || 0; }) }; });
   var base = location.origin + location.pathname.replace(/admin(\.html)?\/?$/, '');
@@ -465,7 +540,12 @@ function trafficTab0() {
     (srcs.length ? srcs.map(function (x) { return '<tr><td><b>' + esc(srcName(x.src)) + '</b></td><td>' + dn(x.visitors, srcName(x.src) + ' 유입', function (p) { return (p.src || 'unknown') === x.src; }) + '</td><td>' + dn(x.start, srcName(x.src) + ' · 참여 시작', function (p) { return (p.src || 'unknown') === x.src && p.e.start; }) + ' <span class="xs muted">' + pct(x.start, x.visitors) + '</span></td><td>' + dn(x.finish, srcName(x.src) + ' · 결과 확인', function (p) { return (p.src || 'unknown') === x.src && p.e.finish; }) + ' <span class="xs muted">' + pct(x.finish, x.visitors) + '</span></td><td>' + x.report + ' <span class="xs muted">' + pct(x.report, x.visitors) + '</span></td><td>' + x.share + ' <span class="xs muted">' + pct(x.share, x.visitors) + '</span></td><td>' + x.consult + '</td></tr>'; }).join('') : '<tr><td colspan="7" class="muted">데이터 없음</td></tr>') +
     '</tbody></table></div></div>' +
     (series.length && labels.length ? lineChart('c_src', '경로별 일일 방문자 (사람/일, 상위 5개 경로)', '명', labels, series) : '<div class="card"><p class="small muted">경로별 일일 추이는 데이터가 쌓이면 보여요.</p></div>') +
-    '<div class="card"><h2>캠페인 (utm_campaign)</h2>' + (camps.length ? '<table class="tbl"><thead><tr><th>캠페인</th><th>경로</th><th>방문자</th><th>결과 확인</th></tr></thead><tbody>' + camps.map(function (c) { return '<tr><td><b>' + esc(c.camp) + '</b></td><td>' + esc(srcName(c.src)) + '</td><td>' + c.visitors + '</td><td>' + c.finish + ' <span class="xs muted">' + pct(c.finish, c.visitors) + '</span></td></tr>'; }).join('') + '</tbody></table>' : '<p class="small muted">아직 캠페인 링크로 들어온 사람이 없어요. 아래에서 캠페인 링크를 만들어 홍보 글에 쓰세요.</p>') + '</div>' +
+    '<div class="card"><h2>캠페인 (utm_campaign)</h2>' +
+    (useAudCamp ? '<p class="small muted">사람마다 <b>처음 들어온 유입의 캠페인</b> 기준이에요(위 경로별 표와 같은 원본). 백틱·따옴표·앞뒤 공백은 떼어 같은 캠페인으로 합쳤어요. 예전 서버 캠페인 집계는 다른 기준으로 세어 경로별 표와 결과 수가 맞지 않았기 때문에, 이 표는 개인 기록에서 다시 계산해요.</p>'
+      : '<p class="small muted">서버 캠페인 집계 기준이에요. 사람별 기록(audience)이 있는 최신 Code.gs에서는 경로별 표와 같은 원본으로 다시 계산해요.</p>') +
+    (camps.length ? '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>캠페인</th><th>경로</th><th>방문자</th>' + (useAudCamp ? '<th>참여 시작</th>' : '') + '<th>결과 확인</th></tr></thead><tbody>' + camps.map(function (c) {
+      return '<tr><td><b>' + esc(c.camp) + '</b></td><td>' + esc(srcName(c.src)) + '</td><td>' + c.visitors + '</td>' + (useAudCamp ? '<td>' + (c.start || 0) + ' <span class="xs muted">' + pct(c.start || 0, c.visitors) + '</span></td>' : '') + '<td>' + c.finish + ' <span class="xs muted">' + pct(c.finish, c.visitors) + '</span></td></tr>';
+    }).join('') + '</tbody></table></div>' : '<p class="small muted">아직 캠페인 링크로 들어온 사람이 없어요. 아래에서 캠페인 링크를 만들어 홍보 글에 쓰세요.</p>') + '</div>' +
     '<div class="card col" style="gap:10px"><h2 style="margin:0">홍보 링크 만들기</h2><p class="small muted">게시물마다 캠페인 이름을 다르게 붙이면 어떤 글이 사람을 데려왔는지 위 표에서 바로 보여요.</p>' +
     '<div class="row" style="gap:8px;flex-wrap:wrap"><select id="utmSrc" style="height:40px">' + ['threads', 'instagram', 'kakaotalk', 'naver', 'youtube', 'pickle', 'blog', 'etc'].map(function (k) { return '<option value="' + k + '"' + (UTM_SRC === k ? ' selected' : '') + '>' + srcName(k) + ' (' + k + ')</option>'; }).join('') + '</select>' +
     '<input id="utmCamp" placeholder="캠페인 이름 예: 1119_pickle_mbti" value="' + esc(UTM_CAMP) + '" style="height:40px;min-width:240px"></div>' +
@@ -566,7 +646,7 @@ function peopleTab() {
         '<td class="xs" style="white-space:nowrap">' + esc(tgList(r).join(' · ')) + '</td>' +
         '<td>' + (r.name ? '<b>' + esc(r.name) + '</b><br><span class="xs muted">' + esc(r.code || '') + '</span>' : r.tasteOnly ? '<span class="tag" style="background:#FBEDE8;color:#8A3520">30초 맛보기만</span>' : '<span class="muted">중도 이탈</span>') + '</td>' +
         '<td class="xs">' + esc(r.pct || '') + '</td><td>' + esc(r.blood || '') + '</td><td>' + esc(GENDER[r.gender] || '') + '</td><td class="xs">' + esc(r.sal || '') + '</td><td class="xs">' + esc(r.lang || '') + '</td>' +
-        '<td>' + (r.minutes != null ? r.minutes + '분' : '') + '</td><td>' + yn(p.report, '열람') + '</td><td>' + (p.share || '<span class="muted">–</span>') + '</td><td>' + (p.compat || '<span class="muted">–</span>') + '</td><td>' + (p.consult || '<span class="muted">–</span>') + '</td><td class="xs" style="white-space:nowrap">' + (p.src ? esc(SRC_NAME[p.src] || p.src) + (p.camp ? '<br><span class="muted">' + esc(p.camp) + '</span>' : '') : '<span class="muted">–</span>') + '</td><td><code class="xs">' + esc(p.sid) + '</code></td><td>' + '<button class="sec" title="코인 선물" style="padding:0 8px;margin-right:4px" data-cgift="' + esc(p.sid) + '">🪙</button>' + delBtn('data-pdel="' + esc(p.sid) + '"', '', true) + '</td></tr>';
+        '<td>' + (r.minutes != null ? r.minutes + '분' : '') + '</td><td>' + yn(p.report, '열람') + '</td><td>' + (p.share || '<span class="muted">–</span>') + '</td><td>' + (p.compat || '<span class="muted">–</span>') + '</td><td>' + (p.consult || '<span class="muted">–</span>') + '</td><td class="xs" style="white-space:nowrap">' + (p.src ? esc(SRC_NAME[p.src] || p.src) + (normUtm(p.camp) ? '<br><span class="muted">' + esc(normUtm(p.camp)) + '</span>' : '') : '<span class="muted">–</span>') + '</td><td><code class="xs">' + esc(p.sid) + '</code></td><td>' + '<button class="sec" title="코인 선물" style="padding:0 8px;margin-right:4px" data-cgift="' + esc(p.sid) + '">🪙</button>' + delBtn('data-pdel="' + esc(p.sid) + '"', '', true) + '</td></tr>';
     }).join('') : '<tr><td colspan="22" class="muted">해당하는 참여자가 없어요</td></tr>') + '</tbody></table></div>' + (rows.length > 500 ? '<p class="small muted">최근 500명만 표시해요. 전체는 CSV로 받아보세요.</p>' : '') + '</div>';
 }
 function downloadCsv() {
@@ -583,7 +663,7 @@ function downloadCsv() {
       g(pl, 0), g(pl, 1), g(pl, 2), g(pl, 3), r.dayStem ? STEM_READ[r.dayStem] : '', g(el, 0), g(el, 1), g(el, 2), g(el, 3), g(el, 4), lx(r.excess), lx(r.lack),
       t(0, 0), t(0, 1), t(1, 0), t(1, 1), t(2, 1), t(3, 0), t(3, 1), g(us, 0), g(us, 1), g(us, 2), g(us, 3), r.nayin || '', r.sal || '',
       r.name || '', r.code || '', g(pc, 0), g(pc, 1), g(pc, 2), g(pc, 3), g(pc, 4), r.variant || '', g(fe, 0), g(fe, 1), g(fe, 2), g(fe, 3), g(fe, 4),
-      r.blood || '', GENDER[r.gender] || '', r.lang || '', r.minutes == null ? '' : r.minutes, p.report ? 'Y' : '', p.share || 0, p.compat || 0, p.consult || 0, p.secretPost || 0, p.invited ? 'Y' : '', p.visits || 0, SRC_NAME[p.src] || p.src || '', p.camp || ''];
+      r.blood || '', GENDER[r.gender] || '', r.lang || '', r.minutes == null ? '' : r.minutes, p.report ? 'Y' : '', p.share || 0, p.compat || 0, p.consult || 0, p.secretPost || 0, p.invited ? 'Y' : '', p.visits || 0, SRC_NAME[p.src] || p.src || '', normUtm(p.camp) || ''];
   }));
   var csv = '﻿' + lines.map(function (l) { return l.map(function (v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\n');
   var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'mymyme-participants-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); a.remove();
@@ -756,10 +836,48 @@ function matchTab() {
     (d.reported.length ? '<table class="tbl"><thead><tr><th>별명</th><th>소개</th><th>신고</th><th>상태</th><th></th></tr></thead><tbody>' + d.reported.map(function (r) {
       return '<tr><td><b>' + esc(r.n) + '</b></td><td class="small">' + esc(r.i || '') + '</td><td>' + r.reports + '</td><td>' + (r.h ? '<span class="tag" style="background:#FBE9E3;color:#8A3520">숨김</span>' : '보임') + '</td><td style="white-space:nowrap"><button class="sec" data-madm="' + (r.h ? 'unhide' : 'hide') + '" data-pid="' + r.pid + '">' + (r.h ? '다시 보이게' : '숨기기') + '</button> <button class="sec" data-madm="delete" data-pid="' + r.pid + '">삭제</button></td></tr>'; }).join('') + '</tbody></table>' : '<p class="small muted">신고된 소개가 없어요.</p>') + '</div>';
 }
+/* ---------- 통합 성장 퍼널 (12/24): 방문 → 30초 맛보기 → 가입 관문 → 사주 시작 → 성향 60 → 상황 12 → 결과 → 심층 → 공유
+ * 기존 집계(DATA.totals·DATA.home·DATA.events·DATA.audience)만으로 바로 계산한다. 값이 없는 단계는 null로 두고 '–'로 표시한다.
+ * 단계마다 다른 활동 기록의 '한 사람' 수라 엄밀한 순차 코호트는 아니다(개요 퍼널·퍼널 빌더와 같은 한계). */
+function growthFunnelCard() {
+  var t = (DATA && DATA.totals) || {}, A = aud() || null, ev = (DATA && DATA.events) || {};
+  var n0 = function (v) { return (typeof v === 'number' && isFinite(v)) ? v : null; };
+  var cAud = function (k) { return A ? A.filter(function (p) { return p.e && p.e[k]; }).length : null; };
+  var taste = (DATA && DATA.home && n0(DATA.home.taste) != null) ? DATA.home.taste : cAud('taste');
+  var gateV = (ev.gate_view && n0(ev.gate_view.users) != null) ? ev.gate_view.users : cAud('gate_view');
+  var rows = [
+    ['방문', n0(t.visit), has('visit')],
+    ['30초 맛보기', taste, has('taste')],
+    ['가입 관문', gateV, has('gate_view')],
+    ['사주 시작', n0(t.start), has('start')],
+    ['성향 60', n0(t.likert_done), has('likert_done')],
+    ['상황 12', n0(t.scenario_done), has('scenario_done')],
+    ['결과 확인', n0(t.finish), has('finish')],
+    ['심층 리포트', n0(t.report), has('report')],
+    ['공유', n0(t.share), has('share')]
+  ];
+  var base = rows[0][1], max = Math.max.apply(null, rows.map(function (r) { return r[1] == null ? 0 : r[1]; }).concat([1]));
+  var html = rows.map(function (r, i) {
+    var v = r[1], pv = i ? rows[i - 1][1] : null;
+    var conv = (i && v != null && pv) ? Math.round(v / pv * 100) : null;
+    var tot = (v != null && base) ? Math.round(v / base * 100) : null;
+    var val = v == null ? '–' : (A ? dn(v, '통합 퍼널 · ' + r[0], r[2]) : v);
+    return '<div class="row" style="gap:10px;margin:7px 0">' +
+      '<span class="small" style="width:96px;flex:none">' + r[0] + '</span>' +
+      '<div style="flex:1;background:#EEEDF5;border-radius:4px;height:16px" title="' + esc(r[0]) + ' · ' + (v == null ? '데이터 없음' : v + '명') + '"><div style="width:' + (v == null ? 0 : Math.round(v / max * 100)) + '%;background:var(--acc,#4B3FC7);height:16px;border-radius:4px"></div></div>' +
+      '<b class="small" style="width:52px;text-align:right">' + val + '</b>' +
+      '<span class="small muted" style="width:64px;text-align:right" title="바로 앞 단계 대비 전환율">' + (conv == null ? '–' : conv + '%') + '</span>' +
+      '<span class="small muted" style="width:64px;text-align:right" title="방문 대비">' + (tot == null ? '–' : tot + '%') + '</span></div>';
+  }).join('');
+  return '<div class="card"><h2>통합 성장 퍼널 <span class="small muted" style="font-weight:400">방문 → 30초 맛보기 → 가입 관문 → 사주 시작 → 성향 60 → 상황 12 → 결과 → 심층 → 공유</span></h2>' +
+    '<div class="row small muted" style="gap:10px;margin:0 0 4px"><span style="width:96px;flex:none"></span><span style="flex:1">인원(막대: 최댓값 대비)</span><span style="width:52px;text-align:right">인원</span><span style="width:64px;text-align:right">직전 대비</span><span style="width:64px;text-align:right">방문 대비</span></div>' +
+    html +
+    '<p class="xs muted" style="margin-top:8px">누적 인원 기준이에요. 단계마다 다른 활동 기록의 \'한 사람\' 수라 같은 사람이 아니어도 비율이 100%를 넘거나 순서와 어긋날 수 있어요(가입 관문은 첫 결과 앞 로그인 화면을 본 사람). 값이 없는 단계는 –로 표시해요. 숫자를 누르면 대상자를 볼 수 있어요.</p></div>';
+}
 function overviewTab() {
   var t = DATA.totals;
   var funnel = [['방문', t.visit, 'visit'], ['참여 시작', t.start, 'start'], ['성향 60문항 완료', t.likert_done, 'likert_done'], ['상황 12문항 완료', t.scenario_done, 'scenario_done'], ['결과 확인', t.finish, 'finish'], ['심층 리포트 열람', t.report, 'report']];
-  return needAud() + '<div class="kpis">' + kpi('방문자', t.visit, '고유 방문 기준') + kpi('참여 시작', t.start, '방문 대비 ' + pct(t.start, t.visit)) + kpi('결과 확인', t.finish, '완주율 ' + pct(t.finish, t.start)) +
+  return needAud() + growthFunnelCard() + '<div class="kpis">' + kpi('방문자', t.visit, '고유 방문 기준') + kpi('참여 시작', t.start, '방문 대비 ' + pct(t.start, t.visit)) + kpi('결과 확인', t.finish, '완주율 ' + pct(t.finish, t.start)) +
     kpi('심층 리포트 열람', t.report, '결과 대비 ' + pct(t.report, t.finish)) + kpi('결과 공유', t.share, '결과 대비 ' + pct(t.share, t.finish)) + kpi('궁합 코드 복사', t.mycode, '궁합 이용 ' + t.compat + '명 · 심층 ' + t.deepCompat + '회') +
     kpi('평균 참여 시간', DATA.avgMinutes != null ? DATA.avgMinutes + '분' : '–', '목표 11~15분') + kpi('대나무숲', t.secretTotal + '개', '날려 보냄 ' + t.secretReleased + '회') +
     kpi('고민 상담', (DATA.consults ? DATA.consults.total : 0) + '건', '답변 필요 ' + CONS.filter(function (c) { return c.status !== '답변 완료'; }).length + '건 · 위기 ' + (DATA.consults ? DATA.consults.crisis : 0)) + '</div>' + homeCard() +
@@ -1403,7 +1521,7 @@ function personHtml(p) {
   var days = (p.dd || []).map(function (x) { return x === 0 ? '첫날' : '+' + x + '일'; }).join(' · ');
   return '<div class="row between"><button class="sec" data-dback="1">← 목록으로</button><span class="small muted">익명번호 <b>' + esc(p.s) + '</b>' + (p.rc ? ' · 리포트 코드 ' + esc(p.rc) : '') + '</span></div>' +
     '<div class="dgrid" style="margin-top:10px"><div class="dk"><span>첫 활동</span><b>' + dt(p.f) + '</b><em>' + ago(p.f) + '</em></div><div class="dk"><span>마지막 활동</span><b>' + dt(p.l) + '</b><em>' + ago(p.l) + '</em></div>' +
-    '<div class="dk"><span>활동한 날</span><b>' + p.n + '일</b><em>' + esc(days) + '</em></div><div class="dk"><span>첫 유입</span><b>' + esc(srcName(p.src || 'unknown')) + '</b><em>' + esc(p.camp || '') + '</em></div>' +
+    '<div class="dk"><span>활동한 날</span><b>' + p.n + '일</b><em>' + esc(days) + '</em></div><div class="dk"><span>첫 유입</span><b>' + esc(srcName(p.src || 'unknown')) + '</b><em>' + esc(normUtm(p.camp) || '') + '</em></div>' +
     '<div class="dk"><span>코인</span><b>받음 ' + p.cg + ' · 씀 ' + p.cs + '</b><em>' + (p.sh ? '부족 ' + p.sh + '회' : '') + '</em></div><div class="dk"><span>알림</span><b>' + (r.push ? '켬' : '꺼짐') + '</b></div></div>' +
     (res.length ? '<p class="small" style="margin:12px 0 4px"><b>결과</b> · ' + res.map(esc).join(' · ') + ((r.st || r.ts) ? ' <a href="admin-study#stem-' + encodeURIComponent(r.st || r.ts) + '" target="_blank" rel="noopener">📖 이 일간 공부하기</a>' : '') + '</p>' : '') +
     '<table class="tbl" style="margin-top:8px"><thead><tr><th>활동</th><th>횟수</th></tr></thead><tbody>' + ev.map(function (k) { return '<tr><td>' + esc(evName(k)) + ' <span class="xs muted">' + esc(k) + '</span></td><td>' + p.e[k] + '</td></tr>'; }).join('') + '</tbody></table>' +
@@ -1436,7 +1554,7 @@ function drawRender() {
 function evSum(p) { var s = 0; for (var k in p.e) s += p.e[k]; return s; }
 function drillCsv() {
   var L = drillList(), head = ['익명번호', '리포트코드', '첫활동', '마지막활동', '활동일', '유입', '캠페인', '이용서비스', '받은코인', '쓴코인', '코인부족', '알림'].concat(SVC.map(function (x) { return x[1]; }));
-  var rows = L.map(function (p) { return [p.s, p.rc, dt(p.f), dt(p.l), p.n, srcName(p.src || 'unknown'), p.camp, svcN(p), p.cg, p.cs, p.sh, p.r && p.r.push ? 'Y' : ''].concat(SVC.map(function (x) { return p.e[x[0]] ? 'Y' : ''; })); });
+  var rows = L.map(function (p) { return [p.s, p.rc, dt(p.f), dt(p.l), p.n, srcName(p.src || 'unknown'), normUtm(p.camp), svcN(p), p.cg, p.cs, p.sh, p.r && p.r.push ? 'Y' : ''].concat(SVC.map(function (x) { return p.e[x[0]] ? 'Y' : ''; })); });
   var csv = '﻿' + [head].concat(rows).map(function (r) { return r.map(function (v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\n');
   var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'mymyme_' + DRV.title.replace(/[^\w가-힣]+/g, '_') + '.csv'; a.click();
 }
@@ -1536,7 +1654,7 @@ function analysisTab() {
   var evHtml = '<div class="card"><h2>전체 활동 목록</h2><p class="small muted">앱이 기록하는 모든 활동이에요. 새 기능을 붙이면 여기에 자동으로 나와요.</p><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>활동</th><th>한 사람</th><th>비율</th><th>총 횟수</th><th>1인당</th></tr></thead><tbody>' +
     evKeys.map(function (k) { var tot = A.reduce(function (a, p) { return a + (p.e[k] || 0); }, 0);
       return '<tr><td>' + esc(evName(k)) + ' <span class="xs muted">' + esc(k) + '</span></td><td>' + dn(evs[k], evName(k), RG(has(k))) + '</td><td>' + pct(evs[k], N) + '</td><td>' + tot.toLocaleString('ko-KR') + '</td><td>' + (Math.round(tot / evs[k] * 10) / 10) + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
-  return rangeBar + segHtml + funHtml + '<div class="grid2">' + cohHtml + heatHtml + '</div>' + crossHtml + srcHtml + evHtml;
+  return growthFunnelCard() + rangeBar + segHtml + funHtml + '<div class="grid2">' + cohHtml + heatHtml + '</div>' + crossHtml + srcHtml + evHtml;
 }
 document.addEventListener('change', function (e) { var t = e.target; if (t.dataset && t.dataset.ansteps != null && t.dataset.ansteps !== 'add') { AN.steps[+t.dataset.ansteps] = t.value; render(); } });
 document.addEventListener('click', function (e) { var t = e.target.closest('[data-ansteps="add"],[data-anrm],[data-anrange]'); if (!t) return; var d = t.dataset;
@@ -1712,10 +1830,10 @@ var LANG_NAME = { ko: '한국어', en: '영어', ja: '일본어', 'zh-CN': '중�
    서버 aget('day',{date})가 그날 하루를 '집계'로만 돌려준다: 방문(새로·다시)·시간대·유입·나라·서비스별 시작/완료·이동 흐름(2명 이상)·머문 시간·이탈 지점·평가.
    개인별 기록은 보지 않는다. 새 Code.gs(2026-12-11-day) 전에는 '데이터 없음'. */
 var DAYD = {}, DAYBUSY = {}, CALM = '', CALD = '';
-var SVCN = { timing: '내 인생 타이밍', say: '그 말, 어떻게 꺼내지?', taste: '30초 일간', sok_talk: '소크와 고민 대화', soktalk: '소크와 고민 대화', saju: '사주×성향(정밀)', compat: '궁합', face: '관상', palm: '손금', love: '연애 스타일', attach: '애착 유형', burnout: '번아웃 지수', career: '나에게 맞는 일', brain: '두뇌 퍼즐', money: '재테크 DNA', aiq: 'AI 활용력', gen: '세대 감각', pet: '반려동물 궁합', dream: '꿈 풀이', korname: '한국 이름', adhd: '집중력', name: '이름 풀이', stay: '쉼 스테이', temple: '사찰', newyear: '신년운세', ny: '신년운세', sauna: '마음 사우나', still: '고요', tarot: '오늘의 카드', room: '조용한 방' };
+var SVCN = { timing: '내 인생 타이밍', say: '그 말, 어떻게 꺼내지?', taste: '30초 일간', sok_talk: '소크와 고민 대화', soktalk: '소크와 고민 대화', saju: '사주×성향(정밀)', compat: '궁합', face: '관상', palm: '손금', love: '연애 스타일', attach: '애착 유형', burnout: '번아웃 지수', career: '나에게 맞는 일', brain: '두뇌 퍼즐', money: '재테크 DNA', aiq: 'AI 활용력', gen: '세대 감각', pet: '반려동물 궁합', dream: '꿈 풀이', korname: '한국 이름', adhd: '집중력', name: '이름 풀이', stay: '쉼 스테이', temple: '사찰', newyear: '신년운세', ny: '신년운세', sauna: '마음 사우나', still: '고요', tarot: '오늘의 카드', room: '조용한 방', visit: '방문', geo: '나라 기록', geo_new: '나라 첫 방문', geo_lang: '나라·화면 언어', gate: '가입 관문', gate_view: '가입 관문 봄', gate_done: '가입 관문 → 로그인' };
 var FBTAG = { hard: '결과가 어려워요', long: '너무 길어요', acc: '잘 안 맞는 것 같아요', slow: '느리거나 멈춰요', pay: '코인·결제가 부담돼요', ui: '화면이 불편해요', more: '해볼 게 부족해요', etc: '기타' };
 var FBWHERE = { home_back: '홈에서 뒤로 가기', exit_intent: '창을 닫으려 할 때(PC)', return: '다시 방문했을 때', menu: '메뉴에서 직접' };
-function svcName(k) { return SVCN[k] || FINISH_NAME[k + '_finish'] || k; }
+function svcName(k) { return SVCN[k] || FINISH_NAME[k + '_finish'] || EVNAME[k] || k; }
 function dayLoad(date) { if (DAYBUSY[date]) return; DAYBUSY[date] = 1; aget('day', { date: date }).then(function (j) { DAYBUSY[date] = 0; DAYD[date] = j && j.ok && j.date ? j : { err: j && j.reason === 'auth' ? '권한 없음' : 'Code.gs 새 버전(2026-12-11-day) 배포가 필요해요' }; render(); }, function () { DAYBUSY[date] = 0; DAYD[date] = { err: '연결 실패' }; render(); }); }
 function dayView(date, compact) {
   var d = DAYD[date]; if (!d) { dayLoad(date); return '<div class="card"><p class="small muted">' + date + ' 활동을 불러오는 중…</p></div>'; }
@@ -1815,6 +1933,7 @@ function countryTab() {
     geoBox();
 }
 function render() {
+  if (!DATA) return;
   CHARTS = {}; DR = [];
   var waiting = CONS.filter(function (c) { return c.status !== '답변 완료'; }).length;
   if (TAB === 'results' || TAB === 'funnel') { SAJU_SUB = TAB; TAB = 'saju'; }
@@ -1825,12 +1944,13 @@ function render() {
   var body = svcHit ? svcHit.tab() : TAB === 'dash' ? dashTab() : TAB === 'calendar' ? calTab() : TAB === 'country' ? countryTab() : TAB === 'analysis' ? analysisTab() : TAB === 'preview' ? previewTab() : TAB === 'trends' ? trendsTab() : TAB === 'ai' ? aiTab() : TAB === 'coin' ? coinTab() : TAB === 'push' ? pushTab() : TAB === 'members' ? membersTab() : TAB === 'reports' ? reportsTab() : TAB === 'match' ? matchTab() : TAB === 'traffic' ? trafficTab() : TAB === 'people' ? peopleTab() : TAB === 'results' ? resultsTab() : TAB === 'forest' ? forestTab() : overviewTab();
   app.innerHTML = '<div class="row between topbar" style="flex-wrap:wrap"><div class="row" style="gap:10px"><button class="sec navtog" id="navtog" aria-label="메뉴 열기">☰</button><img src="/sok-main.webp" alt="" width="36" height="36" style="object-fit:contain"><h1>MyMyMe 관리자</h1></div><div class="row" style="flex-wrap:wrap"><span class="small muted">갱신 ' + new Date(DATA.updated).toLocaleString('ko-KR') + '</span><button class="sec" data-since="open">지난번 이후</button><a class="sec" href="admin-study" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;padding:0 12px;border:1px solid var(--line,#DDD);border-radius:10px;font-size:14px;color:inherit">📖 사주 공부 노트</a><button class="sec" id="re">새로고침</button><button class="sec" id="out">로그아웃</button></div></div>' +
     '<div class="shell">' + sideNav(waiting) + '<main class="mainc" id="mainc"><div class="crumb"><span class="small muted">' + esc(navGroupOf(TAB)) + '</span><h2 class="ptitle">' + esc(navName(TAB)) + '</h2></div>' + reflectionRenewalNotice() +
+    (LOADWARN ? '<div class="card" style="border-color:#F0C9C2;background:#FFF6F2"><p class="small" style="margin:0">' + esc(LOADWARN) + '<button class="sec mini" id="retry" style="margin-left:8px">다시 시도</button></p></div>' : '') +
     body + '</main></div><p class="small muted">원본 데이터는 구글 시트 "MyMyMe 운영 데이터"에서 볼 수 있어요. 이름·생년월일시는 "사주 통계 연구"에 동의한 참여자만 기록돼요. 연락처는 수집하지 않아요.</p>';
   bindCharts();
   var pq = document.getElementById('pq');
   var uc = document.getElementById('utmCamp');
   if (uc) uc.addEventListener('input', function () { UTM_CAMP = normUtm(uc.value.trim().replace(/\s+/g, '_')); var base = location.origin + location.pathname.replace(/admin(\.html)?\/?$/, ''); document.getElementById('utmLink').textContent = base + '?utm_source=' + encodeURIComponent(UTM_SRC) + (UTM_CAMP ? '&utm_campaign=' + encodeURIComponent(UTM_CAMP) : ''); });
-  if (pq) pq.addEventListener('input', function () { PQ = pq.value; var pos = pq.selectionStart; render(); var n = document.getElementById('pq'); n.focus(); n.setSelectionRange(pos, pos); });
+  if (pq) pq.addEventListener('input', schedulePeopleSearch);
 }
 document.addEventListener('visibilitychange', function () {
   var schedule = document.getElementById('reflection-schedule');
@@ -1845,6 +1965,7 @@ document.addEventListener('change', function (e) {
 document.addEventListener('click', function (e) {
   var b = e.target.closest('button'); if (!b) return;
   if (b.id === 're') load();
+  else if (b.id === 'retry') load();
   else if (b.id === 'out') { KEY = ''; try { sessionStorage.removeItem('mm_admin'); } catch (er) {} login(); }
   else if (b.id === 'navtog') { NAVOPEN = !NAVOPEN; var sd = document.getElementById('side'); if (sd) sd.classList.toggle('open', NAVOPEN); }
   else if (b.dataset.cc) { CCSEL = b.dataset.cc; render(); }
