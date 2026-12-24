@@ -10,10 +10,21 @@ import { authUid, authSchema, payAllowed } from './auth.js';
 import { plusApi, plusInfo, plusGrant, plusRefund, plusAdminCounts, PASSES } from './plus.js';
 
 export const CATALOG = {
-  p10: { coins: 10, won: 1000, name: '마이마이미 코인 10개' },
-  p55: { coins: 55, won: 5000, name: '마이마이미 코인 55개 (보너스 5)' },
-  p120: { coins: 120, won: 10000, name: '마이마이미 코인 120개 (보너스 20)' }
+  p10: { coins: 10, won: 1000, usd: 1, name: '마이마이미 코인 10개' },
+  p55: { coins: 55, won: 5000, usd: 5, name: '마이마이미 코인 55개 (보너스 5)' },
+  p120: { coins: 120, won: 10000, usd: 10, name: '마이마이미 코인 120개 (보너스 20)' }
 };
+/* 12/24 해외 결제: 한국 밖에서 접속하면 미국 달러(USD)로, 해외 카드(VISA·Mastercard·AMEX·JCB)만. 토스와 달러 승인·달러 정산으로 협의.
+   가격은 달러로 딱 떨어지게(센트 없음). 통화는 접속 국가(Cloudflare)로 서버가 정한다. 테스트 키이거나 시험 계정이면 ?cur로 바꿔 볼 수 있다 */
+function payCurrency(req, env, email, body) {
+  const want = String(body && body.cur || new URL(req.url).searchParams.get('cur') || '').toUpperCase();
+  const tester = String(env.PAY_TEST_EMAILS || '').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean).indexOf(String(email || '').toLowerCase()) >= 0;
+  if ((want === 'USD' || want === 'KRW') && (tester || String(env.TOSS_CLIENT_KEY || '').trim().startsWith('test_'))) return want;
+  const c = req.cf && req.cf.country;
+  return c && c !== 'KR' && c !== 'T1' && c !== 'XX' ? 'USD' : 'KRW';
+}
+const priceOf = (it, cur) => cur === 'USD' ? it.usd : it.won;
+const orderName = (it, cur) => cur !== 'USD' ? it.name : it.months ? 'MyMyMe Plus ' + (it.months === 12 ? '1 year' : it.months + (it.months > 1 ? ' months' : ' month')) : 'MyMyMe ' + it.coins + ' coins';   // 해외 카드 결제창·영수증에 보이는 이름(영어)
 const ITEMS = Object.assign({}, CATALOG, PASSES);
 /* 12/15 첫 충전 보너스 +10%: 코인 결제를 한 번도 하지 않은 계정의 첫 코인 주문에 결제 금액의 10%만큼(1,000원당 1코인) 더 준다. 보너스라 환불 계산에서는 빠진다 */
 const FIRST_BONUS_RATE = 0.1;
@@ -21,7 +32,7 @@ async function isFirstCharge(env, uid) {
   const r = await env.DB.prepare("SELECT 1 AS x FROM pay_orders WHERE user_id = ? AND item LIKE 'p%' AND item NOT LIKE 'plus_%' AND status IN ('done','refund_req','refunded') LIMIT 1").bind(uid).first();
   return !r;
 }
-const firstBonus = (won) => Math.floor(won / 100 * FIRST_BONUS_RATE);
+const firstBonus = (it) => Math.floor(it.won / 100 * FIRST_BONUS_RATE);   // 원화·달러 모두 같은 코인 수(1,000원 = $1 = 1코인)
 /* 12/16 유상 코인 유효기간: 결제일로부터 1년(토스페이먼츠 심사 요청). 지나면 남은 코인을 소멸 처리한다(크론) */
 export const COIN_VALID_MS = 365 * 864e5;
 export async function payExpireCron(env) {
@@ -49,14 +60,19 @@ async function schema(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS idx_pay_user ON pay_orders (user_id, created)'),
     db.prepare('CREATE TABLE IF NOT EXISTS pay_spends (rid TEXT PRIMARY KEY, user_id TEXT, at INTEGER, item TEXT, amt INTEGER, paid INTEGER)')
   ]);
-  for (const c of ['used INTEGER DEFAULT 0', 'refund_amt INTEGER', 'refund_coins INTEGER', 'expired INTEGER']) { try { await db.prepare('ALTER TABLE pay_orders ADD COLUMN ' + c).run(); } catch (e) {} }   // 12/15 유상 코인 사용량·환불액(이미 있으면 넘어감)
+  for (const c of ['used INTEGER DEFAULT 0', 'refund_amt INTEGER', 'refund_coins INTEGER', 'expired INTEGER', "currency TEXT DEFAULT 'KRW'"]) { try { await db.prepare('ALTER TABLE pay_orders ADD COLUMN ' + c).run(); } catch (e) {} }   // 12/15 유상 코인 사용량·환불액(이미 있으면 넘어감)
 }
 /* 12/15 환불 금액(환불 정책 1항): 결제 후 7일 안에 하나도 안 썼으면 전액.
    그 밖에는 남은 유상 코인 중 보너스를 뺀 몫(보너스부터 쓴 것으로 봄)을 1코인 100원으로 계산해 10%를 뺀다(10원 단위 내림). 이용권(plus_*)은 관리자가 금액을 정한다 */
 export function refundWon(o, t) {
   if (!o || o.status !== 'done' && o.status !== 'refund_req' || !(o.coins > 0)) return 0;
-  const used = Math.max(0, o.used || 0), left = Math.max(0, o.coins - used), base = Math.floor(o.amount / 100);
+  const used = Math.max(0, o.used || 0), left = Math.max(0, o.coins - used);
   if (used === 0 && (t || Date.now()) - (o.done_at || 0) < 7 * 864e5) return o.amount;
+  if (o.currency === 'USD') {   // 12/24 달러: 보너스를 뺀 코인 수로 1코인 값을 정하고 10%를 뺀다(센트 단위 내림)
+    const it = CATALOG[o.item], base = it ? Math.floor(it.won / 100) : 0;
+    return base ? Math.floor(Math.min(base, left) * (o.amount / base) * 0.9 * 100) / 100 : 0;
+  }
+  const base = Math.floor(o.amount / 100);
   return Math.floor(Math.min(base, left) * 90 / 10) * 10;
 }
 /* 키 상태: ok | missing | widget(결제위젯 키 gck/gsk는 결제창에서 안 됨) | mixed(테스트·실서비스 섞임) | bad. 값은 밖으로 내보내지 않는다 */
@@ -97,7 +113,7 @@ async function grant(env, o, pay) {   // 승인된 주문 하나를 지갑에 �
 }
 const view = (o) => {
   const isPass = /^plus_/.test(o.item), used = Math.max(0, o.used || 0), est = isPass ? null : refundWon(o);
-  return { id: o.id, item: o.item, coins: o.coins, amount: o.amount, status: o.status, method: o.method || '', receipt: o.receipt || '', at: o.done_at || o.created,
+  return { id: o.id, item: o.item, coins: o.coins, amount: o.amount, currency: o.currency || 'KRW', status: o.status, method: o.method || '', receipt: o.receipt || '', at: o.done_at || o.created,
     used, left: Math.max(0, (o.coins || 0) - used), refundEst: est, expiresAt: isPass ? null : (o.done_at || o.created) + COIN_VALID_MS, expired: o.expired || 0, refundAmt: o.refund_amt == null ? null : o.refund_amt, refundCoins: o.refund_coins == null ? null : o.refund_coins,
     refundable: o.status === 'done' && (isPass ? now() - (o.done_at || 0) < 365 * 864e5 : est > 0) };
 };
@@ -119,7 +135,7 @@ export async function payApi(req, env, url, isAdmin) {
     const o = await env.DB.prepare('SELECT * FROM pay_orders WHERE id = ?').bind(String(body.id || '')).first();
     if (!o || !/^(done|refund_req)$/.test(o.status) || !o.payment_key) return J({ ok: false, reason: 'state' }, 400);
     // 환불 금액: 관리자가 적은 금액(이용권·특수 사례) 또는 규정 계산값. 결제 금액을 넘을 수 없다
-    const want = body.amount != null && body.amount !== '' ? Math.floor(+body.amount) : (PASSES[o.item] ? o.amount : refundWon(o));
+    const want = body.amount != null && body.amount !== '' ? (o.currency === 'USD' ? Math.floor(+body.amount * 100) / 100 : Math.floor(+body.amount)) : (PASSES[o.item] ? o.amount : refundWon(o));   // 달러는 센트까지
     if (!(want > 0) || want > o.amount) return J({ ok: false, reason: 'amount', est: refundWon(o) }, 400);
     const cbody = { cancelReason: String(body.reason || '고객 요청 환불').slice(0, 200) };
     if (want < o.amount) cbody.cancelAmount = want;   // 부분 취소
@@ -141,7 +157,7 @@ export async function payApi(req, env, url, isAdmin) {
   if (!uid) return J({ ok: false, reason: 'login' }, 401);
   const ui = await userInfo(env, uid), allowed = payAllowed(env, ui.email, ui.ids);
 
-  if (p === '/api/pay/config') return J({ ok: true, allowed, ready: K.ok, test: K.test, clientKey: allowed && K.ok ? K.ck : '', items: ITEMS, plus: await plusInfo(env, uid), first: await isFirstCharge(env, uid), firstRate: FIRST_BONUS_RATE });
+  if (p === '/api/pay/config') return J({ ok: true, allowed, ready: K.ok, test: K.test, clientKey: allowed && K.ok ? K.ck : '', items: ITEMS, currency: payCurrency(req, env, ui.email, null), plus: await plusInfo(env, uid), first: await isFirstCharge(env, uid), firstRate: FIRST_BONUS_RATE });
   if (p === '/api/pay/history') {
     const rows = (await env.DB.prepare("SELECT * FROM pay_orders WHERE user_id = ? AND status IN ('done','refund_req','refunded') ORDER BY created DESC LIMIT 30").bind(uid).all()).results;
     return J({ ok: true, orders: rows.map(view) });
@@ -174,9 +190,11 @@ export async function payApi(req, env, url, isAdmin) {
     const recent = await env.DB.prepare('SELECT COUNT(*) AS n FROM pay_orders WHERE user_id = ? AND created > ?').bind(uid, now() - 3600e3).first();
     if (recent && recent.n >= 30) return J({ ok: false, reason: 'busy' }, 429);
     const id = 'mm' + new Date(now() + 9 * 3600e3).toISOString().slice(2, 10).replace(/-/g, '') + '_' + rid(16);   // 6~64자, 영문·숫자·_
-    const bonus = CATALOG[body.item] && await isFirstCharge(env, uid) ? firstBonus(it.won) : 0;   // 첫 충전 보너스(승인 때 함께 지급)
-    await env.DB.prepare("INSERT INTO pay_orders (id, user_id, item, coins, amount, status, created) VALUES (?, ?, ?, ?, ?, 'pending', ?)").bind(id, uid, body.item, it.coins + bonus, it.won, now()).run();
-    return J({ ok: true, orderId: id, amount: it.won, coins: it.coins + bonus, firstBonus: bonus, orderName: it.name, customerKey: await customerKey(env, uid), clientKey: K.ck, test: K.test });
+    const bonus = CATALOG[body.item] && await isFirstCharge(env, uid) ? firstBonus(it) : 0;   // 첫 충전 보너스(승인 때 함께 지급)
+    const cur = payCurrency(req, env, ui.email, body), amount = priceOf(it, cur);
+    if (!(amount > 0)) return J({ ok: false, reason: 'item' }, 400);
+    await env.DB.prepare("INSERT INTO pay_orders (id, user_id, item, coins, amount, status, created, currency) VALUES (?, ?, ?, ?, ?, 'pending', ?, ?)").bind(id, uid, body.item, it.coins + bonus, amount, now(), cur).run();
+    return J({ ok: true, orderId: id, amount, currency: cur, coins: it.coins + bonus, firstBonus: bonus, orderName: orderName(it, cur), customerKey: await customerKey(env, uid), clientKey: K.ck, test: K.test });
   }
   if (p === '/api/pay/confirm') {
     const id = String(body.orderId || ''), pk = String(body.paymentKey || ''), amt = Number(body.amount);

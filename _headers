@@ -1,9 +1,5 @@
 /sw.js
   Cache-Control: no-cache
-/blog/comments.js
-  Cache-Control: no-cache
-/blog/comments.css
-  Cache-Control: no-cache
 /manifest.webmanifest
   Cache-Control: no-cache
 /lang-*
