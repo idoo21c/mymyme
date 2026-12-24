@@ -79,19 +79,52 @@ async function countsApi() {   // 지도 칸 'N명이 해봤어요': Apps Script
 }
 async function subKey(endpoint) { return 'sub:' + b64u(await crypto.subtle.digest('SHA-256', enc.encode(endpoint))).slice(0, 32); }
 function okEndpoint(e) { try { const u = new URL(e); return u.protocol === 'https:' && PUSH_HOSTS.some(rx => rx.test(u.hostname)); } catch (err) { return false; } }
-/* 관리자 비밀번호 확인 (12/9 보안 점검): 같은 IP에서 10분에 10번 넘게 틀리면 잠시 막는다(무차별 대입 방지). 비밀번호 자체는 저장·기록하지 않음 */
+/* 관리자 비밀번호 확인 (12/9 보안 점검): 같은 IP에서 10분에 10번 넘게 틀리면 잠시 막는다(무차별 대입 방지). 비밀번호 자체는 저장·기록하지 않음
+ * 12/24: 인증 성공 결과를 5분 캐시한다(실패는 캐시하지 않음). 관리자 API마다 Apps Script 왕복(2.5~3.5초)이 생기던 것을 줄인다.
+ *   - 캐시 키는 비밀번호 원문이 아니라 SHA-256 해시('adm-ok:<hex>')만 쓴다. 원문은 메모리·KV·로그 어디에도 남기지 않는다.
+ *   - 1차 isolate 메모리 Map → 2차 KV(PUSH) 'adm-ok:<hash>'(TTL 300초, 다른 colo끼리도 공유).
+ *   - 같은 키로 동시에 들어온 요청은 진행 중인 확인 Promise 하나를 함께 기다린다(Apps Script 호출 1번). */
+const ADMIN_TTL = 300;            // 초
+const ADMIN_OK = new Map();       // hash -> 만료 시각(ms)
+const ADMIN_WAIT = new Map();     // hash -> 진행 중인 확인 Promise
+async function adminHash(key) {
+  const d = await crypto.subtle.digest('SHA-256', enc.encode('mymyme-admin-ok:' + key));
+  return Array.from(new Uint8Array(d)).map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+function adminOkMem(h) {
+  const t = ADMIN_OK.get(h);
+  if (t && t > Date.now()) return true;
+  if (t) ADMIN_OK.delete(h);
+  return false;
+}
+function adminOkSet(h) {
+  if (ADMIN_OK.size >= 200) { const now = Date.now(); for (const [k, t] of ADMIN_OK) if (t <= now) ADMIN_OK.delete(k); if (ADMIN_OK.size >= 200) ADMIN_OK.clear(); }
+  ADMIN_OK.set(h, Date.now() + ADMIN_TTL * 1000);
+}
 async function isAdmin(key, env, req) {
   if (!key || typeof key !== 'string' || key.length > 200) return false;
   const ip = req && req.headers ? (req.headers.get('cf-connecting-ip') || '') : '', slot = Math.floor(Date.now() / 600000), fk = 'adm-fail:' + ip + ':' + slot;
   if (env && env.PUSH && ip) { const n = +(await env.PUSH.get(fk)) || 0; if (n >= 10) return false; }
-  let ok = false;
-  try {   // 12/9: 비밀번호는 본문(POST)으로. Apps Script가 예전 코드면(admin_get을 모름: reason 없음) 예전 방식으로 한 번 더
-    const r = await fetch(ENDPOINT, { method: 'POST', body: JSON.stringify({ kind: 'admin_get', action: 'pushauth', key }) }); const j = await r.json();
-    if (j && j.ok) ok = true;
-    else if (j && !j.reason) { const r2 = await fetch(ENDPOINT + '?action=pushauth&key=' + encodeURIComponent(key)); const j2 = await r2.json(); ok = !!(j2 && j2.ok); }
-  } catch (err) { ok = false; }
-  if (!ok && env && env.PUSH && ip) { const n = +(await env.PUSH.get(fk)) || 0; await env.PUSH.put(fk, String(n + 1), { expirationTtl: 1200 }); }
-  return ok;
+  const h = await adminHash(key), okKey = 'adm-ok:' + h;
+  if (adminOkMem(h)) return true;
+  if (env && env.PUSH) { try { if (await env.PUSH.get(okKey)) { adminOkSet(h); return true; } } catch (err) {} }
+  const waiting = ADMIN_WAIT.get(h);
+  if (waiting) return waiting;
+  const check = (async () => {
+    let ok = false;
+    try {   // 12/9: 비밀번호는 본문(POST)으로. Apps Script가 예전 코드면(admin_get을 모름: reason 없음) 예전 방식으로 한 번 더
+      const r = await fetch(ENDPOINT, { method: 'POST', body: JSON.stringify({ kind: 'admin_get', action: 'pushauth', key }) }); const j = await r.json();
+      if (j && j.ok) ok = true;
+      else if (j && !j.reason) { const r2 = await fetch(ENDPOINT + '?action=pushauth&key=' + encodeURIComponent(key)); const j2 = await r2.json(); ok = !!(j2 && j2.ok); }
+    } catch (err) { ok = false; }
+    if (ok) {
+      adminOkSet(h);
+      if (env && env.PUSH) { try { await env.PUSH.put(okKey, '1', { expirationTtl: ADMIN_TTL }); } catch (err) {} }
+    } else if (env && env.PUSH && ip) { const n = +(await env.PUSH.get(fk)) || 0; await env.PUSH.put(fk, String(n + 1), { expirationTtl: 1200 }); }
+    return ok;
+  })();
+  ADMIN_WAIT.set(h, check);
+  try { return await check; } finally { ADMIN_WAIT.delete(h); }
 }
 
 /* 특정 이용자(익명번호)에게만 알림: 귀인 찾기 연결 요청·성사 */
