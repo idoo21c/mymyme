@@ -243,7 +243,21 @@ function consultMs(c) {
   var s = String(v == null ? '' : v).trim(); if (!s) return null;
   var m = /^(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/.exec(s), t;
   if (m) t = Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0) - 9, +(m[5] || 0), +(m[6] || 0));
-  else t = Date.parse(s);
+  else {
+    /* 연도 없는 MM/DD HH:MM(예: "11/18 17:31")은 KST 기준 올해로 보고, 지금보다 미래면 전년도로 해석. Date.parse는 2001년으로 읽어 경과가 9000일대로 나온다 */
+    var d = /^(\d{1,2})\/(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/.exec(s);
+    if (d) {
+      var mo = +d[1], da = +d[2], hh = +(d[3] || 0), mi = +(d[4] || 0), ss = +(d[5] || 0), now = Date.now();
+      var ky = new Date(now + 9 * 36e5).getUTCFullYear();
+      var mk = function (y) { return Date.UTC(y, mo - 1, da, hh - 9, mi, ss); };
+      var valid = function (y) { var q = new Date(Date.UTC(y, mo - 1, da)); return q.getUTCFullYear() === y && q.getUTCMonth() === mo - 1 && q.getUTCDate() === da; };
+      if (mo < 1 || mo > 12 || da < 1 || da > 31 || hh > 23 || mi > 59 || ss > 59 || !valid(ky)) t = NaN;
+      else {
+        t = mk(ky);
+        if (t > now) t = valid(ky - 1) ? mk(ky - 1) : NaN;
+      }
+    } else t = Date.parse(s);
+  }
   return isFinite(t) ? t : null;
 }
 function agoBadge(ms) {
