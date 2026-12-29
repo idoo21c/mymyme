@@ -277,6 +277,10 @@ export default {
       try { return await api(req, env, url.pathname); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
     }
     if (url.pathname.startsWith('/c/')) return compatShare(req, env, url);
+    /* 12/29 서치콘솔 404 정리: 검색엔진이 찾아온 옛 주소·짧은 주소를 지금 페이지로 영구 이동(301) */
+    const MOVED = { '/mymyme': '/', '/tests/palm': '/tests/palm-reading', '/hands': '/tests/palm-reading', '/hands/': '/tests/palm-reading',
+      '/face': '/tests/face-reading', '/face/': '/tests/face-reading', '/friend': '/tests/compatibility', '/palm': '/tests/palm-reading', '/compat': '/tests/compatibility' };
+    if (MOVED[url.pathname]) return Response.redirect(url.origin + MOVED[url.pathname], 301);
     return env.ASSETS.fetch(req);
   },
   /* 크론(3시간마다): sitemap.xml에서 바뀐 주소만 IndexNow로 알림. 배포로 lastmod가 바뀌면 다음 크론 때 자동으로 나간다 */
