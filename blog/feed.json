@@ -2,6 +2,38 @@
   "version": 1,
   "items": [
     {
+      "id": "vi-k-saju-nhat-tru-60-giap-ty",
+      "lang": "vi",
+      "audience": [
+        "ko",
+        "vi"
+      ],
+      "published": "2026-12-30",
+      "title": "Nhật trụ là gì? Tìm nhật trụ của bạn trong 60 Giáp Tý — Nhật chủ, Thập thần chi ngày, 12 trường sinh",
+      "summary": "Nhật trụ là hai chữ ngày sinh trong 60 Giáp Tý. Cách tìm 3 bước, Thập thần chi ngày, 12 trường sinh và bảng 60 nhật trụ.",
+      "url": "/blog/vi-k-saju-nhat-tru-60-giap-ty",
+      "image": "/blog/img/og-vi-k-saju-nhat-tru-60-giap-ty.png",
+      "test": "/?lang=vi&go=birth",
+      "tests": [
+        "birth",
+        "taste"
+      ],
+      "ko": {
+        "title": "베트남어판: Nhật trụ là gì — 60 Giáp Tý로 보는 내 일주와 일지 Thập thần·12 trường sinh",
+        "summary": "베트남어 4호로 '일주 테스트' 글을 올렸어요. 내 일주 찾는 법 3단계, 60일주 표, 일지 Thập thần·12 trường sinh를 담았어요."
+      },
+      "push": {
+        "title": "베트남 새 글: Nhật trụ là gì — 60 Giáp Tý",
+        "body": "일주 찾는 법 3단계와 60일주 표. 일지 Thập thần·12 trường sinh까지 한눈에."
+      },
+      "email": {
+        "subject": "베트남 새 글: Nhật trụ là gì — 60 Giáp Tý nhật trụ 표",
+        "body": "안녕하세요, 마마미예요.\n\n블로그에 베트남어(vi) 새 글 'Nhật trụ là gì? Cách tìm nhật trụ trong 60 Giáp Tý (Tứ trụ nhập môn 10)'을 올렸어요.\n\n한국어 18호 '일주 테스트'를 베트남 20대 감성으로 다시 쓴 글이에요. 일주(日柱)가 태어난 날의 두 글자 — 윗글자 Nhật chủ(일간)와 아랫글자 nhật chi(일지) — 라는 점, 10 thiên can × 12 địa chi가 음양 짝으로 60 Giáp Tý를 이룬다는 원리, 60갑자 표, 내 일주 찾는 법 3단계(예시 1911-08-25 18시생 Đinh Mão일주)를 담았어요.\n\n일지 십성 10가지와 12 trường sinh(12운성) 12단계·일간별 표, 60일주 한눈에 표(일지 지장간·십성·12운성·키워드), 20대 일상 사례 4장면, 흔한 오해 3가지, 연구·통계, 체크리스트 8, FAQ 10문항도 넣었어요.\n\n생일만 넣으면 30초 맛보기로 내 Nhật chủ를 볼 수 있고, 82문항 사주×성향(약 13분)을 마치면 만세력 표에서 일주와 십성·지장간·12운성까지 열려요.\n\n아래 버튼에서 확인해 보세요.",
+        "button": "내 일주 보기"
+      },
+      "kakao": "(마마미 그레이) 새 글 'Nhật trụ là gì'를 올렸어요 🌏 60 Giáp Tý로 내 일주 찾는 법과 일지 Thập thần·12 trường sinh 표를 베트남 20대 감성으로 담았어요."
+    },
+    {
       "id": "ko-saju-ilju-guide",
       "lang": "ko",
       "audience": [
