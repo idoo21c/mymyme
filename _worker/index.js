@@ -11,6 +11,7 @@ import { resultsApi } from './results.js';
 import { indexNowRun, indexNowLast } from './indexnow.js';
 import { plusCron } from './plus.js';
 import { payExpireCron } from './payapi.js';
+import { mcpApi } from './mcp.js';   // 12/31 AI 비서용 MCP 서버(/mcp)
 /* MyMyMe 웹 푸시 Worker (Cloudflare).
  * /api/push/* 만 이 코드가 처리하고, 나머지 주소는 정적 파일(사이트)을 그대로 돌려준다.
  * - 구독 정보(엔드포인트·키)는 KV(PUSH)에만 저장한다. 서버 비밀키(VAPID)는 처음 요청 때 Worker가 직접 만들어 KV에 둔다(저장소·채팅 어디에도 안 나감).
@@ -220,7 +221,7 @@ async function stillPresence(req, env) {
   return json({ ok: true, n: (r && r.n) || 0 });
 }
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.pathname === '/api/indexnow' && req.method === 'POST') {   // 12/13 관리자: 검색엔진(네이버·빙)에 바뀐 주소 알리기
       let b = {}; try { b = await req.json(); } catch (e) {}
@@ -276,6 +277,7 @@ export default {
       if (!env.PUSH) return json({ ok: false, reason: 'no-kv' }, 503);
       try { return await api(req, env, url.pathname); } catch (err) { return json({ ok: false, reason: 'error' }, 500); }
     }
+    if (url.pathname === '/mcp' || url.pathname === '/mcp/') return mcpApi(req, env, ctx, ENDPOINT);
     if (url.pathname.startsWith('/c/')) return compatShare(req, env, url);
     /* 12/29 서치콘솔 404 정리: 검색엔진이 찾아온 옛 주소·짧은 주소를 지금 페이지로 영구 이동(301) */
     const MOVED = { '/mymyme': '/', '/tests/palm': '/tests/palm-reading', '/hands': '/tests/palm-reading', '/hands/': '/tests/palm-reading',

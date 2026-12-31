@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko"><head><script>(function(){var NEW="https://mymyme.app",OH="idoo21c.github.io",OB="/mymyme",CARRY=false,K=/^mymyme_[a-z_]+$/;
+try{if(location.hostname===OH){var p=location.pathname;if(p.indexOf(OB)===0)p=p.slice(OB.length);if(!p)p='/';var h=location.hash||'';
+if(CARRY&&!localStorage.getItem('mymyme_moved')){var d={},n=0;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(K.test(k)&&k!=='mymyme_moved'){d[k]=localStorage.getItem(k);n++;}}
+if(n){h='#mmimport='+btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');localStorage.setItem('mymyme_moved',String(Date.now()));}}
+document.documentElement.style.visibility='hidden';location.replace(NEW+p+location.search+h);return;}
+var m=/^#mmimport=([A-Za-z0-9_-]+)$/.exec(location.hash||'');if(!m)return;
+history.replaceState(null,'',location.pathname+location.search);
+if((document.referrer||'').indexOf('https://'+OH+'/')!==0)return;
+var b=m[1].replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';
+var d=JSON.parse(decodeURIComponent(escape(atob(b))));if(!d||typeof d!=='object')return;
+var mine=false,LIGHT={mymyme_sid:1,mymyme_src:1,mymyme_pwa_hide:1,mymyme_v:1};
+for(var j=0;j<localStorage.length;j++){var q=localStorage.key(j);if(K.test(q)&&!LIGHT[q]){mine=true;break;}}
+if(mine&&!confirm('이전 주소(github.io)에서 쓰던 MyMyMe 기록을 이 주소로 옮길까요?\n옮기면 이 기기의 지금 기록은 이전 기록으로 바뀌어요.'))return;
+for(var x in d){if(K.test(x)&&typeof d[x]==='string')localStorage.setItem(x,d[x]);}
+localStorage.setItem('mymyme_moved_in',String(Date.now()));}catch(e){}})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마마미 MCP · Claude·ChatGPT에서 사주·운세 바로 보기 (AI 비서 연결) | MyMyMe 마이마이미</title><meta name="description" content="마이마이미(MyMyMe)를 AI 비서에 연결하면 대화 중에 생일만으로 일간 풀이, 오늘의 일진, 궁합, 2027 신년운세·삼재를 바로 볼 수 있어요. 서버 주소 https://mymyme.app/mcp · 무료 · 로그인 없음 · 5개 언어.">
+<meta property="og:title" content="마마미 MCP · Claude·ChatGPT에서 사주·운세 바로 보기 (AI 비서 연결) | MyMyMe 마이마이미"><meta property="og:description" content="마이마이미(MyMyMe)를 AI 비서에 연결하면 대화 중에 생일만으로 일간 풀이, 오늘의 일진, 궁합, 2027 신년운세·삼재를 바로 볼 수 있어요. 서버 주소 https://mymyme.app/mcp · 무료 · 로그인 없음 · 5개 언어."><meta property="og:type" content="article">
+<link rel="canonical" href="https://mymyme.app/mcp-guide">
+<link rel="alternate" type="application/rss+xml" title="MyMyMe 마이마이미" href="https://mymyme.app/rss.xml">
+<meta property="og:url" content="https://mymyme.app/mcp-guide">
+<meta property="og:site_name" content="MyMyMe 마이마이미">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://mymyme.app/og-v7.png">
+<meta property="og:image:secure_url" content="https://mymyme.app/og-v7.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="소크라테스가 너 자신을 알라고 외치는 그림 · MyMyMe 마마미">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="마마미 MCP · Claude·ChatGPT에서 사주·운세 바로 보기 (AI 비서 연결) | MyMyMe 마이마이미">
+<meta name="twitter:description" content="마이마이미(MyMyMe)를 AI 비서에 연결하면 대화 중에 생일만으로 일간 풀이, 오늘의 일진, 궁합, 2027 신년운세·삼재를 바로 볼 수 있어요. 서버 주소 https://mymyme.app/mcp · 무료 · 로그인 없음 · 5개 언어.">
+<meta name="twitter:image" content="https://mymyme.app/og-v7.png">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="google-site-verification" content="N9ayadm9d9VFkzru9-mboGqQhWS0WaQ0bA4KczatX9s">
+<meta name="naver-site-verification" content="b2b3d9879fb160073b67aeeee7738cb367a2fb08">
+<meta name="theme-color" content="#1E2140">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "AI 비서에서 마마미 쓰기 (MCP)", "description": "마이마이미(MyMyMe)를 AI 비서에 연결하면 대화 중에 생일만으로 일간 풀이, 오늘의 일진, 궁합, 2027 신년운세·삼재를 바로 볼 수 있어요. 서버 주소 https://mymyme.app/mcp · 무료 · 로그인 없음 · 5개 언어.", "inLanguage": "ko", "dateModified": "2026-12-31", "mainEntityOfPage": "https://mymyme.app/mcp-guide", "publisher": {"@type": "Organization", "name": "㈜칼렛바이오", "alternateName": "Caretbio", "address": {"@type": "PostalAddress", "streetAddress": "선유서로25길 28, 디스테이트 10층", "addressLocality": "영등포구", "addressRegion": "서울특별시", "addressCountry": "KR"}}, "author": {"@type": "Organization", "name": "㈜칼렛바이오", "alternateName": "Caretbio", "address": {"@type": "PostalAddress", "streetAddress": "선유서로25길 28, 디스테이트 10층", "addressLocality": "영등포구", "addressRegion": "서울특별시", "addressCountry": "KR"}}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MyMyMe", "item": "https://mymyme.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 비서 연결(MCP)", "item": "https://mymyme.app/mcp-guide"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "돈이 드나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 네 가지 기능 모두 무료이고 로그인도 필요 없어요."}}, {"@type": "Question", "name": "태어난 시간도 넣어야 하나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 생년월일만으로 일간과 띠를 계산해요. 음력 생일도 돼요(윤달 여부를 함께 말해 주세요)."}}, {"@type": "Question", "name": "AI가 내 생일을 마마미에 저장하나요?", "acceptedAnswer": {"@type": "Answer", "text": "마마미는 생일을 계산에만 쓰고 저장하지 않아요. AI 앱이 대화를 어떻게 보관하는지는 그 앱의 정책을 따라요."}}]}</script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#ECE9E2;font-family:'Noto Sans KR',sans-serif;color:#1E2140}main{max-width:640px;margin:0 auto;background:#F7F5F0;padding:28px 24px 56px;line-height:1.8;font-size:16px}
+h1{font-family:'Noto Serif KR',serif;font-size:28px;line-height:1.4}h2{font-family:'Noto Serif KR',serif;font-size:20px;margin-top:32px}h3{font-size:16px;margin-bottom:4px}a{color:#4B3FC7}
+.cta{display:block;text-align:center;background:#4B3FC7;color:#fff;text-decoration:none;font-weight:700;padding:16px;border-radius:14px;margin:28px 0}.tag{display:inline-block;background:#ECEAFB;color:#3A2FA8;border-radius:12px;padding:4px 10px;font-size:13px;margin:0 6px 6px 0}
+nav{font-size:13px;color:#5A5D72}header{max-width:640px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:12px 24px;background:#1E2140}header a{color:#F7F5F0;text-decoration:none;font-weight:700}header .go{background:#E07A5F;color:#1E2140;border-radius:12px;padding:8px 14px;font-size:14px}main ul{padding-left:0;list-style:none}main ul li{background:#fff;border:1px solid #E8E3D8;border-radius:14px;padding:12px 14px;margin:8px 0}main ol li{margin:6px 0}</style></head>
+<body><header><a href="https://mymyme.app/">MyMyMe <span style="font-size:13px;font-weight:500;opacity:.75">마이마이미</span></a><a class="go" href="https://mymyme.app/">30초 무료로 시작</a></header><main>
+<nav><a href="https://mymyme.app/">MyMyMe</a> › AI 비서 연결(MCP)</nav>
+<h1>AI 비서에서 마마미 쓰기 (MCP)</h1>
+<p style="font-size:17px"><strong>Claude·ChatGPT처럼 MCP를 지원하는 AI 비서에 마마미를 연결하면, 대화하다가 “내 일간 알려줘”, “오늘 운세 봐줘”라고만 해도 마마미가 답해요.</strong> 앱과 같은 풀이 문장을 쓰고, 한국어·영어·일본어·중국어(간체·번체)로 답해요.</p><h2>연결 주소</h2><p><code style="font-size:16px">https://mymyme.app/mcp</code></p><h2>연결하는 방법</h2><ol><li>쓰는 AI 앱의 설정에서 <b>커넥터(연결 앱) 추가</b> 또는 <b>MCP 서버 추가</b> 메뉴를 열어요. (예: Claude는 설정의 커넥터에서 ‘커스텀 커넥터 추가’)</li><li>이름은 <b>마마미</b>, 주소는 <code>https://mymyme.app/mcp</code>를 넣어요. 로그인이나 키는 필요 없어요.</li><li>대화에서 “마마미로 …”라고 부탁하면 돼요.</li></ol><p class="small">개발 도구(Cursor 등)에서는 설정 파일에 이렇게 넣어요: <code>{"mcpServers": {"mymyme": {"url": "https://mymyme.app/mcp"}}}</code></p><h2>쓸 수 있는 기능 4가지</h2><ul><li><b>생일로 일간·오행 풀이</b> <code>mymyme_day_master</code><br><span style="font-size:14px;color:#5A5D72">생년월일만으로 일간(10가지)·오행·띠와 성격·강점·연애·돈·일 풀이 · 예: “내 생일은 1998-07-21이야. 마마미로 내 일간 알려줘”</span></li><li><b>오늘의 일진·한마디</b> <code>mymyme_daily</code><br><span style="font-size:14px;color:#5A5D72">오늘(또는 원하는 날)의 일진과 나와의 관계, 한마디·행운 미션·행운 색 · 예: “마마미로 오늘 운세 봐줘”</span></li><li><b>두 사람 궁합</b> <code>mymyme_compatibility</code><br><span style="font-size:14px;color:#5A5D72">두 사람 생일로 각자의 일간과 오행 관계(상생·같은 기운·서로 다듬는 사이) · 예: “나 1998-07-21, 친구 1996-03-02 궁합 봐줘”</span></li><li><b>2027 신년운세·삼재</b> <code>mymyme_2027</code><br><span style="font-size:14px;color:#5A5D72">2027 정미년 한 해 흐름과 일·돈·관계·마음, 띠별 2027 삼재 여부 · 예: “마마미로 내 2027 신년운세랑 삼재 알려줘”</span></li></ul><h2>개인정보</h2><p>생일은 풀이 계산에만 쓰고 저장하지 않아요. 마마미가 남기는 건 “어떤 기능이 어떤 언어로 몇 번 쓰였는지” 같은 합계뿐이에요. 모든 풀이는 사주 명리로 쓴 재미용이에요.</p><h2>English</h2><p>MyMyMe is a free Korean saju (Four Pillars) self-discovery service. Add <code>https://mymyme.app/mcp</code> as a remote MCP server (Streamable HTTP, no auth) in your AI assistant to get Day Master readings, daily fortune, two-person compatibility and the 2027 fortune with a Samjae check, in English, Korean, Japanese and Chinese. Birth dates are not stored.</p>
+<a class="cta" href="https://mymyme.app/">생일만 넣으면 30초 · 무료로 내 유형 보기</a>
+<h2>자주 묻는 질문</h2><h3>돈이 드나요?</h3><p>아니요. 네 가지 기능 모두 무료이고 로그인도 필요 없어요.</p><h3>태어난 시간도 넣어야 하나요?</h3><p>아니요. 생년월일만으로 일간과 띠를 계산해요. 음력 생일도 돼요(윤달 여부를 함께 말해 주세요).</p><h3>AI가 내 생일을 마마미에 저장하나요?</h3><p>마마미는 생일을 계산에만 쓰고 저장하지 않아요. AI 앱이 대화를 어떻게 보관하는지는 그 앱의 정책을 따라요.</p>
+<p style="font-size:13px;color:#5A5D72;margin-top:32px">본 리포트는 명리학과 성향 심리 이론에 기반한 해석으로, 재미와 자기이해를 위한 콘텐츠예요. 중요한 결정은 스스로의 판단과 전문가의 조언을 함께 참고하세요.</p>
+<p style="font-size:14px;margin-top:24px"><a href="https://mymyme.app/tests">MyMyMe 테스트 전체 보기</a></p>
+<p style="font-size:13px;color:#5A5D72;margin-top:12px">MyMyMe(마이마이미, 줄여서 마마미)는 사주 일간·일주와 MBTI 성향, 궁합, 단톡방 케미, 신년운세, 연애 스타일, 애착 유형, 이름 풀이, 타로, 관상, 손금, ADHD력, 오늘의 고요(싱잉볼 호흡), 마음 사우나, 나만의 고요한 방, 비밀상담소, 보낼 문장을 함께 다듬는 '그 말, 어떻게 꺼내지?', 결혼·이별수·이직·돈처럼 궁금한 시기만 골라 보는 '내 인생 타이밍', 결과를 모아 보는 나 사용설명서까지 나를 하나씩 알아 가는 무료 서비스예요.</p>
+</main></body></html>
