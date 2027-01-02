@@ -675,11 +675,11 @@
         "vi"
       ],
       "published": "2026-12-23",
-      "title": "Cách xem đại vận: tuổi khởi đại vận, năm đổi đại vận và đồ thị 10 năm cuộc đời",
-      "summary": "Cách xem đại vận: thuận – nghịch hành, tuổi khởi đại vận 3 ngày = 1 năm, năm đổi đại vận, đồ thị 10 năm, lưu niên 2027.",
+      "title": "Cách xem đại vận Hàn Quốc: cách tính tuổi khởi đại vận, năm đổi đại vận và đồ thị 10 năm cuộc đời",
+      "summary": "Cách xem đại vận: thuận – nghịch hành, cách tính tuổi khởi đại vận 3 ngày = 1 năm, năm đổi đại vận, đồ thị 10 năm, lưu niên 2027 Đinh Mùi — xem trước Nhật chủ 30 giây miễn phí.",
       "url": "/blog/vi-k-saju-dai-van-guide",
       "image": "/blog/img/og-vi-k-saju-dai-van-guide.png",
-      "test": "/?lang=vi&go=birth",
+      "test": "/?lang=vi&go=taste",
       "tests": [
         "birth",
         "taste"
