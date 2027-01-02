@@ -2,6 +2,38 @@
   "version": 1,
   "items": [
     {
+      "id": "es-k-saju-amor-2027",
+      "lang": "es",
+      "audience": [
+        "ko",
+        "es"
+      ],
+      "published": "2027-01-02",
+      "title": "Fortuna en el amor 2027: Ilgan, rama del día y Dohwasal",
+      "summary": "Fortuna en el amor 2027 en el Saju: estrella de la pareja (Riqueza · Autoridad), rama del día, Dohwasal y Brillo rojo.",
+      "url": "/blog/es-k-saju-amor-2027",
+      "image": "/blog/img/og-es-k-saju-amor-2027.png",
+      "test": "/?lang=es&go=birth",
+      "tests": [
+        "birth",
+        "taste"
+      ],
+      "ko": {
+        "title": "스페인어판: 연애운 보는 법 — 배우자성·일지·도화와 2027 정미년 연애운",
+        "summary": "스페인어 4호로 '연애운 보는 법'을 올렸어요. 배우자성·일지·도화와 2027 정미년 연애운, 일지 12글자 표를 담았어요."
+      },
+      "push": {
+        "title": "스페인어 새 글: fortuna en el amor 2027",
+        "body": "Estrella de la pareja, rama del día y Dohwasal. En 30 segundos ves tu Ilgan y tu 2027 Jeongmi."
+      },
+      "email": {
+        "subject": "스페인어 새 글: fortuna en el amor 2027 — Saju",
+        "body": "안녕하세요, 마마미예요.\n\n블로그에 스페인어 새 글 'Fortuna en el amor 2027: cómo leer tu suerte en el Saju (Ilgan, rama del día y Dohwasal)'을 올렸어요.\n\n한국어 21호 '연애운 보는 법'을 스페인어권 20대 감성으로 다시 쓴 글이에요. 2027년 1월 2일, 왓츠앱 단톡방에서 친구가 만세력을 돌려 보며 \"En 2027 te entra la estrella de la pareja… pero el año Jeongmi empieza el 4 de febrero con Ipchun\"라고 말하는 장면에서 시작해요.\n\n연애운을 보는 네 가지 창(이성의 별인 배우자성 = Riqueza · Autoridad, 배우자 자리인 일지 = la rama del día, 도화살·홍염살 = Dohwasal · Brillo rojo, 대운·세운·월운 = Daeun · Seun · Wolun), 일간 10개별 재성·관성과 2027 정미년에 드는 별 표(丁 상관·식신 …), 일지 십성 6묶음 연애 스타일, 도화살 조견표와 홍염살 조견표(도화살 약 38,5 %, 홍염살 약 29,4 %), 2027 정미년 연애운 — 입춘 2월 4일(목) 10:46 KST(01:46 UTC)부터 — 일지 12글자와 未의 관계(오미 육합·해묘미 반합·사오미 방합·축미충·술미 형·파·자미 해·원진), 앱의 스페인어 2027 해 이름 다섯 가지와 'amor' 한 줄, 20대 일상 사례 5장면, 흔한 오해 4가지, 연구·통계, 체크리스트 8, FAQ 10문항을 담았어요.\n\n생일만 넣으면 30초 만에 내 일간을 무료로 보고, 82문항 사주×성향(약 13분)을 마치면 'Carta natal'(십성·지장간·12운성·납음)과 'Tus estrellas especiales'(도화살·홍염살), Fortuna de Año Nuevo 2027을 볼 수 있어요. 베타 기간에는 체험용 마마미 코인으로 열고 실제 결제는 없어요.\n\n아래 버튼에서 확인해 보세요.",
+        "button": "스페인어 글 보기"
+      },
+      "kakao": "(마마미 그레이) 스페인어 'fortuna en el amor 2027' 글을 올렸어요 💘 Estrella de la pareja, rama del día y Dohwasal, tablas por Ilgan y por rama del día."
+    },
+    {
       "id": "ko-saju-love-fortune",
       "lang": "ko",
       "audience": [
